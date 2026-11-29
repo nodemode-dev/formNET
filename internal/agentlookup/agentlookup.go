@@ -663,14 +663,14 @@ func quote(word string, fish bool) string {
 	return "'" + strings.ReplaceAll(word, "'", `'"'"'`) + "'"
 }
 
-func StartArgv(cmd []string, env []string, platform string) []string {
+func StartArgv(cmd []string, env []string, platform string) ([]string, error) {
 	env = environ(env)
 	if Windows(platform) {
 		first := strings.ToLower(cmd[0])
 		if strings.HasSuffix(first, ".cmd") || strings.HasSuffix(first, ".bat") {
-			return append([]string{or(get(env, "COMSPEC"), "cmd.exe"), "/c"}, cmd...)
+			return windowsArgv(cmd, env)
 		}
-		return append([]string{}, cmd...)
+		return append([]string{}, cmd...), nil
 	}
 	sh := LoginShell(env, platform)
 	fish := filepath.Base(sh) == "fish"
@@ -678,7 +678,7 @@ func StartArgv(cmd []string, env []string, platform string) []string {
 	for i, w := range cmd {
 		words[i] = quote(w, fish)
 	}
-	return []string{sh, "-l", "-c", "exec " + strings.Join(words, " ")}
+	return []string{sh, "-l", "-c", "exec " + strings.Join(words, " ")}, nil
 }
 
 type Result struct {
@@ -696,7 +696,10 @@ func Run(cmd []string, env []string, timeout time.Duration, platform string) (Re
 	if err := Guard(cmd[0]); err != nil {
 		return Result{}, err
 	}
-	argv := StartArgv(cmd, env, platform)
+	argv, err := StartArgv(cmd, env, platform)
+	if err != nil {
+		return Result{}, err
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	c := exec.CommandContext(ctx, argv[0], argv[1:]...)
@@ -705,7 +708,7 @@ func Run(cmd []string, env []string, timeout time.Duration, platform string) (Re
 	var stdout, stderr strings.Builder
 	c.Stdout, c.Stderr = &stdout, &stderr
 	c.WaitDelay = 2 * time.Second
-	err := c.Run()
+	err = c.Run()
 	res := Result{Stdout: stdout.String(), Stderr: stderr.String()}
 	if ctx.Err() != nil {
 		return res, ErrTimeout

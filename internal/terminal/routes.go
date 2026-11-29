@@ -136,7 +136,12 @@ func (m *Manager) handleOpen(w http.ResponseWriter, r *http.Request) {
 			args = append(args, p)
 		}
 		s.env = m.childEnv(found.Path, in.Capture)
-		s.argv = agentlookup.StartArgv(args, s.env, "")
+		argv, err := agentlookup.StartArgv(args, s.env, "")
+		if err != nil {
+			fail(w, http.StatusBadRequest, "bad_request", err.Error())
+			return
+		}
+		s.argv = argv
 		if s.title == "" {
 			s.title = titles[in.Kind]
 		}
