@@ -261,9 +261,9 @@ func redactPairs(raw string, inURL, bare bool) (string, []string) {
 		}
 		pair := raw[start:i]
 		name, value, ok := strings.Cut(pair, "=")
-		plain := unescaped(name)
+		plain := fieldName(name)
 		switch {
-		case bare && strings.TrimSpace(pair) != "" && (!ok || strings.TrimSpace(plain) == "" && value != ""):
+		case bare && strings.TrimSpace(pair) != "" && (!ok || plain == "" && value != ""):
 			pair = url.QueryEscape(redacted)
 			names = append(names, noName)
 		case ok && value != "" && secretName(plain, inURL):
@@ -277,6 +277,12 @@ func redactPairs(raw string, inURL, bare bool) (string, []string) {
 		start = i + 1
 	}
 	return b.String(), names
+}
+
+// fieldName is a query or form field's name as it reads: decoded, without
+// the spaces around it. A name that is blank once decoded is no name.
+func fieldName(raw string) string {
+	return strings.TrimSpace(unescaped(raw))
 }
 
 // unescaped is s with its query escapes decoded, or s when they do not decode.
@@ -327,11 +333,13 @@ func redactURL(raw string, log *redactLog) string {
 }
 
 // splitAuthority splits a URL with an authority (scheme:// or a
-// scheme-relative //) into that prefix and what follows it. Either slash
-// may be written as a backslash, which browsers read as a slash.
+// scheme-relative //) into that prefix and what follows it. A scheme is a
+// letter, then letters, digits, + - or . as RFC 3986 has it; anything else
+// before a colon is not one. Either slash may be written as a backslash,
+// which browsers read as a slash.
 func splitAuthority(raw string) (string, string, bool) {
 	scheme, rest := "", raw
-	if i := strings.IndexByte(raw, ':'); i > 0 && !strings.ContainsAny(raw[:i], `/\?#`) {
+	if i := strings.IndexByte(raw, ':'); i > 0 && validScheme(raw[:i]) {
 		scheme, rest = raw[:i+1], raw[i+1:]
 	}
 	slash := func(c byte) bool { return c == '/' || c == '\\' }
@@ -341,25 +349,39 @@ func splitAuthority(raw string) (string, string, bool) {
 	return "", raw, false
 }
 
+// validScheme reports a URL scheme as RFC 3986 defines one.
+func validScheme(s string) bool {
+	if s == "" || !isASCIILetter(s[0]) {
+		return false
+	}
+	for i := 1; i < len(s); i++ {
+		c := s[i]
+		if !isASCIILetter(c) && (c < '0' || c > '9') && c != '+' && c != '-' && c != '.' {
+			return false
+		}
+	}
+	return true
+}
+
+func isASCIILetter(c byte) bool {
+	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
+}
+
 // cutUserInfo returns the user part of a URL as written and the text after
-// its @, or "" and tail when there is none. A URL that parses, with its
-// authority after //, has its user part where url.Parse finds one. For any
-// other, the user part ends at the last @ before the first / that follows
-// an @, so a / ? or # inside a password is still inside it.
+// its @, or "" and tail when there is none. When url.Parse finds a user part
+// in a URL with its authority after //, the user part ends at the last @
+// before the first / ? or #. When it parses with no user part, or as an
+// opaque URL, the user part ends at the last @ before the path (the first /
+// or backslash), so a user part that url.Parse reads as a query or a
+// fragment is still found. For a URL that does not parse, or one written
+// with a backslash, the user part ends at the last @ before the first /
+// that follows an @, so a / ? or # inside a password is still inside it.
 func cutUserInfo(raw, prefix, tail string) (string, string) {
 	if u, err := url.Parse(raw); err == nil && strings.HasSuffix(prefix, "//") {
-		if u.User == nil {
-			return "", tail
+		if u.User != nil && u.Opaque == "" {
+			return cutLastAt(tail, strings.IndexAny(tail, "/?#"))
 		}
-		end := strings.IndexAny(tail, "/?#")
-		if end < 0 {
-			end = len(tail)
-		}
-		at := strings.LastIndex(tail[:end], "@")
-		if at < 0 {
-			return "", tail
-		}
-		return tail[:at], tail[at+1:]
+		return cutLastAt(tail, strings.IndexAny(tail, `/\`))
 	}
 	first := strings.Index(tail, "@")
 	if first < 0 {
@@ -369,7 +391,20 @@ func cutUserInfo(raw, prefix, tail string) (string, string) {
 	if slash := strings.Index(tail[first:], "/"); slash >= 0 {
 		end = first + slash
 	}
+	return cutLastAt(tail, end)
+}
+
+// cutLastAt cuts tail at the last @ before end (the whole of tail when end
+// is negative): the user part and the text after its @, or "" and tail when
+// there is no @ there.
+func cutLastAt(tail string, end int) (string, string) {
+	if end < 0 {
+		end = len(tail)
+	}
 	at := strings.LastIndex(tail[:end], "@")
+	if at < 0 {
+		return "", tail
+	}
 	return tail[:at], tail[at+1:]
 }
 

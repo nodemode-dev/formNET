@@ -309,3 +309,46 @@ func TestErrorTextRedactsTheURLUserPart(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyAValidSchemeStartsAnAuthority(t *testing.T) {
+	for _, raw := range []string{"1x://" + leaked + "@app.example/x", "a b://" + leaked + "@app.example/x", "+x://" + leaked + "@app.example/x", "x_y://" + leaked + "@app.example/x"} {
+		if _, _, ok := splitAuthority(raw); ok {
+			t.Errorf("%s was read as having an authority", raw)
+		}
+	}
+	for _, raw := range []string{"git+ssh://" + leaked + "@app.example/x", "A1.b-c://" + leaked + "@app.example/x"} {
+		log := newRedactLog()
+		if out := redactURL(raw, log); strings.Contains(out, leaked) || !strings.HasSuffix(out, "@app.example/x") || !log.urlPassword {
+			t.Errorf("%s gave %s (logged %v)", raw, out, log.urlPassword)
+		}
+	}
+}
+
+func TestURLUserPartReadAsAQueryOrFragmentIsRedacted(t *testing.T) {
+	for _, raw := range []string{
+		"https://" + leaked + "?x@app.example/x",
+		"https://" + leaked + "#x@app.example/x",
+		"//" + leaked + "#x@app.example/x",
+	} {
+		log := newRedactLog()
+		out := redactURL(raw, log)
+		if strings.Contains(out, leaked) || !strings.HasSuffix(out, "@app.example/x") || !log.urlPassword {
+			t.Errorf("%s gave %s (logged %v)", raw, out, log.urlPassword)
+		}
+		e := toEntry(Flow{ID: "1", Kind: KindHTTP, Method: "GET", URL: raw, Error: "dial " + raw + ": refused"}, HAROptions{}, newRedactLog())
+		if strings.Contains(e.Comment, leaked) {
+			t.Errorf("%s left the note %s", raw, e.Comment)
+		}
+	}
+}
+
+func TestQueryFieldNamesAreListedWithoutSurroundingSpaces(t *testing.T) {
+	log := newRedactLog()
+	out := redactQuery("%20token="+leaked+"&+password+="+leaked+"&page=2", log)
+	if strings.Contains(out, leaked) || !log.query["token"] || !log.query["password"] || len(log.query) != 2 {
+		t.Fatalf("gave %s (logged %v)", out, log.query)
+	}
+	if _, names := redactPairs("+password="+leaked, false, false); !slices.Equal(names, []string{"password"}) {
+		t.Fatalf("a form body listed %q", names)
+	}
+}

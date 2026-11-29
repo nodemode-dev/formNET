@@ -53,7 +53,7 @@ func (r harRedact) text(s, rawURL, rawQuery string) string {
 		if !ok {
 			name, value = "", pair
 		}
-		if plain := strings.TrimSpace(unescaped(name)); value == "" || plain != "" && !secretName(plain, true) {
+		if plain := fieldName(name); value == "" || plain != "" && !secretName(plain, true) {
 			continue
 		}
 		values = append(values, spellings(value)...)
