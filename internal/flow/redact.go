@@ -335,18 +335,43 @@ func redactURL(raw string, log *redactLog) string {
 // splitAuthority splits a URL with an authority (scheme:// or a
 // scheme-relative //) into that prefix and what follows it. A scheme is a
 // letter, then letters, digits, + - or . as RFC 3986 has it; anything else
-// before a colon is not one. Either slash may be written as a backslash,
-// which browsers read as a slash.
+// before a colon is not one. It is read as browsers read it: spaces and
+// control characters before it are skipped, tabs and line breaks inside
+// the scheme and between the slashes are ignored, and either slash may be
+// written as a backslash.
 func splitAuthority(raw string) (string, string, bool) {
-	scheme, rest := "", raw
-	if i := strings.IndexByte(raw, ':'); i > 0 && validScheme(raw[:i]) {
-		scheme, rest = raw[:i+1], raw[i+1:]
+	start := 0
+	for start < len(raw) && raw[start] <= ' ' {
+		start++
 	}
-	slash := func(c byte) bool { return c == '/' || c == '\\' }
-	if len(rest) >= 2 && slash(rest[0]) && slash(rest[1]) {
-		return scheme + rest[:2], rest[2:], true
+	rest := start
+	if i := strings.IndexByte(raw[start:], ':'); i > 0 && validScheme(withoutTabsOrBreaks(raw[start:start+i])) {
+		rest = start + i + 1
+	}
+	slashes := 0
+	for i := rest; i < len(raw); i++ {
+		switch c := raw[i]; {
+		case c == '\t' || c == '\n' || c == '\r':
+		case c == '/' || c == '\\':
+			if slashes++; slashes == 2 {
+				return raw[:i+1], raw[i+1:], true
+			}
+		default:
+			return "", raw, false
+		}
 	}
 	return "", raw, false
+}
+
+// withoutTabsOrBreaks is s with its tabs and line breaks removed, as
+// browsers remove them from a URL.
+func withoutTabsOrBreaks(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r == '\t' || r == '\n' || r == '\r' {
+			return -1
+		}
+		return r
+	}, s)
 }
 
 // validScheme reports a URL scheme as RFC 3986 defines one.

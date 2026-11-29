@@ -352,3 +352,28 @@ func TestQueryFieldNamesAreListedWithoutSurroundingSpaces(t *testing.T) {
 		t.Fatalf("a form body listed %q", names)
 	}
 }
+
+func TestURLUserPartIsRedactedAsBrowsersReadTheAddress(t *testing.T) {
+	for _, raw := range []string{
+		" https://" + leaked + "@app.example/x",
+		"\x01https://" + leaked + "@app.example/x",
+		"\thttps://" + leaked + "@app.example/x",
+		"ht\ttps://" + leaked + "@app.example/x",
+		"https:/\n/" + leaked + "@app.example/x",
+		"https:\r\n//" + leaked + "@app.example/x",
+	} {
+		log := newRedactLog()
+		if out := redactURL(raw, log); strings.Contains(out, leaked) || !strings.HasSuffix(out, "@app.example/x") || !log.urlPassword {
+			t.Errorf("%q gave %q (logged %v)", raw, out, log.urlPassword)
+		}
+		e := toEntry(Flow{ID: "1", Kind: KindHTTP, Method: "GET", URL: raw, Error: "dial " + raw + ": refused"}, HAROptions{}, newRedactLog())
+		if strings.Contains(e.Comment, leaked) {
+			t.Errorf("%q left the note %q", raw, e.Comment)
+		}
+	}
+	for _, raw := range []string{"1x://" + leaked + "@app.example/x", " a b://" + leaked + "@app.example/x", "x\x01y://" + leaked + "@app.example/x"} {
+		if _, _, ok := splitAuthority(raw); ok {
+			t.Errorf("%q was read as having an authority", raw)
+		}
+	}
+}
