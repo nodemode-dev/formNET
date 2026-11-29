@@ -97,8 +97,22 @@ func TestStartArgvCmdFallbackRefusesSpecialsWhenTheProgramPathIsQuoted(t *testin
 	if _, err := StartArgv([]string{shim, "fix this & that"}, nil, "windows"); err == nil {
 		t.Fatal("a special character was accepted after a quoted program path")
 	}
-	if _, err := StartArgv([]string{shim, "fix this and that"}, nil, "windows"); err != nil {
+	for _, w := range []string{"fix this and that", "tab\there", ""} {
+		if _, err := StartArgv([]string{shim, w}, nil, "windows"); err == nil {
+			t.Errorf("%q was accepted after a quoted program path", w)
+		}
+	}
+	got, err := StartArgv([]string{shim, "--resume", "abc-123"}, []string{"COMSPEC=cmd.exe"}, "windows")
+	if err != nil {
 		t.Fatal(err)
+	}
+	if want := []string{"cmd.exe", "/c", shim, "--resume", "abc-123"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("argv = %q, want %q", got, want)
+	}
+	at := filepath.Join(t.TempDir(), "with space", "a@b", "claude.cmd")
+	writeFile(t, at, "@echo off\r\nsomething.exe %*\r\n")
+	if _, err := StartArgv([]string{at, "hello"}, nil, "windows"); err == nil {
+		t.Fatal("an @ in a program path with a space was accepted")
 	}
 }
 

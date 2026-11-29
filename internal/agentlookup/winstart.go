@@ -63,10 +63,18 @@ func isFile(path string) bool {
 // cmdSafe accepts only words cmd.exe /c passes to the batch file as
 // written: no control characters, percent signs or double quotes, and cmd's
 // special characters only inside a word that will be quoted (one holding a
-// space or tab), and only while the program path itself is not quoted.
+// space or tab), and only while the program path itself is not quoted. A
+// quoted program path keeps its quotes only when it is the one quoted word,
+// so then no other word may be quoted or empty.
 func cmdSafe(cmd []string) error {
 	quotedProgram := strings.ContainsAny(cmd[0], " \t")
+	if quotedProgram && strings.Contains(cmd[0], "@") {
+		return fmt.Errorf("argument 0 holds an @ in a path with a space, which cmd cannot run intact")
+	}
 	for i, w := range cmd {
+		if i > 0 && quotedProgram && (w == "" || strings.ContainsAny(w, " \t")) {
+			return fmt.Errorf("argument %d is empty or holds a space, which cmd cannot pass after a program path with a space", i)
+		}
 		for _, r := range w {
 			if r < 0x20 || r == 0x7f {
 				return fmt.Errorf("argument %d holds a control character, which cannot reach a batch file intact", i)
