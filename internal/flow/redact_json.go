@@ -137,7 +137,7 @@ func looseJSONSpans(b []byte) ([]span, []string) {
 	var names []string
 	last := 0
 	for _, m := range looseMember.FindAllSubmatchIndex(b, -1) {
-		name := string(b[m[2]:m[3]])
+		name := jsonKey(b[m[2]:m[3]])
 		start, end := m[4], m[5]
 		if start < last || !secretName(name, false) || string(b[start:end]) == `""` {
 			continue
@@ -150,6 +150,19 @@ func looseJSONSpans(b []byte) ([]span, []string) {
 		last = end
 	}
 	return spans, names
+}
+
+// jsonKey decodes the escapes in a member name as JSON writes them, so an
+// escaped letter still reads as the name it spells; a name that does not
+// decode is kept as written.
+func jsonKey(raw []byte) string {
+	quoted := make([]byte, 0, len(raw)+2)
+	quoted = append(append(append(quoted, '"'), raw...), '"')
+	var name string
+	if json.Unmarshal(quoted, &name) == nil {
+		return name
+	}
+	return string(raw)
 }
 
 // splice replaces each span, in order and without overlap, with the marker.

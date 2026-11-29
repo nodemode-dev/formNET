@@ -2,6 +2,8 @@ package flow
 
 import (
 	"fmt"
+	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -41,12 +43,29 @@ func (r harRedact) body(b []byte, contentType string) []byte {
 }
 
 // text redacts the query's secret values wherever a message quotes them,
-// such as an error that names the URL.
+// such as an error that names the URL: each value as written in the query
+// and decoded, since a message may quote either. A field without a name is
+// a value alone and is redacted too.
 func (r harRedact) text(s, rawQuery string) string {
+	var values []string
 	for _, pair := range strings.FieldsFunc(rawQuery, func(c rune) bool { return c == '&' || c == ';' }) {
 		name, value, ok := strings.Cut(pair, "=")
-		if ok && value != "" && secretName(name, true) {
-			s = strings.ReplaceAll(s, pair, name+"="+redacted)
+		if !ok {
+			name, value = "", pair
+		}
+		if plain := unescaped(name); value == "" || plain != "" && !secretName(plain, true) {
+			continue
+		}
+		values = append(values, value, unescaped(value))
+		if v, err := url.PathUnescape(value); err == nil {
+			values = append(values, v)
+		}
+	}
+	// Longest first, so no part of a longer value is left behind.
+	slices.SortFunc(values, func(a, b string) int { return len(b) - len(a) })
+	for _, v := range values {
+		if strings.TrimSpace(v) != "" {
+			s = strings.ReplaceAll(s, v, redacted)
 		}
 	}
 	return s
@@ -92,7 +111,7 @@ func entryNote(r Redactions) string {
 	return "redacted by FormNET: " + strings.Join(parts, "; ")
 }
 
-const harRedactScope = " Values of credential headers (Authorization, Proxy-Authorization, Cookie, Set-Cookie and any header named like a token, key, secret, password or session), every cookie, and query, form and JSON body fields with such names are replaced with " + redacted + ". Binary bodies and multipart form data are not inspected."
+const harRedactScope = " Values of credential headers (Authorization, Proxy-Authorization, Cookie, Set-Cookie and any header named like a token, key, secret, password or session), every cookie, query, form and JSON body fields with such names, the user part of every URL and query fields without a name are replaced with " + redacted + ". Binary bodies and multipart form data are not inspected."
 
 // logComment is the log's comment: which form the file is and, when
 // redacted, everything that was.

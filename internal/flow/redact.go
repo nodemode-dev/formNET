@@ -201,7 +201,7 @@ func redactCookieHeader(v string) (string, []string) {
 			}
 			continue
 		}
-		names = append(names, strings.TrimSpace(name))
+		names = append(names, cookieName(name))
 		parts[i] = name + "=" + redacted
 	}
 	return strings.Join(parts, ";"), names
@@ -225,7 +225,15 @@ func redactSetCookie(v string) (string, string) {
 	if attrs != "" {
 		out += ";" + attrs
 	}
-	return out, strings.TrimSpace(name)
+	return out, cookieName(name)
+}
+
+// cookieName is a cookie's name as listed: noName when it is empty.
+func cookieName(name string) string {
+	if n := strings.TrimSpace(name); n != "" {
+		return n
+	}
+	return noName
 }
 
 // redactAuthorization keeps the scheme (Basic, Bearer) and replaces the credentials.
@@ -240,7 +248,9 @@ func redactAuthorization(v string) string {
 // redactPairs replaces the values of secret fields in name=value pairs
 // separated by & or ;, keeping the order and the separators. It returns the
 // new text and the names it redacted; inURL is passed on to secretName.
-func redactPairs(raw string, inURL bool) (string, []string) {
+// With bare, a field without a name (a value alone, or =value) is redacted
+// too and listed as noName: a query may carry a token that way.
+func redactPairs(raw string, inURL, bare bool) (string, []string) {
 	var b strings.Builder
 	var names []string
 	start := 0
@@ -250,11 +260,12 @@ func redactPairs(raw string, inURL bool) (string, []string) {
 		}
 		pair := raw[start:i]
 		name, value, ok := strings.Cut(pair, "=")
-		plain := name
-		if n, err := url.QueryUnescape(name); err == nil {
-			plain = n
-		}
-		if ok && value != "" && secretName(plain, inURL) {
+		plain := unescaped(name)
+		switch {
+		case bare && strings.TrimSpace(pair) != "" && (!ok || plain == "" && value != ""):
+			pair = url.QueryEscape(redacted)
+			names = append(names, noName)
+		case ok && value != "" && secretName(plain, inURL):
 			pair = name + "=" + url.QueryEscape(redacted)
 			names = append(names, plain)
 		}
@@ -267,35 +278,102 @@ func redactPairs(raw string, inURL bool) (string, []string) {
 	return b.String(), names
 }
 
+// unescaped is s with its query escapes decoded, or s when they do not decode.
+func unescaped(s string) string {
+	if u, err := url.QueryUnescape(s); err == nil {
+		return u
+	}
+	return s
+}
+
 // redactQuery redacts a raw query string, logging the fields as query fields.
 func redactQuery(raw string, log *redactLog) string {
-	out, names := redactPairs(raw, true)
+	return redactURLPairs(raw, true, log)
+}
+
+func redactURLPairs(raw string, bare bool, log *redactLog) string {
+	out, names := redactPairs(raw, true, bare)
 	for _, n := range names {
 		log.query[n] = true
 	}
 	return out
 }
 
-// redactURL redacts a URL's user part (a user name alone is often a token)
-// and the secret fields of its query and fragment, leaving the rest as written.
+// redactURL redacts a URL's whole user part (a user name alone is often a
+// token) and the secret fields of its query and fragment, leaving the rest
+// as written.
 func redactURL(raw string, log *redactLog) string {
-	rest, fragment, hasFragment := strings.Cut(raw, "#")
-	rest, query, hasQuery := strings.Cut(rest, "?")
-	if scheme, tail, ok := strings.Cut(rest, "://"); ok {
-		authority, path, hasPath := strings.Cut(tail, "/")
-		if at := strings.LastIndex(authority, "@"); at >= 0 {
-			user := url.QueryEscape(redacted)
-			if strings.Contains(authority[:at], ":") {
-				user += ":" + user
-			}
-			authority = user + authority[at:]
-			log.urlPassword = true
-		}
-		rest = scheme + "://" + authority
-		if hasPath {
-			rest += "/" + path
-		}
+	prefix, tail, ok := splitAuthority(raw)
+	if !ok {
+		return redactQueryAndFragment(raw, log)
 	}
+	user, rest := cutUserInfo(raw, tail)
+	if user == "" {
+		return prefix + redactQueryAndFragment(tail, log)
+	}
+	log.urlPassword = true
+	marker := url.QueryEscape(redacted)
+	if strings.Contains(user, ":") {
+		marker += ":" + marker
+	}
+	out := prefix + marker + "@" + redactQueryAndFragment(rest, log)
+	if strings.ContainsAny(user, "?#") {
+		// The query may have begun inside what was cut as the user part,
+		// so named secrets after the cut are redacted wherever they sit.
+		out = redactURLPairs(out, false, log)
+	}
+	return out
+}
+
+// splitAuthority splits a URL with an authority (scheme:// or a
+// scheme-relative //) into that prefix and what follows it.
+func splitAuthority(raw string) (string, string, bool) {
+	if scheme, tail, ok := strings.Cut(raw, "://"); ok && !strings.ContainsAny(scheme, "/?#") {
+		return scheme + "://", tail, true
+	}
+	if strings.HasPrefix(raw, "//") {
+		return "//", raw[2:], true
+	}
+	return "", raw, false
+}
+
+// cutUserInfo returns the user part of a URL as written and the text after
+// its @, or "" and tail when there is none. A URL that parses has its user
+// part where url.Parse finds one. For one that does not, the user part ends
+// at the last @ before the first / that follows an @, so a / ? or # inside
+// a password is still inside it.
+func cutUserInfo(raw, tail string) (string, string) {
+	if u, err := url.Parse(raw); err == nil {
+		if u.User == nil {
+			return "", tail
+		}
+		end := strings.IndexAny(tail, "/?#")
+		if end < 0 {
+			end = len(tail)
+		}
+		at := strings.LastIndex(tail[:end], "@")
+		if at < 0 {
+			return "", tail
+		}
+		return tail[:at], tail[at+1:]
+	}
+	first := strings.Index(tail, "@")
+	if first < 0 {
+		return "", tail
+	}
+	end := len(tail)
+	if slash := strings.Index(tail[first:], "/"); slash >= 0 {
+		end = first + slash
+	}
+	at := strings.LastIndex(tail[:end], "@")
+	return tail[:at], tail[at+1:]
+}
+
+// redactQueryAndFragment redacts the query and, when it holds fields, the
+// fragment of what follows a URL's authority.
+func redactQueryAndFragment(s string, log *redactLog) string {
+	rest, fragment, hasFragment := strings.Cut(s, "#")
+	rest, query, hasQuery := strings.Cut(rest, "?")
 	if hasQuery {
 		rest += "?" + redactQuery(query, log)
 	}
@@ -320,7 +398,7 @@ func redactBody(b []byte, contentType string, log *redactLog) []byte {
 	var names []string
 	switch {
 	case strings.Contains(ct, "x-www-form-urlencoded"):
-		s, n := redactPairs(string(b), false)
+		s, n := redactPairs(string(b), false, false)
 		out, names = []byte(s), n
 	case strings.Contains(ct, "json") || utf8.Valid(b) && looksJSON(b):
 		out, names = redactJSON(b)

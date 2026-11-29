@@ -2,6 +2,7 @@ package flow
 
 import (
 	"encoding/json"
+	"net/url"
 	"slices"
 	"strings"
 	"testing"
@@ -183,5 +184,82 @@ func TestBodiesThatAreNotUTF8AreStillRedacted(t *testing.T) {
 	}
 	if !log.body["password"] || !log.body["token"] {
 		t.Fatalf("logged %v", log.body)
+	}
+}
+
+func TestURLUserInfoIsRedactedWhole(t *testing.T) {
+	for _, raw := range []string{
+		"https://" + leaked + "@app.example/x",
+		"https://u:" + leaked + "@app.example/x",
+		"//u:" + leaked + "@app.example/x",
+		"https://u:pa/" + leaked + "@app.example/x",
+		"https://u:p#" + leaked + "@app.example/x",
+		"https://u:p?" + leaked + "@app.example/x",
+		"https://" + leaked + "@a@app.example/x",
+	} {
+		log := newRedactLog()
+		out := redactURL(raw, log)
+		if strings.Contains(out, leaked) || !strings.HasSuffix(out, "@app.example/x") || !log.urlPassword {
+			t.Errorf("%s gave %s (logged %v)", raw, out, log.urlPassword)
+		}
+	}
+}
+
+func TestURLWithoutUserInfoKeepsItsAtSigns(t *testing.T) {
+	for _, raw := range []string{"https://app.example/@ana/x?to=a@b.example", "https://app.example/x#a@b"} {
+		log := newRedactLog()
+		if out := redactURL(raw, log); out != raw || log.urlPassword {
+			t.Errorf("%s gave %s (logged %v)", raw, out, log.urlPassword)
+		}
+	}
+}
+
+func TestURLThatDoesNotParseKeepsItsQueryRedacted(t *testing.T) {
+	log := newRedactLog()
+	out := redactURL("https://app.example:port/x?to=a@b&token="+leaked, log)
+	if strings.Contains(out, leaked) {
+		t.Fatalf("gave %s", out)
+	}
+}
+
+func TestQuerySegmentsWithoutANameAreRedacted(t *testing.T) {
+	log := newRedactLog()
+	out := redactURL("https://app.example/x?"+leaked+"&page=2#frag", log)
+	if strings.Contains(out, leaked) || !strings.Contains(out, "&page=2#frag") || !log.query[noName] {
+		t.Fatalf("gave %s (logged %v)", out, log.query)
+	}
+	if out, _ := redactPairs("flag&password="+leaked, false, false); !strings.HasPrefix(out, "flag&") {
+		t.Fatalf("a form body keeps its bare fields: %s", out)
+	}
+}
+
+func TestCookieWithAnEmptyNameIsListedWithoutAName(t *testing.T) {
+	log := newRedactLog()
+	out, cookies := redactHeaders([]Header{{"Cookie", "=" + leaked + "; theme=dark"}, {"Set-Cookie", " =" + leaked}}, log)
+	for _, h := range out {
+		if strings.Contains(h.Value, leaked) {
+			t.Fatalf("%s kept a value: %s", h.Name, h.Value)
+		}
+	}
+	if !log.cookies[noName] || log.cookies[""] || cookies[0].Name != noName {
+		t.Fatalf("logged %v, cookies %v", log.cookies, cookies)
+	}
+}
+
+func TestErrorTextRedactsEscapedAndUnescapedValues(t *testing.T) {
+	value := leaked + "/x y"
+	esc := url.QueryEscape(value)
+	rawQuery := "access%5Ftoken=" + esc + "&page=2&" + leaked + "z"
+	msg := "dial https://api.example/v1?access_token=" + esc + ": refused (" + value + ") " + leaked + "z"
+	out := harRedact{log: newRedactLog()}.text(msg, rawQuery)
+	if strings.Contains(out, leaked) || !strings.Contains(out, "dial https://api.example/v1?access_token=") || !strings.Contains(out, ": refused (") {
+		t.Fatalf("gave %s", out)
+	}
+}
+
+func TestLooseJSONDecodesEscapedNames(t *testing.T) {
+	out, names := redactJSON([]byte(`not json "\u0074oken": "` + leaked + `"`))
+	if strings.Contains(string(out), leaked) || !slices.Equal(names, []string{"token"}) {
+		t.Fatalf("%s %v", out, names)
 	}
 }
