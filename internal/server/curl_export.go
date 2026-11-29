@@ -92,7 +92,12 @@ func (c *curlWriter) line(s string) {
 
 func (c *curlWriter) arg(v string) string {
 	if c.shell == "cmd" {
-		v = oneLine(v)
+		v = strings.Map(func(r rune) rune {
+			if r != '\t' && unicode.IsControl(r) {
+				return ' '
+			}
+			return r
+		}, v)
 	}
 	switch c.shell {
 	case "powershell":

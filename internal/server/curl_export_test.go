@@ -47,3 +47,10 @@ func TestPowerShellQuoteDoublesEveryKindOfSingleQuote(t *testing.T) {
 		t.Fatalf("quote = %q, want %q", got, want)
 	}
 }
+
+func TestCurlCmdArgumentDropsControlCharacters(t *testing.T) {
+	c := &curlWriter{shell: "cmd"}
+	if got := c.arg("a\x1ab\x00c\x7fd\te"); got != "\"a b c d\te\"" {
+		t.Fatalf("arg = %q", got)
+	}
+}
