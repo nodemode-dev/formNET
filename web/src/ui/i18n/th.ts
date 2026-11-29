@@ -922,4 +922,8 @@ export const th: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "ชื่อโฮสต์หรือรูปแบบ glob เช่น *.example.com คั่นด้วยจุลภาค",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "สคริปต์ไม่ใช้ตัวกรองต่อไปนี้ของแถบตัวเลือก จึงอาจมีมากกว่าที่รายการแสดง: {filters}",
   "Still open": "ยังเปิดอยู่",
+  "About": "เกี่ยวกับ",
+  "Third-Party Notices": "ประกาศของบุคคลที่สาม",
+  "The licence texts of the third-party software FormNET ships.": "ข้อความสัญญาอนุญาตของซอฟต์แวร์บุคคลที่สามที่มาพร้อมกับ FormNET",
+  "The third-party notices could not be read.": "อ่านประกาศของบุคคลที่สามไม่ได้",
 };

@@ -920,4 +920,8 @@ export const ptBR: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Nomes de host ou padrões glob como *.example.com, separados por vírgulas",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "O script deixa de fora estes filtros da barra de opções, então pode conter mais do que a lista mostra: {filters}.",
   "Still open": "Ainda aberto",
+  "About": "Sobre",
+  "Third-Party Notices": "Avisos de terceiros",
+  "The licence texts of the third-party software FormNET ships.": "Os textos de licença do software de terceiros incluído no FormNET.",
+  "The third-party notices could not be read.": "Não foi possível ler os avisos de terceiros.",
 };

@@ -918,4 +918,8 @@ export const da: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Værtsnavne eller globmønstre som *.example.com, adskilt af kommaer",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Scriptet udelader disse filtre fra indstillingslinjen, så det kan indeholde mere, end listen viser: {filters}.",
   "Still open": "Stadig åben",
+  "About": "Om",
+  "Third-Party Notices": "Tredjepartsmeddelelser",
+  "The licence texts of the third-party software FormNET ships.": "Licensteksterne for den tredjepartssoftware, FormNET indeholder.",
+  "The third-party notices could not be read.": "Tredjepartsmeddelelserne kunne ikke læses.",
 };

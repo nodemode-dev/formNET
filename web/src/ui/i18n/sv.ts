@@ -918,4 +918,8 @@ export const sv: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Värdnamn eller globmönster som *.example.com, avgränsade med kommatecken",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Skriptet utelämnar de här filtren i alternativfältet, så det kan innehålla mer än listan visar: {filters}.",
   "Still open": "Fortfarande öppen",
+  "About": "Om",
+  "Third-Party Notices": "Meddelanden från tredje part",
+  "The licence texts of the third-party software FormNET ships.": "Licenstexterna för den programvara från tredje part som FormNET levereras med.",
+  "The third-party notices could not be read.": "Meddelandena från tredje part kunde inte läsas.",
 };

@@ -920,4 +920,8 @@ export const el: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Ονόματα hosts ή μοτίβα glob όπως *.example.com, χωρισμένα με κόμματα",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Το σενάριο παραλείπει αυτά τα φίλτρα της γραμμής επιλογών, οπότε μπορεί να περιέχει περισσότερα από όσα δείχνει η λίστα: {filters}.",
   "Still open": "Ακόμη ανοιχτό",
+  "About": "Πληροφορίες",
+  "Third-Party Notices": "Σημειώσεις τρίτων",
+  "The licence texts of the third-party software FormNET ships.": "Τα κείμενα αδειών του λογισμικού τρίτων που περιέχει το FormNET.",
+  "The third-party notices could not be read.": "Δεν ήταν δυνατή η ανάγνωση των σημειώσεων τρίτων.",
 };

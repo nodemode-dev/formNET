@@ -921,4 +921,8 @@ export const ja: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "ホスト名、または *.example.com のようなグロブパターン (カンマ区切り)",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "スクリプトにはオプションバーの次の絞り込みが適用されないため、一覧の表示より多く含まれることがあります：{filters}。",
   "Still open": "接続中",
+  "About": "情報",
+  "Third-Party Notices": "サードパーティの通知",
+  "The licence texts of the third-party software FormNET ships.": "FormNET に含まれるサードパーティ製ソフトウェアのライセンス文。",
+  "The third-party notices could not be read.": "サードパーティの通知を読み込めませんでした。",
 };

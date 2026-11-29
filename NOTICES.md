@@ -2,6 +2,8 @@
 
 FormNET is Copyright 2026 NodeAgentc, Inc. and licensed under the Apache License 2.0 (see `LICENSE`). It distributes the following third-party works. The desktop app carries this file, `LICENSE` and the whole `licenses/` folder. The standalone server binaries (`make release` or `./build_app --all`) are released beside `formnet_<version>_licenses.tar.gz`, which holds this file, `LICENSE` and `licenses/` without `licenses/rust/`: the server is Go with the page embedded and links no Rust crate.
 
+`THIRD-PARTY-NOTICES.txt` holds the full licence text of everything that ships, in one file: the Go standard library and runtime, every Go module package linked into `formnet` on the release targets (with the licence files of each linked package's folder), the production npm packages built into the page, and every crate in `src-tauri/Cargo.lock` that the desktop shell reaches. `tools/notices.py` writes it and `tools/notices.py --check` fails in CI when it no longer covers what ships. It is embedded in every `formnet` binary (shown in Preferences, General, About, from `GET /api/notices`), installed with the desktop app and packed into the licences archive.
+
 ## The page (web client)
 
 Built by Vite into `web/dist`, embedded in the formnet server and shown in the desktop window. Versions from `web/package-lock.json`.

@@ -919,4 +919,8 @@ export const it: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Nomi host o modelli glob come *.example.com, separati da virgole",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Lo script tralascia questi filtri della barra delle opzioni, quindi può contenere più di quanto mostra l'elenco: {filters}.",
   "Still open": "Ancora aperto",
+  "About": "Informazioni",
+  "Third-Party Notices": "Avvisi di terze parti",
+  "The licence texts of the third-party software FormNET ships.": "I testi di licenza del software di terze parti incluso in FormNET.",
+  "The third-party notices could not be read.": "Impossibile leggere gli avvisi di terze parti.",
 };

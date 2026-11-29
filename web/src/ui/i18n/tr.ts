@@ -922,4 +922,8 @@ export const tr: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Virgülle ayrılmış host adları veya *.example.com gibi glob kalıpları",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Betik, seçenek çubuğunun şu filtrelerini dışarıda bırakır; bu yüzden listenin gösterdiğinden fazlasını içerebilir: {filters}.",
   "Still open": "Hâlâ açık",
+  "About": "Hakkında",
+  "Third-Party Notices": "Üçüncü taraf bildirimleri",
+  "The licence texts of the third-party software FormNET ships.": "FormNET ile gelen üçüncü taraf yazılımların lisans metinleri.",
+  "The third-party notices could not be read.": "Üçüncü taraf bildirimleri okunamadı.",
 };

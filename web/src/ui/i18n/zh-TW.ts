@@ -922,4 +922,8 @@ export const zhTW: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "主機名稱或 *.example.com 這類萬用字元樣式，以逗號分隔",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "指令碼不會使用選項列中的下列篩選，因此包含的內容可能比清單顯示的更多：{filters}。",
   "Still open": "仍在開啟中",
+  "About": "關於",
+  "Third-Party Notices": "第三方聲明",
+  "The licence texts of the third-party software FormNET ships.": "FormNET 隨附的第三方軟體授權條款全文。",
+  "The third-party notices could not be read.": "無法讀取第三方聲明。",
 };

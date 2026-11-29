@@ -78,6 +78,11 @@ jobs:
           go-version-file: go.mod
       - name: go tests
         run: go test -count=1 ./...
+      # THIRD-PARTY-NOTICES.txt must list every Go module, page package and crate that ships, with its licence
+      # text; tools/notices.py regenerates it.
+      - name: third-party notices cover what ships
+        if: matrix.os == 'ubuntu-latest'
+        run: python3 tools/notices.py --check
   window:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -115,5 +120,7 @@ jobs:
         run: |
           pip install pytest==9.1.1 playwright==1.63.0
           python -m playwright install --with-deps chromium
+      - name: the notices check's own tests
+        run: python -m pytest tools -q -p no:cacheprovider
       - name: window smoke
         run: python -m pytest web/tests/window -q -p no:cacheprovider

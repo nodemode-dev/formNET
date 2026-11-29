@@ -921,4 +921,8 @@ export const zhCN: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "主机名或 *.example.com 这样的通配模式，以逗号分隔",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "脚本不使用选项栏中的以下筛选，因此包含的内容可能多于列表所显示的：{filters}。",
   "Still open": "仍处于打开状态",
+  "About": "关于",
+  "Third-Party Notices": "第三方声明",
+  "The licence texts of the third-party software FormNET ships.": "FormNET 随附的第三方软件的许可证文本。",
+  "The third-party notices could not be read.": "无法读取第三方声明。",
 };

@@ -918,4 +918,8 @@ export const hu: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Gazdagépnevek vagy globminták, például *.example.com, vesszővel elválasztva",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "A szkript kihagyja a beállítássáv alábbi szűrőit, ezért többet tartalmazhat, mint amennyit a lista mutat: {filters}.",
   "Still open": "Még nyitva",
+  "About": "Névjegy",
+  "Third-Party Notices": "Harmadik féltől származó közlemények",
+  "The licence texts of the third-party software FormNET ships.": "A FormNET-ben szállított, harmadik féltől származó szoftverek licencszövegei.",
+  "The third-party notices could not be read.": "A harmadik féltől származó közleményeket nem sikerült beolvasni.",
 };

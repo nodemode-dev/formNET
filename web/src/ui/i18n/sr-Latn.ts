@@ -948,4 +948,8 @@ export const srLatn: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Imena hostova ili glob obrasci kao što je *.example.com, razdvojeni zarezima",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Skripta izostavlja ove filtere sa trake sa opcijama, pa može da sadrži više nego što lista prikazuje: {filters}.",
   "Still open": "Još otvoreno",
+  "About": "O programu",
+  "Third-Party Notices": "Obaveštenja trećih strana",
+  "The licence texts of the third-party software FormNET ships.": "Tekstovi licenci softvera trećih strana koji FormNET isporučuje.",
+  "The third-party notices could not be read.": "Obaveštenja trećih strana nije moguće pročitati.",
 };

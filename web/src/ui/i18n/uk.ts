@@ -973,4 +973,8 @@ export const uk: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Імена хостів або шаблони на зразок *.example.com через кому",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Скрипт не враховує ці фільтри панелі параметрів, тому в ньому може бути більше, ніж показує список: {filters}.",
   "Still open": "Ще відкрито",
+  "About": "Про програму",
+  "Third-Party Notices": "Повідомлення про сторонні компоненти",
+  "The licence texts of the third-party software FormNET ships.": "Тексти ліцензій стороннього ПЗ, що постачається з FormNET.",
+  "The third-party notices could not be read.": "Не вдалося прочитати повідомлення про сторонні компоненти.",
 };

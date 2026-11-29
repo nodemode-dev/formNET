@@ -1038,4 +1038,8 @@ export const ar: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "أسماء مضيفات أو أنماط glob مثل *.example.com، تفصل بينها فواصل",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "لا يطبّق النص البرمجي عوامل التصفية الآتية من شريط الخيارات، ولذلك قد يحتوي على أكثر مما تعرضه القائمة: {filters}.",
   "Still open": "ما زال مفتوحًا",
+  "About": "حول",
+  "Third-Party Notices": "إشعارات الجهات الخارجية",
+  "The licence texts of the third-party software FormNET ships.": "نصوص تراخيص برمجيات الجهات الخارجية التي يتضمنها FormNET.",
+  "The third-party notices could not be read.": "تعذرت قراءة إشعارات الجهات الخارجية.",
 };

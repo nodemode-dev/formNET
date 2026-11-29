@@ -973,4 +973,8 @@ export const cs: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Názvy hostitelů nebo vzory glob, například *.example.com, oddělené čárkami",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Skript vynechává tyto filtry z panelu možností, takže může obsahovat víc, než ukazuje seznam: {filters}.",
   "Still open": "Stále otevřeno",
+  "About": "O aplikaci",
+  "Third-Party Notices": "Oznámení třetích stran",
+  "The licence texts of the third-party software FormNET ships.": "Licenční texty softwaru třetích stran, který FormNET obsahuje.",
+  "The third-party notices could not be read.": "Oznámení třetích stran se nepodařilo načíst.",
 };

@@ -921,4 +921,8 @@ export const ko: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "호스트 이름 또는 *.example.com 같은 글로브 패턴, 쉼표로 구분",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "스크립트에는 옵션 막대의 다음 필터가 적용되지 않으므로 목록에 보이는 것보다 더 많이 들어갈 수 있습니다: {filters}.",
   "Still open": "아직 열려 있음",
+  "About": "정보",
+  "Third-Party Notices": "타사 고지",
+  "The licence texts of the third-party software FormNET ships.": "FormNET에 포함된 타사 소프트웨어의 라이선스 전문입니다.",
+  "The third-party notices could not be read.": "타사 고지를 읽을 수 없습니다.",
 };

@@ -918,4 +918,8 @@ export const fi: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Isäntänimiä tai glob-malleja, kuten *.example.com, pilkuilla eroteltuina",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Skripti jättää pois nämä asetuspalkin suodattimet, joten siinä voi olla enemmän kuin lista näyttää: {filters}.",
   "Still open": "Yhä auki",
+  "About": "Tietoja",
+  "Third-Party Notices": "Kolmansien osapuolten ilmoitukset",
+  "The licence texts of the third-party software FormNET ships.": "FormNETin mukana toimitettavien kolmansien osapuolten ohjelmistojen lisenssitekstit.",
+  "The third-party notices could not be read.": "Kolmansien osapuolten ilmoituksia ei voitu lukea.",
 };

@@ -922,4 +922,8 @@ export const vi: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Tên host hoặc mẫu glob như *.example.com, phân tách bằng dấu phẩy",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Tập lệnh không áp dụng các bộ lọc sau của thanh tùy chọn, nên có thể chứa nhiều hơn những gì danh sách hiển thị: {filters}.",
   "Still open": "Vẫn đang mở",
+  "About": "Giới thiệu",
+  "Third-Party Notices": "Thông báo của bên thứ ba",
+  "The licence texts of the third-party software FormNET ships.": "Văn bản giấy phép của phần mềm bên thứ ba đi kèm FormNET.",
+  "The third-party notices could not be read.": "Không đọc được thông báo của bên thứ ba.",
 };

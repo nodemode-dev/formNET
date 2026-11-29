@@ -922,4 +922,8 @@ export const hi: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "होस्ट नाम या *.example.com जैसे ग्लोब पैटर्न, अल्पविराम से अलग किए हुए",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "स्क्रिप्ट विकल्प बार के ये फ़िल्टर लागू नहीं करती, इसलिए उसमें सूची में दिखने वाले से ज़्यादा हो सकता है: {filters}।",
   "Still open": "अभी खुला है",
+  "About": "परिचय",
+  "Third-Party Notices": "तृतीय-पक्ष सूचनाएँ",
+  "The licence texts of the third-party software FormNET ships.": "FormNET में शामिल तृतीय-पक्ष सॉफ़्टवेयर के लाइसेंस पाठ।",
+  "The third-party notices could not be read.": "तृतीय-पक्ष सूचनाएँ पढ़ी नहीं जा सकीं।",
 };

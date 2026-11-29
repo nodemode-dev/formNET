@@ -922,4 +922,8 @@ export const id: Record<string, string> = {
   "Host names or globs such as *.example.com, separated by commas": "Nama host atau pola glob seperti *.example.com, dipisahkan dengan koma",
   "The script leaves out these filters of the options bar, so it can hold more than the list shows: {filters}.": "Skrip tidak menerapkan filter bilah opsi berikut, sehingga isinya bisa lebih banyak daripada yang ditampilkan daftar: {filters}.",
   "Still open": "Masih terbuka",
+  "About": "Tentang",
+  "Third-Party Notices": "Pemberitahuan pihak ketiga",
+  "The licence texts of the third-party software FormNET ships.": "Teks lisensi perangkat lunak pihak ketiga yang disertakan FormNET.",
+  "The third-party notices could not be read.": "Pemberitahuan pihak ketiga tidak dapat dibaca.",
 };

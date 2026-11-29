@@ -236,3 +236,7 @@ Measured against this working tree's own build (`bin/formnet` serving `web/dist`
 "FormNET on GitHub" opened the repository, which is private, so anyone but its members got a 404. The item is now "FormNET Website" (command id `website`) and opens https://formai.studio/apps/formnet/, the page the FormAI site builds for every product (`siteHref` gives `/apps/<id>/` to an app without a site of its own). If FormNET gets a full site of its own there, its address becomes `/formnet/` and this item must follow. Every table carries the new label; the old key is gone.
 
 Two changes made while reviewing Milestone 9's window work, before its commit, recorded here: Export Session (File menu) downloaded a session file with no word about what is in it, while Save Session shows the warning that the file holds the requests' passwords, tokens and cookies; it now asks first, with the same sentence, through `confirmAction`. The WebSocket state line said "Open", the same key as the Open Session button, so nine languages showed a verb there; it reads "Still open", a key of its own.
+
+## 2026-11-29 · Preferences, General, About: the third-party notices
+
+`panels/about.ts` adds an About group at the end of General: one note and a Third-Party Notices button that reads `GET /api/notices` once, on the first click, into a scrolling `pre` (`.cv-setup-lines.cv-notices`, 240 px, wrapped). It is built with the dialog and only shown or hidden, so nothing is rebuilt. The four strings are in every language table.
