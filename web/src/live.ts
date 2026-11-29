@@ -6,6 +6,7 @@ import { applyFlowEvents, withFlows } from './state.ts';
 import type { FlowEvent } from './types.ts';
 import { flowQuery } from './filters.ts';
 import { emitMessageEvent } from './ui/ws-messages.ts';
+import { approvals } from './ui/approval-dialog.ts';
 
 /** Connects the store to the server: the event stream, the status, the hosts and the first machine sample. Stream
  *  events are collected and applied once per animation frame. Returns the way to stop. */
@@ -57,6 +58,7 @@ export function connectLive(store: Store, onLost: () => void): () => void {
       api.machine().then((machine) => store.update({ machine })).catch(() => undefined);
       breakpointWatch.start();
       breakpointWatch.refresh();
+      approvals.refresh();
     },
     resync: () => { pending = []; reloadFlows(); flowQuery()?.reload(); },
     close: () => store.update({ connected: false }),
@@ -65,6 +67,7 @@ export function connectLive(store: Store, onLost: () => void): () => void {
     machine: (machine) => store.update({ machine }),
     breakpoint: (e) => breakpointWatch.event(e),
     message: (e) => emitMessageEvent(e),
+    approval: (e) => approvals.event(e),
   });
   const timer = window.setInterval(() => { if (document.visibilityState === 'visible' && !store.get().sessionLost) refreshStatus(); }, 10000);
   const stop = (): void => { stopStream(); window.clearInterval(timer); breakpointWatch.stop(); };

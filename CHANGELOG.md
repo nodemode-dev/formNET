@@ -2,6 +2,12 @@
 
 Versions follow `v*.*.*` with dots. Dates are US Eastern.
 
+## Unreleased
+
+- An agent using `formnet mcp` now needs your yes in FormNET's own window, besides its app's approval, before it clears the recording, changes the HTTPS choice or the passthrough list, or exports a HAR. The dialog names the agent and what would change; Deny has the focus, closing the dialog denies, and an unanswered question is denied after two minutes. With no FormNET window open the agent is told to ask you to open one.
+- `export_har` always takes secrets out. Its `include_secrets` option is gone, and a call that still sends it is refused.
+- HAR exports take out more: besides the Authorization, Proxy-Authorization, Cookie and Set-Cookie values, the values of headers named like a token, key, secret, password or session, every cookie (each one listed in the cookies lists), query fields and URL passwords, and form and JSON body fields with such names now read `[redacted]`, in requests, responses, redirect addresses and error notes. The file's comment lists every header, cookie, query field and body field that was redacted, and each entry's comment names its own. Binary bodies and multipart form data are not inspected. "Export HAR with secrets..." still writes everything as captured.
+
 ## 0.10.3 · 2026-11-25
 
 The first public version. It is 0.10.2 with nothing added: 0.10.2 was numbered before its licence work was finished and was never built or published, so everything listed under it below is released here.

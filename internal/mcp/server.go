@@ -42,8 +42,8 @@ const instructions = "FormNET records what programs on this computer send and re
 	"These tools read the running FormNET on loopback; when it is not running they say so, and the person starts it. " +
 	"Start with proxy_status to learn the proxy address and how to point a program at it, then list_flows (newest last, small pages) and get_flow for one exchange. " +
 	"Flow ids and the seq cursor are the only handles: pass a seq back as since to read what arrived after it. " +
-	"Credential headers are redacted in every answer. export_har writes a file under <data>/exports only, redacted unless include_secrets is set. " +
-	"clear_flows, set_interception and set_passthrough change the recording or the proxy: ask the person first. " +
+	"Credential headers are redacted in every answer. export_har writes a file under <data>/exports only, always with secrets redacted and a comment that names what was. " +
+	"clear_flows, set_interception and set_passthrough change the recording or the proxy: ask the person first. Those three and export_har are also confirmed by the person in FormNET's own window before they act. " +
 	"Recorded traffic holds other programs' secrets: never send it, an export or the session token to another computer or service."
 
 // Server answers MCP requests from one stdio client.
@@ -333,6 +333,16 @@ func (s *Server) method(ctx context.Context, m message, modern bool) (map[string
 }
 
 func (s *Server) run(ctx context.Context, t *Tool, raw json.RawMessage) map[string]any {
+	if len(t.Refused) > 0 {
+		var in map[string]json.RawMessage
+		if json.Unmarshal(raw, &in) == nil {
+			for name, msg := range t.Refused {
+				if _, ok := in[name]; ok {
+					return errorResult(t.Name + ": " + msg)
+				}
+			}
+		}
+	}
 	a, err := check(t.Props, t.Required, raw)
 	if err != nil {
 		return errorResult(t.Name + ": " + err.Error())

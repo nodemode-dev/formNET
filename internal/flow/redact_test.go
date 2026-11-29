@@ -1,0 +1,139 @@
+package flow
+
+import (
+	"encoding/json"
+	"slices"
+	"strings"
+	"testing"
+)
+
+const leaked = "s3cr3t-value"
+
+func secretFlow() Flow {
+	return Flow{ID: "1", Kind: KindHTTP, Method: "POST", Protocol: "HTTP/1.1", Status: 302,
+		Request: Message{Headers: []Header{
+			{"Authorization", "Bearer " + leaked},
+			{"cookie", "sid=" + leaked + "; theme=dark"},
+			{"X-Api-Key", leaked},
+			{"Referer", "https://app.example/cb?code=" + leaked + "&lang=en"},
+			{"Accept", "application/json"},
+		}, Body: []byte(`{"user":"ana","password":"` + leaked + `","nested":{"client_secret":"` + leaked + `","n":1}}`), ContentType: "application/json"},
+		Response: &Message{Headers: []Header{
+			{"Set-Cookie", "session=" + leaked + "; Path=/; HttpOnly"},
+			{"Location", "https://u:" + leaked + "@app.example/next?access_token=" + leaked},
+		}, Body: []byte("refresh_token=" + leaked + "&scope=read"), ContentType: "application/x-www-form-urlencoded"},
+		Error: "dial https://api.example/v1?api_key=" + leaked + ": refused",
+	}.WithURL("https://api.example/v1?api_key=" + leaked + "&page=2")
+}
+
+func TestHARExportRedactsEverySecretItRecognises(t *testing.T) {
+	var buf strings.Builder
+	w, err := NewHARWriter(&buf, "dev")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Write(secretFlow()); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	if strings.Contains(out, leaked) {
+		t.Fatalf("a secret value reached the file:\n%s", out)
+	}
+	var doc struct {
+		Log struct {
+			Comment string `json:"comment"`
+			Entries []struct {
+				Comment string `json:"comment"`
+				Request struct {
+					URL      string         `json:"url"`
+					Cookies  []harNameValue `json:"cookies"`
+					Headers  []harNameValue `json:"headers"`
+					PostData harPostData    `json:"postData"`
+				} `json:"request"`
+			} `json:"entries"`
+		} `json:"log"`
+	}
+	if err := json.Unmarshal([]byte(out), &doc); err != nil {
+		t.Fatalf("not valid JSON: %v\n%s", err, out)
+	}
+	e := doc.Log.Entries[0]
+	if !strings.Contains(e.Request.URL, "page=2") || !strings.Contains(e.Request.PostData.Text, `"user":"ana"`) || !strings.Contains(e.Request.PostData.Text, `"n":1`) {
+		t.Fatalf("values that are not secret must stay: %s / %s", e.Request.URL, e.Request.PostData.Text)
+	}
+	if !slices.Contains(e.Request.Headers, harNameValue{"Authorization", "Bearer [redacted]"}) || !slices.Contains(e.Request.Headers, harNameValue{"cookie", "sid=[redacted]; theme=[redacted]"}) {
+		t.Fatalf("headers: %v", e.Request.Headers)
+	}
+	if len(e.Request.Cookies) != 2 || e.Request.Cookies[0] != (harNameValue{"sid", "[redacted]"}) {
+		t.Fatalf("cookies list: %v", e.Request.Cookies)
+	}
+	for _, want := range []string{"headers: Authorization, Cookie, Set-Cookie, X-Api-Key", "cookies: session, sid, theme", "query fields: access_token, api_key, code", "body fields: nested.client_secret, password, refresh_token", "a password in a URL"} {
+		if !strings.Contains(doc.Log.Comment, want) {
+			t.Errorf("log comment lacks %q:\n%s", want, doc.Log.Comment)
+		}
+	}
+	if !strings.Contains(e.Comment, "error: dial") || !strings.Contains(e.Comment, "redacted by FormNET: headers: Authorization") {
+		t.Errorf("entry comment: %s", e.Comment)
+	}
+}
+
+func TestHARExportSaysWhenNothingWasRedacted(t *testing.T) {
+	f := Flow{ID: "1", Kind: KindHTTP, Method: "GET", Request: Message{Headers: []Header{{"Accept", "*/*"}}}}.WithURL("https://a.example/?page=1")
+	h := ToHAR([]Flow{f}, "dev")
+	if !strings.Contains(h.Log.Comment, "no value was redacted") || h.Log.Entries[0].Comment != "" {
+		t.Fatalf("comment %q, entry %q", h.Log.Comment, h.Log.Entries[0].Comment)
+	}
+}
+
+func TestHARWithSecretsKeepsValuesAsCaptured(t *testing.T) {
+	raw, err := json.Marshal(ToHARWith([]Flow{secretFlow()}, "dev", HAROptions{Secrets: true}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(string(raw), leaked) < 8 || strings.Contains(string(raw), redacted) {
+		t.Fatalf("the secrets form must keep every value:\n%s", raw)
+	}
+}
+
+func TestSecretNames(t *testing.T) {
+	for _, n := range []string{"password", "access_token", "apiKey", "X-Api-Key", "client_secret", "sessionId", "X-CSRF-Token", "X-Amz-Signature", "private_key"} {
+		if !secretName(n, false) {
+			t.Errorf("%s should be secret", n)
+		}
+	}
+	for _, n := range []string{"author", "monkey", "page", "user", "keyName", "passthrough", "code"} {
+		if secretName(n, false) {
+			t.Errorf("%s should not be secret", n)
+		}
+	}
+	if !secretName("code", true) {
+		t.Error("code in a URL should be secret")
+	}
+}
+
+func TestRedactJSONCutOffBody(t *testing.T) {
+	out, names := redactJSON([]byte(`{"a":[1,2],"token":"` + leaked + `","b":"x","password":"` + leaked[:4]))
+	if strings.Contains(string(out), leaked[:4]) || !slices.Equal(names, []string{"token", "password"}) {
+		t.Fatalf("%s %v", out, names)
+	}
+	out, names = redactJSON([]byte(`not json "secret": "` + leaked + `"`))
+	if strings.Contains(string(out), leaked) || len(names) != 1 {
+		t.Fatalf("%s %v", out, names)
+	}
+	out, _ = redactJSON([]byte("{\n  \"token\": {\"k\": \"" + leaked + "\"},\n  \"ok\": true\n}"))
+	if string(out) != "{\n  \"token\": \"[redacted]\",\n  \"ok\": true\n}" {
+		t.Fatalf("formatting must stay: %s", out)
+	}
+}
+
+func TestHARWriterRedactionsSummary(t *testing.T) {
+	var buf strings.Builder
+	w, _ := NewHARWriter(&buf, "dev")
+	_ = w.Write(secretFlow())
+	r := w.Redactions()
+	if !slices.Contains(r.Headers, "Authorization") || !slices.Contains(r.Query, "api_key") || !r.URLPassword || r.Empty() {
+		t.Fatalf("%+v", r)
+	}
+}
