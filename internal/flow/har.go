@@ -291,7 +291,7 @@ func buildEntry(f Flow, x harShaper) harEntry {
 		Timings:         harTimings{Blocked: -1, DNS: -1, Connect: f.ConnectMS, Send: 0, Wait: wait, Receive: receive, SSL: -1},
 	}
 	if f.Error != "" {
-		e.Comment = "error: " + x.text(f.Error, f.Query)
+		e.Comment = "error: " + x.text(f.Error, f.URL, f.Query)
 	}
 	return e
 }

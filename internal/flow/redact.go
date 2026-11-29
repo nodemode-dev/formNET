@@ -248,7 +248,8 @@ func redactAuthorization(v string) string {
 // redactPairs replaces the values of secret fields in name=value pairs
 // separated by & or ;, keeping the order and the separators. It returns the
 // new text and the names it redacted; inURL is passed on to secretName.
-// With bare, a field without a name (a value alone, or =value) is redacted
+// With bare, a field without a name (a value alone, or =value with a name
+// that is empty or only spaces once decoded) is redacted
 // too and listed as noName: a query may carry a token that way.
 func redactPairs(raw string, inURL, bare bool) (string, []string) {
 	var b strings.Builder
@@ -262,7 +263,7 @@ func redactPairs(raw string, inURL, bare bool) (string, []string) {
 		name, value, ok := strings.Cut(pair, "=")
 		plain := unescaped(name)
 		switch {
-		case bare && strings.TrimSpace(pair) != "" && (!ok || plain == "" && value != ""):
+		case bare && strings.TrimSpace(pair) != "" && (!ok || strings.TrimSpace(plain) == "" && value != ""):
 			pair = url.QueryEscape(redacted)
 			names = append(names, noName)
 		case ok && value != "" && secretName(plain, inURL):
@@ -307,7 +308,7 @@ func redactURL(raw string, log *redactLog) string {
 	if !ok {
 		return redactQueryAndFragment(raw, log)
 	}
-	user, rest := cutUserInfo(raw, tail)
+	user, rest := cutUserInfo(raw, prefix, tail)
 	if user == "" {
 		return prefix + redactQueryAndFragment(tail, log)
 	}
@@ -326,24 +327,27 @@ func redactURL(raw string, log *redactLog) string {
 }
 
 // splitAuthority splits a URL with an authority (scheme:// or a
-// scheme-relative //) into that prefix and what follows it.
+// scheme-relative //) into that prefix and what follows it. Either slash
+// may be written as a backslash, which browsers read as a slash.
 func splitAuthority(raw string) (string, string, bool) {
-	if scheme, tail, ok := strings.Cut(raw, "://"); ok && !strings.ContainsAny(scheme, "/?#") {
-		return scheme + "://", tail, true
+	scheme, rest := "", raw
+	if i := strings.IndexByte(raw, ':'); i > 0 && !strings.ContainsAny(raw[:i], `/\?#`) {
+		scheme, rest = raw[:i+1], raw[i+1:]
 	}
-	if strings.HasPrefix(raw, "//") {
-		return "//", raw[2:], true
+	slash := func(c byte) bool { return c == '/' || c == '\\' }
+	if len(rest) >= 2 && slash(rest[0]) && slash(rest[1]) {
+		return scheme + rest[:2], rest[2:], true
 	}
 	return "", raw, false
 }
 
 // cutUserInfo returns the user part of a URL as written and the text after
-// its @, or "" and tail when there is none. A URL that parses has its user
-// part where url.Parse finds one. For one that does not, the user part ends
-// at the last @ before the first / that follows an @, so a / ? or # inside
-// a password is still inside it.
-func cutUserInfo(raw, tail string) (string, string) {
-	if u, err := url.Parse(raw); err == nil {
+// its @, or "" and tail when there is none. A URL that parses, with its
+// authority after //, has its user part where url.Parse finds one. For any
+// other, the user part ends at the last @ before the first / that follows
+// an @, so a / ? or # inside a password is still inside it.
+func cutUserInfo(raw, prefix, tail string) (string, string) {
+	if u, err := url.Parse(raw); err == nil && strings.HasSuffix(prefix, "//") {
 		if u.User == nil {
 			return "", tail
 		}

@@ -14,7 +14,7 @@ type harShaper interface {
 	url(raw string) string
 	query(raw string) string
 	body(b []byte, contentType string) []byte
-	text(s, rawQuery string) string
+	text(s, rawURL, rawQuery string) string
 }
 
 type harPlain struct{}
@@ -29,7 +29,7 @@ func (harPlain) headers(h []Header) ([]harNameValue, []harNameValue) {
 func (harPlain) url(raw string) string          { return raw }
 func (harPlain) query(raw string) string        { return raw }
 func (harPlain) body(b []byte, _ string) []byte { return b }
-func (harPlain) text(s, _ string) string        { return s }
+func (harPlain) text(s, _, _ string) string     { return s }
 
 type harRedact struct{ log *redactLog }
 
@@ -42,24 +42,21 @@ func (r harRedact) body(b []byte, contentType string) []byte {
 	return redactBody(b, contentType, r.log)
 }
 
-// text redacts the query's secret values wherever a message quotes them,
-// such as an error that names the URL: each value as written in the query
-// and decoded, since a message may quote either. A field without a name is
-// a value alone and is redacted too.
-func (r harRedact) text(s, rawQuery string) string {
-	var values []string
+// text redacts the URL's user part and the query's secret values wherever
+// a message quotes them, such as an error that names the URL: each value as
+// written and decoded, since a message may quote either. A field without a
+// name is a value alone and is redacted too.
+func (r harRedact) text(s, rawURL, rawQuery string) string {
+	values := userInfoValues(rawURL)
 	for _, pair := range strings.FieldsFunc(rawQuery, func(c rune) bool { return c == '&' || c == ';' }) {
 		name, value, ok := strings.Cut(pair, "=")
 		if !ok {
 			name, value = "", pair
 		}
-		if plain := unescaped(name); value == "" || plain != "" && !secretName(plain, true) {
+		if plain := strings.TrimSpace(unescaped(name)); value == "" || plain != "" && !secretName(plain, true) {
 			continue
 		}
-		values = append(values, value, unescaped(value))
-		if v, err := url.PathUnescape(value); err == nil {
-			values = append(values, v)
-		}
+		values = append(values, spellings(value)...)
 	}
 	// Longest first, so no part of a longer value is left behind.
 	slices.SortFunc(values, func(a, b string) int { return len(b) - len(a) })
@@ -69,6 +66,34 @@ func (r harRedact) text(s, rawQuery string) string {
 		}
 	}
 	return s
+}
+
+// userInfoValues are a URL's user part, its user name and its password,
+// each in every spelling.
+func userInfoValues(rawURL string) []string {
+	prefix, tail, ok := splitAuthority(rawURL)
+	if !ok {
+		return nil
+	}
+	user, _ := cutUserInfo(rawURL, prefix, tail)
+	if user == "" {
+		return nil
+	}
+	name, password, _ := strings.Cut(user, ":")
+	var out []string
+	for _, v := range []string{user, name, password} {
+		out = append(out, spellings(v)...)
+	}
+	return out
+}
+
+// spellings are v as written, query-decoded and path-decoded.
+func spellings(v string) []string {
+	out := []string{v, unescaped(v)}
+	if p, err := url.PathUnescape(v); err == nil {
+		out = append(out, p)
+	}
+	return out
 }
 
 // maxListed bounds each list in a comment; the rest is counted.

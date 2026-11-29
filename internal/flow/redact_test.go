@@ -251,7 +251,7 @@ func TestErrorTextRedactsEscapedAndUnescapedValues(t *testing.T) {
 	esc := url.QueryEscape(value)
 	rawQuery := "access%5Ftoken=" + esc + "&page=2&" + leaked + "z"
 	msg := "dial https://api.example/v1?access_token=" + esc + ": refused (" + value + ") " + leaked + "z"
-	out := harRedact{log: newRedactLog()}.text(msg, rawQuery)
+	out := harRedact{log: newRedactLog()}.text(msg, "", rawQuery)
 	if strings.Contains(out, leaked) || !strings.Contains(out, "dial https://api.example/v1?access_token=") || !strings.Contains(out, ": refused (") {
 		t.Fatalf("gave %s", out)
 	}
@@ -261,5 +261,51 @@ func TestLooseJSONDecodesEscapedNames(t *testing.T) {
 	out, names := redactJSON([]byte(`not json "\u0074oken": "` + leaked + `"`))
 	if strings.Contains(string(out), leaked) || !slices.Equal(names, []string{"token"}) {
 		t.Fatalf("%s %v", out, names)
+	}
+}
+
+func TestURLWithBackslashesHasItsUserPartRedacted(t *testing.T) {
+	for _, raw := range []string{
+		`https:\\u:` + leaked + `@app.example\x`,
+		`https:/\` + leaked + `@app.example\x`,
+		`\\` + leaked + `@app.example\x`,
+		`https://u:p\` + leaked + `@app.example\x`,
+	} {
+		log := newRedactLog()
+		out := redactURL(raw, log)
+		if strings.Contains(out, leaked) || !strings.HasSuffix(out, `@app.example\x`) || !log.urlPassword {
+			t.Errorf("%s gave %s (logged %v)", raw, out, log.urlPassword)
+		}
+	}
+	if raw := `\\server\share\notes`; redactURL(raw, newRedactLog()) != raw {
+		t.Errorf("%s changed", raw)
+	}
+}
+
+func TestQueryFieldWithABlankNameIsRedacted(t *testing.T) {
+	for _, query := range []string{"%20=" + leaked, "+=" + leaked, "%09=" + leaked + "&page=2"} {
+		log := newRedactLog()
+		out := redactQuery(query, log)
+		if strings.Contains(out, leaked) || !log.query[noName] {
+			t.Errorf("%s gave %s (logged %v)", query, out, log.query)
+		}
+	}
+}
+
+func TestErrorTextRedactsTheURLUserPart(t *testing.T) {
+	for _, raw := range []string{
+		"https://ana:" + leaked + "@app.example/%zz",
+		"https://" + leaked + "@app.example/x",
+		"https://" + url.PathEscape(leaked+"/") + "@app.example/x",
+	} {
+		user, _, _ := strings.Cut(strings.TrimPrefix(raw, "https://"), "@")
+		plain, _ := url.PathUnescape(user)
+		name, _, _ := strings.Cut(plain, ":")
+		f := Flow{ID: "1", Kind: KindHTTP, Method: "GET", URL: raw,
+			Error: `parse "` + raw + `": refused; as ` + plain + "; " + name + ":xxxxx@app.example"}
+		e := toEntry(f, HAROptions{}, newRedactLog())
+		if strings.Contains(e.Comment, leaked) || strings.Contains(e.Comment, name+":xxxxx") {
+			t.Errorf("%s gave %s", raw, e.Comment)
+		}
 	}
 }
