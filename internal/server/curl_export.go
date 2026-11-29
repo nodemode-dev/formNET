@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/nodemode-dev/formnet/internal/app"
@@ -68,7 +69,12 @@ type curlWriter struct {
 }
 
 func (c *curlWriter) comment(format string, args ...any) {
-	line := fmt.Sprintf(format, args...)
+	line := strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return ' '
+		}
+		return r
+	}, fmt.Sprintf(format, args...))
 	if c.shell == "cmd" {
 		c.b.WriteString("rem " + strings.ReplaceAll(line, "%", "%%") + "\r\n")
 		return
@@ -85,6 +91,14 @@ func (c *curlWriter) line(s string) {
 }
 
 func (c *curlWriter) arg(v string) string {
+	if c.shell == "cmd" {
+		v = strings.Map(func(r rune) rune {
+			if r != '\t' && unicode.IsControl(r) {
+				return ' '
+			}
+			return r
+		}, v)
+	}
 	switch c.shell {
 	case "powershell":
 		q := shell{name: "powershell"}.quote(v)
@@ -154,7 +168,7 @@ func (c *curlWriter) flow(f flow.Flow, secrets bool) {
 		dropEncoding = true
 	}
 	args := []string{}
-	method := strings.ToUpper(f.Method)
+	method := strings.ToUpper(oneLine(f.Method))
 	switch {
 	case method == "HEAD":
 		args = append(args, "-I")
@@ -162,7 +176,7 @@ func (c *curlWriter) flow(f flow.Flow, secrets bool) {
 	default:
 		args = append(args, "-X "+c.arg(method))
 	}
-	args = append(args, c.arg(f.URL))
+	args = append(args, c.arg(oneLine(f.URL)))
 	for _, h := range f.Request.Headers {
 		if curlSkip(h.Name) || (dropEncoding && strings.EqualFold(h.Name, "Content-Encoding")) {
 			continue
@@ -171,12 +185,12 @@ func (c *curlWriter) flow(f flow.Flow, secrets bool) {
 		if !secrets && flow.SecretHeader(h.Name) {
 			v = flow.Redacted
 		}
-		v = strings.NewReplacer("\r", " ", "\n", " ").Replace(v)
+		v = oneLine(v)
 		if v == "" {
-			args = append(args, "-H "+c.arg(h.Name+";"))
+			args = append(args, "-H "+c.arg(oneLine(h.Name)+";"))
 			continue
 		}
-		args = append(args, "-H "+c.arg(h.Name+": "+v))
+		args = append(args, "-H "+c.arg(oneLine(h.Name)+": "+v))
 	}
 	if len(body) == 0 {
 		c.command(args, "")
@@ -209,6 +223,11 @@ func (c *curlWriter) flow(f flow.Flow, secrets bool) {
 		c.command(append(args, `--data-binary "@%FORMNET_BODY%.bin"`), "")
 		c.line(`del "%FORMNET_BODY%.b64" "%FORMNET_BODY%.bin"`)
 	}
+}
+
+// oneLine turns line breaks into spaces, so a value stays on its command's line.
+func oneLine(v string) string {
+	return strings.NewReplacer("\r", " ", "\n", " ").Replace(v)
 }
 
 // command writes one curl command, continued over lines where the shell allows it.

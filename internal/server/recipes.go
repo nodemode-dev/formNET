@@ -39,7 +39,7 @@ type shell struct {
 
 func (sh shell) quote(v string) string {
 	if sh.name == "powershell" {
-		return "'" + strings.ReplaceAll(v, "'", "''") + "'"
+		return "'" + strings.NewReplacer("'", "''", "\u2018", "\u2018\u2018", "\u2019", "\u2019\u2019", "\u201a", "\u201a\u201a", "\u201b", "\u201b\u201b").Replace(v) + "'"
 	}
 	return "'" + strings.ReplaceAll(v, "'", `'\''`) + "'"
 }
