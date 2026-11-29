@@ -1,9 +1,11 @@
 // Package agentlookup finds the family's agent programs (Claude Code, Codex,
 // Cursor's agent and Antigravity) the way every Form engine does: a port of
 // form.md's internal/agentlookup (Apache-2.0), itself a port of FormVis's
-// agent_lookup.py, version 1.0.1. It starts nothing but the person's login
-// shell (to read its PATH) and a found program's --version, and in a test
-// binary it refuses to start a real agent program at all (Guard).
+// agent_lookup.py, version 1.1.0, whose Windows starter winstart.go follows
+// (SpecSHA256 there names that file's hash). It starts nothing but the
+// person's login shell (to read its PATH) and a found program's --version,
+// and in a test binary it refuses to start a real agent program at all
+// (Guard).
 package agentlookup
 
 import (
@@ -21,7 +23,7 @@ import (
 	"time"
 )
 
-const Version = "1.0.1"
+const Version = "1.1.0"
 
 type Program struct {
 	Title          string
@@ -666,8 +668,7 @@ func quote(word string, fish bool) string {
 func StartArgv(cmd []string, env []string, platform string) ([]string, error) {
 	env = environ(env)
 	if Windows(platform) {
-		first := strings.ToLower(cmd[0])
-		if strings.HasSuffix(first, ".cmd") || strings.HasSuffix(first, ".bat") {
+		if BatchFile(cmd[0]) {
 			return windowsArgv(cmd, env)
 		}
 		return append([]string{}, cmd...), nil

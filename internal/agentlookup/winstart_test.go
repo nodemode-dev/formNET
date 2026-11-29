@@ -71,13 +71,16 @@ func TestStartArgvCmdFallbackRefusesWordsCmdWouldRead(t *testing.T) {
 		"line one\nline two",
 		"tab\x7f",
 		`"quoted"`,
+		"fix this & that",
+		"a (b) <c>",
+		"wow!",
 	}
 	for _, w := range refused {
 		if _, err := StartArgv([]string{shim, w}, nil, "windows"); err == nil {
 			t.Errorf("%q was accepted", w)
 		}
 	}
-	accepted := []string{"hello", "fix this & that", "a (b) <c>", "--resume", "abc-123"}
+	accepted := []string{"hello", "fix this and that", "--resume", "abc-123", "a,b;c", "user@host"}
 	for _, w := range accepted {
 		got, err := StartArgv([]string{shim, w}, []string{"COMSPEC=cmd.exe"}, "windows")
 		if err != nil {
