@@ -124,11 +124,15 @@ func secretName(name string, inURL bool) bool {
 		}
 	}
 	last := words[len(words)-1]
-	if last == "key" || secretWords[strings.Join(words, "")] {
+	if last == "key" || secretWords[strings.Join(words, "")] || slices.ContainsFunc(secretEndings, func(e string) bool { return strings.HasSuffix(last, e) }) {
 		return true
 	}
 	return inURL && len(words) == 1 && last == "code"
 }
+
+// secretEndings end a name written as one word, such as accesstoken or
+// X-CSRFToken, that marks a value as a credential.
+var secretEndings = []string{"token", "secret", "password", "passwd", "apikey", "sessionid"}
 
 // urlHeader names the headers whose values are URLs that may carry a query.
 func urlHeader(name string) bool {
@@ -190,6 +194,11 @@ func redactCookieHeader(v string) (string, []string) {
 	for i, p := range parts {
 		name, _, ok := strings.Cut(p, "=")
 		if !ok {
+			// A cookie without a name is a value alone.
+			if strings.TrimSpace(p) != "" {
+				names = append(names, noName)
+				parts[i] = " " + redacted
+			}
 			continue
 		}
 		names = append(names, strings.TrimSpace(name))
@@ -198,12 +207,19 @@ func redactCookieHeader(v string) (string, []string) {
 	return strings.Join(parts, ";"), names
 }
 
+// noName lists a cookie that has a value and no name.
+const noName = "(no name)"
+
 // redactSetCookie replaces the value of a Set-Cookie and keeps its attributes.
 func redactSetCookie(v string) (string, string) {
 	first, attrs, _ := strings.Cut(v, ";")
 	name, _, ok := strings.Cut(first, "=")
 	if !ok {
-		return redacted, ""
+		out := redacted
+		if attrs != "" {
+			out += ";" + attrs
+		}
+		return out, noName
 	}
 	out := name + "=" + redacted
 	if attrs != "" {
@@ -260,18 +276,20 @@ func redactQuery(raw string, log *redactLog) string {
 	return out
 }
 
-// redactURL redacts the password of a URL's user part and the secret fields
-// of its query and fragment, leaving the rest as written.
+// redactURL redacts a URL's user part (a user name alone is often a token)
+// and the secret fields of its query and fragment, leaving the rest as written.
 func redactURL(raw string, log *redactLog) string {
 	rest, fragment, hasFragment := strings.Cut(raw, "#")
 	rest, query, hasQuery := strings.Cut(rest, "?")
 	if scheme, tail, ok := strings.Cut(rest, "://"); ok {
 		authority, path, hasPath := strings.Cut(tail, "/")
-		if user, host, ok := strings.Cut(authority, "@"); ok {
-			if name, _, ok := strings.Cut(user, ":"); ok {
-				authority = name + ":" + url.QueryEscape(redacted) + "@" + host
-				log.urlPassword = true
+		if at := strings.LastIndex(authority, "@"); at >= 0 {
+			user := url.QueryEscape(redacted)
+			if strings.Contains(authority[:at], ":") {
+				user += ":" + user
 			}
+			authority = user + authority[at:]
+			log.urlPassword = true
 		}
 		rest = scheme + "://" + authority
 		if hasPath {
@@ -291,9 +309,10 @@ func redactURL(raw string, log *redactLog) string {
 }
 
 // redactBody returns a body with the values of secret fields replaced, for
-// form-encoded and JSON bodies; any other body is returned as it is.
+// form-encoded and JSON bodies (by their type, or by their first byte when
+// they are text); any other body is returned as it is.
 func redactBody(b []byte, contentType string, log *redactLog) []byte {
-	if len(b) == 0 || !utf8.Valid(b) {
+	if len(b) == 0 {
 		return b
 	}
 	ct := strings.ToLower(contentType)
@@ -303,7 +322,7 @@ func redactBody(b []byte, contentType string, log *redactLog) []byte {
 	case strings.Contains(ct, "x-www-form-urlencoded"):
 		s, n := redactPairs(string(b), false)
 		out, names = []byte(s), n
-	case strings.Contains(ct, "json") || looksJSON(b):
+	case strings.Contains(ct, "json") || utf8.Valid(b) && looksJSON(b):
 		out, names = redactJSON(b)
 	default:
 		return b

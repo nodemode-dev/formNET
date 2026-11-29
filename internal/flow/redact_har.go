@@ -78,7 +78,7 @@ func redactionParts(r Redactions) []string {
 		}
 	}
 	if r.URLPassword {
-		parts = append(parts, "a password in a URL")
+		parts = append(parts, "user names and passwords in URLs")
 	}
 	return parts
 }

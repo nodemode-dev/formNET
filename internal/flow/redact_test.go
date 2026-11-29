@@ -69,7 +69,7 @@ func TestHARExportRedactsEverySecretItRecognises(t *testing.T) {
 	if len(e.Request.Cookies) != 2 || e.Request.Cookies[0] != (harNameValue{"sid", "[redacted]"}) {
 		t.Fatalf("cookies list: %v", e.Request.Cookies)
 	}
-	for _, want := range []string{"headers: Authorization, Cookie, Set-Cookie, X-Api-Key", "cookies: session, sid, theme", "query fields: access_token, api_key, code", "body fields: nested.client_secret, password, refresh_token", "a password in a URL"} {
+	for _, want := range []string{"headers: Authorization, Cookie, Set-Cookie, X-Api-Key", "cookies: session, sid, theme", "query fields: access_token, api_key, code", "body fields: nested.client_secret, password, refresh_token", "user names and passwords in URLs"} {
 		if !strings.Contains(doc.Log.Comment, want) {
 			t.Errorf("log comment lacks %q:\n%s", want, doc.Log.Comment)
 		}
@@ -135,5 +135,53 @@ func TestHARWriterRedactionsSummary(t *testing.T) {
 	r := w.Redactions()
 	if !slices.Contains(r.Headers, "Authorization") || !slices.Contains(r.Query, "api_key") || !r.URLPassword || r.Empty() {
 		t.Fatalf("%+v", r)
+	}
+}
+
+func TestSecretNamesWrittenAsOneWord(t *testing.T) {
+	for _, n := range []string{"X-CSRFToken", "ACCESSTOKEN", "authtoken", "refreshtoken", "x-clientsecret", "userpassword"} {
+		if !secretName(n, false) {
+			t.Errorf("%s should be secret", n)
+		}
+	}
+	for _, n := range []string{"max_tokens", "prompt_tokens", "tokens"} {
+		if secretName(n, false) {
+			t.Errorf("%s should not be secret", n)
+		}
+	}
+}
+
+func TestCookieWithoutANameIsRedacted(t *testing.T) {
+	out, _ := redactHeaders([]Header{{"Cookie", leaked + "; theme=dark"}, {"Set-Cookie", leaked + "; Path=/"}}, newRedactLog())
+	for _, h := range out {
+		if strings.Contains(h.Value, leaked) {
+			t.Fatalf("%s kept a value: %s", h.Name, h.Value)
+		}
+	}
+}
+
+func TestURLCredentialsAreRedacted(t *testing.T) {
+	for _, raw := range []string{
+		"https://u:ab@" + leaked + "@app.example/x",
+		"https://" + leaked + "@app.example/x",
+		"https://" + leaked + ":@app.example/x",
+	} {
+		log := newRedactLog()
+		out := redactURL(raw, log)
+		if strings.Contains(out, leaked) || !strings.Contains(out, "@app.example/x") || !log.urlPassword {
+			t.Errorf("%s gave %s (logged %v)", raw, out, log.urlPassword)
+		}
+	}
+}
+
+func TestBodiesThatAreNotUTF8AreStillRedacted(t *testing.T) {
+	log := newRedactLog()
+	form := redactBody([]byte("name=caf\xe9&password="+leaked), "application/x-www-form-urlencoded", log)
+	js := redactBody([]byte(`{"name":"caf`+"\xe9"+`","token":"`+leaked+`"}`), "application/json", log)
+	if strings.Contains(string(form), leaked) || strings.Contains(string(js), leaked) {
+		t.Fatalf("form %q json %q", form, js)
+	}
+	if !log.body["password"] || !log.body["token"] {
+		t.Fatalf("logged %v", log.body)
 	}
 }

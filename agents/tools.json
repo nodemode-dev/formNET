@@ -913,7 +913,7 @@
                 "type": "integer"
               },
               "url_password": {
-                "description": "True when a URL carried a password, now redacted.",
+                "description": "True when a URL carried a user name or password, now redacted (a user name alone is often a token).",
                 "type": "boolean"
               }
             },

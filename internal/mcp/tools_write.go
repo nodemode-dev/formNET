@@ -245,6 +245,6 @@ var redactedSchema = obj(map[string]any{
 	"cookies":      arr(typ("string", "A cookie name.")),
 	"query":        arr(typ("string", "A query or URL fragment field name.")),
 	"body":         arr(typ("string", "A body field: a dotted path for JSON, [] for an array element.")),
-	"url_password": typ("boolean", "True when a URL carried a password, now redacted."),
+	"url_password": typ("boolean", "True when a URL carried a user name or password, now redacted (a user name alone is often a token)."),
 	"unlisted":     typ("integer", "Names left out of these lists when there were too many; the file's comments still name them."),
 }, "headers", "cookies", "query", "body", "url_password", "unlisted")
