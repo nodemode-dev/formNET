@@ -223,3 +223,36 @@ def test_proxied_request_appears_with_detail(page: tuple[Page, list[str]], serve
     pg.keyboard.press("Escape")
     pane.wait_for(state="hidden", timeout=2000)
     assert errors == [], f"console errors: {errors}"
+
+
+def ask_window(server, body: dict, out: dict) -> None:
+    """POST /api/approvals, as formnet mcp does, and keep the answer; it waits until the window answers."""
+    req = urllib.request.Request(
+        server["url"] + "/api/approvals",
+        data=json.dumps(body).encode(),
+        method="POST",
+        headers={"Authorization": f"Bearer {server['token']}", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as res:
+        out.update(json.loads(res.read()))
+
+
+@pytest.mark.parametrize("button,outcome", [("Deny", "declined"), ("Allow", "approved")])
+def test_agent_request_asks_in_the_window(page: tuple[Page, list[str]], server, button: str, outcome: str) -> None:
+    import threading
+
+    pg, errors = page
+    answer: dict = {}
+    asker = threading.Thread(target=ask_window, args=(server, {"action": "set_interception", "mode": "off", "client": "formnet mcp"}, answer))
+    asker.start()
+    dlg = pg.locator(".fn-approval-dlg")
+    dlg.wait_for(state="visible", timeout=10000)
+    assert "formnet mcp asks to change HTTPS interception" in dlg.inner_text()
+    assert dlg.locator("dd").first.inner_text() == "off"
+    # Deny has the focus, so Return alone never allows.
+    assert pg.evaluate("document.activeElement.textContent") == "Deny"
+    dlg.get_by_role("button", name=button, exact=True).click()
+    asker.join(timeout=10)
+    assert answer.get("outcome") == outcome
+    dlg.wait_for(state="hidden", timeout=2000)
+    assert errors == [], f"console errors: {errors}"

@@ -99,8 +99,8 @@ func TestHARWriterStreamsEntries(t *testing.T) {
 		t.Fatalf("protocols: %v", first)
 	}
 	qs := req["queryString"].([]any)
-	if len(qs) != 3 || qs[0].(map[string]any)["name"] != "b" || qs[2].(map[string]any)["name"] != "x" {
-		t.Fatalf("query order kept: %v", qs)
+	if len(qs) != 3 || qs[0].(map[string]any)["name"] != "b" || qs[2].(map[string]any)["name"] != redacted {
+		t.Fatalf("query order kept, a field without a name redacted: %v", qs)
 	}
 	content := first["response"].(map[string]any)["content"].(map[string]any)
 	if content["size"].(float64) != 3 || first["response"].(map[string]any)["bodySize"].(float64) != 20 {
