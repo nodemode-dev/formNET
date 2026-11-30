@@ -2,8 +2,12 @@
 
 Versions follow `v*.*.*` with dots. Dates are US Eastern.
 
-## Unreleased
+## 0.11.0 · 2026-11-30
 
+Menus that fit the window, and an agent that asks you first.
+
+- A menu from the menu bar always opens just under its name and never covers the menu bar. It is at most three quarters of the window tall; the rest scrolls. Before, a long menu in a short window (View at 1000 by 480, for example) opened at the window's top, over File, Edit, View and the rest of the bar. Edit > Preferences, the submenu, keeps under the bar and to the same height too.
+- A menu that is cut off says so: its last rows fade out and a small pill with a down arrow sits at its bottom while there are rows below. Both go when you reach the last row and come back when you scroll up. With reduced motion turned on they appear and go without fading.
 - An agent using `formnet mcp` now needs your yes in FormNET's own window, besides its app's approval, before it clears the recording, changes the HTTPS choice or the passthrough list, or exports a HAR. The dialog names the agent and what would change; Deny has the focus, closing the dialog denies, and an unanswered question is denied after two minutes. With no FormNET window open the agent is told to ask you to open one.
 - `export_har` always takes secrets out. Its `include_secrets` option is gone, and a call that still sends it is refused.
 - HAR exports take out more: besides the Authorization, Proxy-Authorization, Cookie and Set-Cookie values, the values of headers named like a token, key, secret, password or session, every cookie (each one listed in the cookies lists), query fields, the user names and passwords in URLs, and form and JSON body fields with such names now read `[redacted]`, in requests, responses, redirect addresses and error notes. The file's comment lists every header, cookie, query field and body field that was redacted, and each entry's comment names its own. Binary bodies and multipart form data are not inspected. "Export HAR with secrets..." still writes everything as captured.
