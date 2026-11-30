@@ -694,11 +694,13 @@ func Run(cmd []string, env []string, timeout time.Duration, platform string) (Re
 	if timeout <= 0 {
 		timeout = 15 * time.Second
 	}
-	if err := Guard(cmd[0]); err != nil {
-		return Result{}, err
-	}
+	// The Windows rules come first: they start nothing, so a refusal reads
+	// the same in a test binary as for a person.
 	argv, err := StartArgv(cmd, env, platform)
 	if err != nil {
+		return Result{}, err
+	}
+	if err := Guard(cmd[0]); err != nil {
 		return Result{}, err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
