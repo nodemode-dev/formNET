@@ -243,3 +243,18 @@ Two changes made while reviewing Milestone 9's window work, before its commit, r
 ## 2026-11-29 · The question before an agent acts
 
 `ui/approval-dialog.ts`: FormNET's own question before `formnet mcp` clears the recording, changes the HTTPS choice or the passthrough list, or exports a HAR. It is the family's `Dialog`, built once (title "Allow this agent request?", 460 px), and patched for each question: a sentence that names who asks and what the action does, two label and value rows in a fixed grid (the value the action changes, then the filters for an export; the second row is hidden for the others), and a note that an unanswered request is denied after two minutes. Values are monospace, left to right, never translated, and scroll inside their row past 72 px, so a long passthrough list moves nothing. Deny has the focus and Allow is the danger button, as for every destructive confirm here, so Return alone never allows; closing the dialog (Escape, the scrim, the close button) denies. One question shows at a time, oldest first; `approval.asked` queues one, `approval.done` takes it away and closes it when it was answered elsewhere, ran out or was withdrawn, and each stream `hello` reads `GET /api/approvals` again so a window opened late still sees what waits. `api-approvals.ts` holds the calls and types. New strings are in every table; "Flows", "File", "Passthrough hosts" and "none" were already there. Styles in `styles/dialogs.css` under `.fn-approval-dlg`, tokens only.
+
+## 2026-11-30 · Menu bar menus keep under the bar (FORM-MENU-OVERLAP-FIX 1.2.0, FormVis 2.8.3)
+
+`ui/menu.ts`. `MenuBar.open` placed its menus with `PopupMenu.openAt`, the routine meant for a point: a menu taller than the room under the bar was flipped above `r.bottom + 4` and clamped to 4 px from the window top, over the bar, and the stylesheet's `calc(100vh - 8px)` cap was taller than the room under the bar. `openBeside` clamped submenus to the window top the same way. Removed:
+
+```ts
+b.menu.openAt(document.documentElement.dir === 'rtl' ? r.right : r.left, r.bottom + 4);
+```
+
+```ts
+const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = 4;
+const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+```
+
+Now `MenuBar.open` calls `openUnder(x, r.bottom + 4)`: no flip, the top stays at `y`, which becomes the menu's `floor`, and `max-height` is `menuCap(y)` (at most 75 percent of the window and never past its bottom less 4 px), set inline while the panel is `visibility: hidden`, before it is measured. Right to left `x` is still the button's right edge and the menu's left is `x` less its width, as before; it is kept 4 px inside the window. `openBeside` reads the floor of the top menu (`root().floor`), takes the same cap before measuring and never places a submenu above that floor. The menu bar already closes its menu on `resize`, so the cap follows the window. The `.cv-menu` rule in `styles/shell.css` keeps its `calc(100vh - 8px)`; the inline value is always smaller.
