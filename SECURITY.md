@@ -29,9 +29,11 @@ Everything lives in the data folder, `~/formnet` on macOS and Linux and `%USERPR
 | `rules.json` | Your rules. | Yours alone |
 | `sysproxy.json` | While FormNET points the system proxy at itself: the settings it replaced, so they can be put back after a crash. | Yours alone |
 | `sessions/*.formnet` | Sessions you saved: every flow with its bodies and WebSocket messages, exactly as captured, passwords, tokens and cookies included. | Yours alone |
-| `exports/*.har` | HAR files an agent exported through `formnet mcp`. Passwords, tokens and cookies are left out unless you approved including them. | Yours alone |
+| `exports/*.har` | HAR files an agent exported through `formnet mcp`, after you allowed it in FormNET's window. Secrets are always left out: each redacted value reads `[redacted]` and the file's comment lists what was redacted. Binary bodies and multipart form data are not inspected. | Yours alone |
 
-Recordings live in memory and are gone when FormNET stops, unless you save a session or export them. A HAR export from the window leaves out the values of `Authorization`, `Proxy-Authorization`, `Cookie` and `Set-Cookie` unless you choose "Export HAR with secrets...".
+Recordings live in memory and are gone when FormNET stops, unless you save a session or export them. A HAR export from the window leaves out secrets unless you choose "Export HAR with secrets...": the values of credential headers (`Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie` and headers named like a token, key, secret, password or session), every cookie, and query, form and JSON body fields with such names read `[redacted]`, and the file's comment lists what was redacted.
+
+An agent using `formnet mcp` cannot clear the recording, change the HTTPS choice or the passthrough list, or export a HAR until you allow it in FormNET's own window, whatever its app decided. The question waits two minutes and is then refused, and it is refused at once when no FormNET window is open.
 
 The root key and the upstream proxy's password are kept in files only your user can read, not in the system's password store (the Keychain, the Windows Credential Manager). The root key is used on every HTTPS handshake FormNET opens, and the password on every request it sends upstream, so they must be read without a prompt; the data folder already holds the root key, which is the more sensitive of the two, so a password store would not make the folder safer. The cost: a backup of the data folder carries both. Keep backups of it private, or leave the folder out of them.
 

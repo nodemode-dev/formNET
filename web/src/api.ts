@@ -1,4 +1,5 @@
 import { authHeaders, withToken } from "./session.ts";
+import type { ApprovalEvent } from "./api-approvals.ts";
 import type { BreakpointEvent } from "./types-traffic.ts";
 import type { WSMessageEvent } from "./types-data.ts";
 import type { CAInfo, Flow, FlowDetail, FlowEvent, HostSummary, InterceptMode, ProxyStatus, Recipes, ResendEdit, Snapshot, Status, SysProxyStatus } from "./types.ts";
@@ -130,6 +131,7 @@ export interface StreamHandlers {
   machine: (s: Snapshot) => void;
   breakpoint?: (e: BreakpointEvent) => void;
   message?: (e: WSMessageEvent) => void;
+  approval?: (e: ApprovalEvent) => void;
   close: () => void;
   unauthorized: () => void;
 }
@@ -202,6 +204,12 @@ export function openStream(handlers: StreamHandlers): () => void {
       source.addEventListener(type, (ev) => {
         const e = parse<BreakpointEvent>(ev);
         if (e) handlers.breakpoint?.(e);
+      });
+    }
+    for (const type of ["approval.asked", "approval.done"]) {
+      source.addEventListener(type, (ev) => {
+        const e = parse<ApprovalEvent>(ev);
+        if (e) handlers.approval?.(e);
       });
     }
     source.addEventListener("flow.message", (ev) => {

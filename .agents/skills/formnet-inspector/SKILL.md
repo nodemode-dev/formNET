@@ -54,7 +54,7 @@ The MCP server only reads the running FormNET. When FormNET is not running every
 
 - **The recording stays on this computer.** Flows hold other programs' credentials, cookies and payloads. Never upload a flow, a HAR file or a screenshot of either to a paste site, an issue tracker, a chat or any remote service, and never copy them to another machine. Quote the few lines the answer needs, with credentials left out.
 - **The token stays on this computer too.** Use it only inside a local command (`$(cat ~/formnet/token)`), never print it in an answer, and never put it in a file outside the data folder. `formnet url` prints it; do not paste that output anywhere.
-- **Ask before you change anything.** `clear_flows`, `set_interception` and `set_passthrough` change the recording or the proxy for every program on the machine. `export_har` with `include_secrets` writes credentials to disk. Each needs the person's yes first.
+- **Ask before you change anything.** `clear_flows`, `set_interception` and `set_passthrough` change the recording or the proxy for every program on the machine. `export_har` writes a file. Each needs the person's yes first, and FormNET asks them again in its own window before it acts.
 - **Trust commands come from FormNET.** Print them with `formnet ca trust` or the `ca_info` tool and show them to the person to run. Never write a trust command from memory and never run one yourself.
 - **Labels are hints.** The category and owner FormNET shows for a host are reading aids, not a verdict about it.
 

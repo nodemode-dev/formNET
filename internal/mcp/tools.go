@@ -25,7 +25,9 @@ type Tool struct {
 	Props       []prop
 	Required    []string
 	Output      map[string]any
-	Run         func(ctx context.Context, s *Server, a args) (any, error)
+	// Refused are argument names the tool once took or never will, with the sentence that refuses them.
+	Refused map[string]string
+	Run     func(ctx context.Context, s *Server, a args) (any, error)
 }
 
 func (t *Tool) describe() map[string]any {

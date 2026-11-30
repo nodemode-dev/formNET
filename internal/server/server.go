@@ -19,8 +19,11 @@
 //	GET  /api/notices              THIRD-PARTY-NOTICES.txt: the licence text of every third-party component FormNET ships
 //	GET  /api/ca                   CA info and the trust command
 //	GET  /ca.pem                   the root certificate, for installing trust
-//	GET  /api/export/har           HAR 1.2 of the matching flows (same filters as /api/flows); credential headers redacted unless secrets=1
-//	GET  /api/stream               server-sent events: flow.added, flow.updated, flow.cleared, flow.message (at most 10 a second per flow), machine.snapshot, breakpoint.paused, breakpoint.resumed, ping
+//	GET  /api/export/har           HAR 1.2 of the matching flows (same filters as /api/flows); secrets redacted (each value reads [redacted], the log comment and the X-Formnet-Redacted trailer list them) unless secrets=1
+//	GET  /api/stream               server-sent events: flow.added, flow.updated, flow.cleared, flow.message (at most 10 a second per flow), machine.snapshot, breakpoint.paused, breakpoint.resumed, approval.asked, approval.done, ping
+//	GET  /api/approvals            questions waiting in the window: {pending: [{id, action, mode, patterns, file_name, filters, flows, client, asked, deadline}], wait_seconds}
+//	POST /api/approvals            {action: clear_flows|set_interception|set_passthrough|export_har, and its details}: asks every open window and waits (two minutes at most) for {outcome: approved|declined|timeout|withdrawn, approved}; 409 when no window listens. formnet mcp asks this before those tools act
+//	POST /api/approvals/{id}       {"approve": bool}: the window's answer
 //	GET  /api/rules                the rule list {version, enabled, rules, intercept, https_note, notes}; rules change HTTPS only where it is opened
 //	PUT  /api/rules                {"rules": [...]}: replace the whole list, validated (400 names the field), kept in <data>/rules.json
 //	POST /api/rules/enabled        {"enabled": bool}: the switch that turns every rule off or on
@@ -88,6 +91,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/nodemode-dev/formnet/internal/app"
+	"github.com/nodemode-dev/formnet/internal/approval"
 	"github.com/nodemode-dev/formnet/internal/ca"
 	"github.com/nodemode-dev/formnet/internal/flow"
 	"github.com/nodemode-dev/formnet/internal/machine"
@@ -142,6 +146,8 @@ type Deps struct {
 	ThirdParty []byte
 	// Data is the data folder; sessions are kept in <Data>/sessions (data_routes.go). Empty refuses saving and opening.
 	Data string
+	// Approvals holds the questions the window is asked before an agent acts (approval_routes.go); nil makes one.
+	Approvals *approval.Desk
 }
 
 // SystemProxyControl is what the API needs from the system proxy manager.
@@ -163,6 +169,9 @@ func Handler(d Deps) http.Handler {
 	}
 	if len(d.Token) < 16 {
 		panic("server: a token of at least 16 characters is required")
+	}
+	if d.Approvals == nil {
+		d.Approvals = approval.NewDesk()
 	}
 	s := &handler{Deps: d}
 	mux := http.NewServeMux()
@@ -193,6 +202,7 @@ func Handler(d Deps) http.Handler {
 	s.registerRules(mux)
 	s.registerProtocol(mux)
 	s.registerData(mux)
+	s.registerApprovals(mux)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { writeError(w, http.StatusNotFound, "no such route") })
 	mux.Handle("/", s.client())
 	return s.guard(mux)
@@ -725,7 +735,9 @@ func (s *handler) exportHAR(w http.ResponseWriter, r *http.Request) {
 	name := "formnet-" + time.Now().UTC().Format("20060102-150405") + ".har"
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
-	hw, err := flow.NewHARWriterWith(w, app.Version, flow.HAROptions{Secrets: r.URL.Query().Get("secrets") == "1"})
+	w.Header().Set("Trailer", RedactedTrailer)
+	secrets := r.URL.Query().Get("secrets") == "1"
+	hw, err := flow.NewHARWriterWith(w, app.Version, flow.HAROptions{Secrets: secrets})
 	if err != nil {
 		s.Log.Warn("har export", "err", err)
 		return
@@ -737,8 +749,15 @@ func (s *handler) exportHAR(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	_ = hw.Close()
+	if hw.Close() == nil && !secrets {
+		if raw, err := json.Marshal(hw.Redactions().Capped(200)); err == nil {
+			w.Header().Set(RedactedTrailer, string(raw))
+		}
+	}
 }
+
+// RedactedTrailer is the trailer of a redacted HAR export: flow.Redactions as JSON.
+const RedactedTrailer = "X-Formnet-Redacted"
 
 func (s *handler) stream(w http.ResponseWriter, r *http.Request) {
 	flusher, ok := w.(http.Flusher)
@@ -754,6 +773,7 @@ func (s *handler) stream(w http.ResponseWriter, r *http.Request) {
 	snaps := s.Machine.Subscribe(ctx)
 	pauses := s.breakpointEvents(ctx)
 	messages := s.messageEvents(ctx)
+	approvals := s.approvalEvents(ctx)
 	send := func(event string, v any) bool {
 		raw, err := json.Marshal(v)
 		if err != nil {
@@ -799,6 +819,10 @@ func (s *handler) stream(w http.ResponseWriter, r *http.Request) {
 			}
 		case e := <-messages:
 			if !send("flow.message", e) {
+				return
+			}
+		case e := <-approvals:
+			if !send(e.Type, e) {
 				return
 			}
 		case <-ticker.C:

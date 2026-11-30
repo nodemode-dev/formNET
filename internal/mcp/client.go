@@ -41,12 +41,19 @@ func (e *toolError) Error() string { return e.msg }
 
 func failf(format string, a ...any) error { return &toolError{fmt.Sprintf(format, a...)} }
 
-var api = &http.Client{
-	Timeout:   60 * time.Second,
-	Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true},
-	CheckRedirect: func(*http.Request, []*http.Request) error {
-		return http.ErrUseLastResponse
-	},
+var api = loopbackClient(60 * time.Second)
+
+// asking waits for the person's answer in the window, which FormNET bounds at two minutes.
+var asking = loopbackClient(150 * time.Second)
+
+func loopbackClient(timeout time.Duration) *http.Client {
+	return &http.Client{
+		Timeout:   timeout,
+		Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true},
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 }
 
 func (s *Server) locate() (running, error) {
@@ -81,27 +88,48 @@ func (s *Server) call(ctx context.Context, method, path string, query url.Values
 	if err != nil {
 		return r, err
 	}
-	resp, err := s.send(ctx, r, method, path, query, body)
+	resp, err := s.sendWith(ctx, api, r, method, path, query, body)
 	if err != nil {
 		return r, err
 	}
+	return r, readAnswer(resp, path, out)
+}
+
+// ask sends one request that waits for the person, and decodes its answer into out.
+func (s *Server) ask(ctx context.Context, path string, body any, out any) error {
+	r, err := s.locate()
+	if err != nil {
+		return err
+	}
+	resp, err := s.sendWith(ctx, asking, r, "POST", path, nil, body)
+	if err != nil {
+		return err
+	}
+	return readAnswer(resp, path, out)
+}
+
+func readAnswer(resp *http.Response, path string, out any) error {
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxAnswer+1))
 	if err != nil {
-		return r, failf("the answer from FormNET was cut off: %v", err)
+		return failf("the answer from FormNET was cut off: %v", err)
 	}
 	if len(raw) > maxAnswer {
-		return r, failf("the answer from FormNET is over %d MB; narrow the request", maxAnswer>>20)
+		return failf("the answer from FormNET is over %d MB; narrow the request", maxAnswer>>20)
 	}
 	if out != nil && json.Unmarshal(raw, out) != nil {
-		return r, failf("FormNET answered %s with something that is not JSON", path)
+		return failf("FormNET answered %s with something that is not JSON", path)
 	}
-	return r, nil
+	return nil
 }
 
 // send makes the request and turns a refused connection or an error status
 // into a message that says what to do.
 func (s *Server) send(ctx context.Context, r running, method, path string, query url.Values, body any) (*http.Response, error) {
+	return s.sendWith(ctx, api, r, method, path, query, body)
+}
+
+func (s *Server) sendWith(ctx context.Context, client *http.Client, r running, method, path string, query url.Values, body any) (*http.Response, error) {
 	u := url.URL{Scheme: "http", Host: r.Addr, Path: path}
 	if len(query) > 0 {
 		u.RawQuery = query.Encode()
@@ -124,7 +152,7 @@ func (s *Server) send(ctx context.Context, r running, method, path string, query
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	resp, err := api.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		if errors.Is(ctx.Err(), context.Canceled) {
 			return nil, ctx.Err()

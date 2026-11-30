@@ -32,7 +32,8 @@ Every route but `/healthz` and the page needs `Authorization: Bearer [token]`. T
 | `POST /api/proxy` | `{"intercept": "auto" or "on" or "off"}` and or `{"passthrough": [...]}` (ask first) |
 | `GET /api/ca` | root certificate info and the trust and untrust commands |
 | `GET /ca.pem` | the root certificate |
-| `GET /api/export/har` | HAR 1.2, same filters as `/api/flows`; credentials redacted unless `secrets=1` |
+| `GET /api/export/har` | HAR 1.2, same filters as `/api/flows`; secrets redacted, the log comment and the `X-Formnet-Redacted` trailer list what was; `secrets=1` keeps them (the person's choice in the window only) |
+| `GET /api/approvals`, `POST /api/approvals` | the questions FormNET asks in its window before an agent acts; `formnet mcp` uses them, never call them yourself |
 | `GET /api/stream` | server-sent events: `flow.added`, `flow.updated`, `flow.cleared`, `machine.snapshot` |
 
 ## Calling it from a shell
