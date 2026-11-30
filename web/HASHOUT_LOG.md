@@ -243,3 +243,39 @@ Two changes made while reviewing Milestone 9's window work, before its commit, r
 ## 2026-11-29 · The question before an agent acts
 
 `ui/approval-dialog.ts`: FormNET's own question before `formnet mcp` clears the recording, changes the HTTPS choice or the passthrough list, or exports a HAR. It is the family's `Dialog`, built once (title "Allow this agent request?", 460 px), and patched for each question: a sentence that names who asks and what the action does, two label and value rows in a fixed grid (the value the action changes, then the filters for an export; the second row is hidden for the others), and a note that an unanswered request is denied after two minutes. Values are monospace, left to right, never translated, and scroll inside their row past 72 px, so a long passthrough list moves nothing. Deny has the focus and Allow is the danger button, as for every destructive confirm here, so Return alone never allows; closing the dialog (Escape, the scrim, the close button) denies. One question shows at a time, oldest first; `approval.asked` queues one, `approval.done` takes it away and closes it when it was answered elsewhere, ran out or was withdrawn, and each stream `hello` reads `GET /api/approvals` again so a window opened late still sees what waits. `api-approvals.ts` holds the calls and types. New strings are in every table; "Flows", "File", "Passthrough hosts" and "none" were already there. Styles in `styles/dialogs.css` under `.fn-approval-dlg`, tokens only.
+
+## 2026-11-30 · Menu bar menus keep under the bar (FORM-MENU-OVERLAP-FIX 1.2.0, FormVis 2.8.3)
+
+`ui/menu.ts`. `MenuBar.open` placed its menus with `PopupMenu.openAt`, the routine meant for a point: a menu taller than the room under the bar was flipped above `r.bottom + 4` and clamped to 4 px from the window top, over the bar, and the stylesheet's `calc(100vh - 8px)` cap was taller than the room under the bar. `openBeside` clamped submenus to the window top the same way. Removed:
+
+```ts
+b.menu.openAt(document.documentElement.dir === 'rtl' ? r.right : r.left, r.bottom + 4);
+```
+
+```ts
+const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = 4;
+const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+```
+
+Now `MenuBar.open` calls `openUnder(x, r.bottom + 4)`: no flip, the top stays at `y`, which becomes the menu's `floor`, and `max-height` is `menuCap(y)` (at most 75 percent of the window and never past its bottom less 4 px), set inline while the panel is `visibility: hidden`, before it is measured. Right to left `x` is still the button's right edge and the menu's left is `x` less its width, as before; it is kept 4 px inside the window. `openBeside` reads the floor of the top menu (`root().floor`), takes the same cap before measuring and never places a submenu above that floor. The menu bar already closes its menu on `resize`, so the cap follows the window. The `.cv-menu` rule in `styles/shell.css` keeps its `calc(100vh - 8px)`; the inline value is always smaller.
+
+## 2026-11-30 · The more-below hint (FORM-MENU-OVERLAP-FIX 1.2.0, FormVis 2.8.4)
+
+`ui/menu.ts`, `styles/shell.css`. A menu cut off by the cap now says so: its bottom rows fade into the menu's own glass and a 56 by 12 px pill with a down chevron sits 6 px above its bottom edge while rows remain below; both go at the last row (160 ms) and come back when it is scrolled up (490 ms), and with reduced motion they switch with no fade. Nothing shows at the top, and the pill takes no clicks. The menus are see-through glass, so a gradient over the rows would show as a band, and a mask on the scrolling card would fade its border and shadow: the card (`.cv-menu`, which keeps `max-height` and stops scrolling) now holds `.cv-menu-list`, which scrolls and carries the mask, and `.cv-menu-more`, the pill. Every place that used the card's rows or scroll uses the list: `replaceChildren` and the three `appendChild` calls in `setItems`, `items()`, `subTop` in `showSub`, and each `scrollTop = 0`; the scroll listener (closing a submenu when its row moves) is on the list and also runs `showMore()`. Removed:
+
+```ts
+this.panel = el<HTMLElement>('<div class="cv-menu" role="menu" hidden></div>');
+this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+```
+
+`openUnder` and `openBeside` run `showMore(true)` while the panel is still hidden: the class is set under `no-fade`, a style read commits it, and `no-fade` comes off, so the first painted frame already has the hint and it never fades in. `--menu-more` is a registered `@property` so the mask animates; the transition that runs is the one of the state entered, so `has-more` carries 490 ms and the base rule 160 ms. `scroll-padding-block-end` keeps a row focused with the arrows out of the fade. Pill colours are the shell's `--glass-bg`, `--glass-border` and `--text-secondary`. Nothing outside `menu.ts` reads the card's children or `scrollTop` (searched `web/src` and `web/tests`); the menu bar's `.closest('.cv-menu')` checks still hold, since the rows stay inside the card.
+
+## 2026-11-30 · Menus opened at a point keep under the bar (FORM-MENU-OVERLAP-FIX 1.2.0, section 3b)
+
+`ui/menu.ts`, `PopupMenu.openAt`. It still clamped to 4 px from the window top, with only the stylesheet's `calc(100vh - 8px)` as a cap. Removed:
+
+```ts
+const top = Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+```
+
+Now `openAt` sets the menu's floor to `barFloor()` (the `.cv-menubar`'s bottom edge plus 4 px, or 4 px when the bar has no height, as under the macOS system menus), sets `max-height` to `menuCap(floor)` while hidden and before measuring, keeps the pointer-corner placement (below and right of the point, flipped above or left when there is no room, leftwards first right to left), never places the top above the floor, and runs `showMore(true)`. Its submenus take the floor and cap through `openBeside`. Searched `web/src` for `openAt(`, `contextmenu`, `ContextMenu`, `place(` and `popover`: since the menu bar moved to `openUnder`, FormNET has no caller of `openAt` today; the only `contextmenu` listeners are the menu's own (it blocks the browser's menu) and Preferences' theme grid (it toggles a favourite, no menu). `src/dock/` is FormVis's module and not edited. The Preferences dropdowns (`ui/dropdown.ts`, `.cv-dd-pop`, 60vh) open from a control, not a point, and are not menus in this sense; they are unchanged.
