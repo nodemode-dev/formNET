@@ -7,7 +7,8 @@
 Modelled on FormDAM's setup/notices.py. Sources: the Go standard library and runtime and every Go module package
 linked into the formnet binary on the release targets (go list -deps, licence files from the module cache, from each
 linked package's folder up to its module root), the production npm packages built into the page (web/package-lock.json),
-and the Rust crates of the desktop shell (src-tauri/Cargo.lock, licence files from cargo metadata or the registry).
+and the Rust crates of the desktop shell (src-tauri/Cargo.lock, licence files from cargo metadata or the registry, or from
+tools/licence_texts/ for a crate whose published package carries none).
 The file is embedded in the formnet binary (embed.go, GET /api/notices), installed with the desktop app, and shown in
 Preferences, General, About. NOTICES.md stays the human ledger, and licenses/ the copied texts it names.
 """
@@ -25,6 +26,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import notices_crates  # noqa: E402
+import notices_vendored  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "THIRD-PARTY-NOTICES.txt")
@@ -161,10 +163,15 @@ def shipped_crates() -> list[notices_crates.Crate]:
 
 def crate_sections(offline: bool) -> list[Section]:
     metadata = notices_crates.cargo_metadata(os.path.join(REPO, CRATE_ROOT[0]), offline)
+    vendored = notices_vendored.load()
     sections = []
     for crate in shipped_crates():
         info = notices_crates.describe(crate, metadata)
-        sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], info["files"], CRATE_NOTES.get(info["state"], "")))
+        files, note = info["files"], CRATE_NOTES.get(info["state"], "")
+        entry = vendored.get(("crate", *crate))
+        if not files and entry:
+            files, note = notices_vendored.files(entry), notices_vendored.note(entry)
+        sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], files, note))
     return sections
 
 
@@ -273,6 +280,12 @@ def check(path: str = OUT) -> list[str]:
     previous = _previous(path)
     listed = {(s.kind, s.name, s.version) for s in previous}
     problems = [f"{s.kind} {s.name} {s.version} has no licence text: {s.note}" for s in previous if not s.files and s.note != CRATE_NOTES["no-files"]]
+    vendored = notices_vendored.load()
+    problems += [
+        f"{s.kind} {s.name} {s.version} has no licence text but tools/licence_texts has it; regenerate the file"
+        for s in previous
+        if not s.files and (s.kind, s.name, s.version) in vendored
+    ]
     problems += _compare("runtime", {("go", go_version())}, listed)
     problems += _compare("go", set(go_packages()), listed)
     problems += _compare("npm", {(n, m["version"]) for n, m in npm_production(os.path.join(REPO, "web", "package-lock.json"))}, listed)

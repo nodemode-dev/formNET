@@ -77,3 +77,42 @@ def test_a_missing_file_is_a_problem(notices, tmp_path):
 def test_the_desktop_app_installs_it():
     resources = json.loads((ROOT / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))["bundle"]["resources"]
     assert resources.get("../THIRD-PARTY-NOTICES.txt") == "THIRD-PARTY-NOTICES.txt"
+
+
+def test_no_listed_component_is_left_without_its_licence_text(notices):
+    bare = [f"{s.kind} {s.name} {s.version}" for s in notices.parse(FILE.read_text(encoding="utf-8")) if not s.files]
+    assert bare == []
+
+
+def test_vendored_texts_are_used_and_name_their_source(notices):
+    vendored = notices.notices_vendored.load()
+    assert vendored
+    sections = {(s.kind, s.name, s.version): s for s in notices.parse(FILE.read_text(encoding="utf-8"))}
+    for (_ecosystem, name, version), entry in vendored.items():
+        section = sections.get(("crate", name, version))
+        if section is None:
+            continue
+        assert section.files == [(file, body.rstrip("\n") + "\n") for file, body in notices.notices_vendored.files(entry)]
+        assert f"tools/licence_texts/{entry['folder']}/SOURCE.txt" in section.note
+        if entry["source"]["kind"] == "reconstructed":
+            assert "reconstructed from the SPDX" in section.note
+        else:
+            assert entry["source"]["ref"] in section.note
+
+
+def test_every_vendored_folder_holds_its_files_and_a_source(notices):
+    for entry in notices.notices_vendored.load().values():
+        folder = Path(notices.notices_vendored.folder(entry))
+        assert sorted(p.name for p in folder.iterdir()) == sorted(entry["files"])
+        assert "SOURCE.txt" in entry["files"]
+
+
+def test_the_check_fails_when_a_vendored_text_was_not_used(notices, tmp_path):
+    sections = notices.parse(FILE.read_text(encoding="utf-8"))
+    stripped = [
+        notices.Section(s.kind, s.name, s.version, s.licence, s.source, [] if s.name == "selectors" else s.files, notices.CRATE_NOTES["no-files"] if s.name == "selectors" else s.note)
+        for s in sections
+    ]
+    edited = tmp_path / "notices.txt"
+    edited.write_text(notices.render(stripped), encoding="utf-8")
+    assert any(p.startswith("crate selectors") and "tools/licence_texts" in p for p in notices.check(str(edited)))
