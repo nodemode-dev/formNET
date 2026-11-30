@@ -258,3 +258,14 @@ const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 ```
 
 Now `MenuBar.open` calls `openUnder(x, r.bottom + 4)`: no flip, the top stays at `y`, which becomes the menu's `floor`, and `max-height` is `menuCap(y)` (at most 75 percent of the window and never past its bottom less 4 px), set inline while the panel is `visibility: hidden`, before it is measured. Right to left `x` is still the button's right edge and the menu's left is `x` less its width, as before; it is kept 4 px inside the window. `openBeside` reads the floor of the top menu (`root().floor`), takes the same cap before measuring and never places a submenu above that floor. The menu bar already closes its menu on `resize`, so the cap follows the window. The `.cv-menu` rule in `styles/shell.css` keeps its `calc(100vh - 8px)`; the inline value is always smaller.
+
+## 2026-11-30 · The more-below hint (FORM-MENU-OVERLAP-FIX 1.2.0, FormVis 2.8.4)
+
+`ui/menu.ts`, `styles/shell.css`. A menu cut off by the cap now says so: its bottom rows fade into the menu's own glass and a 56 by 12 px pill with a down chevron sits 6 px above its bottom edge while rows remain below; both go at the last row (160 ms) and come back when it is scrolled up (490 ms), and with reduced motion they switch with no fade. Nothing shows at the top, and the pill takes no clicks. The menus are see-through glass, so a gradient over the rows would show as a band, and a mask on the scrolling card would fade its border and shadow: the card (`.cv-menu`, which keeps `max-height` and stops scrolling) now holds `.cv-menu-list`, which scrolls and carries the mask, and `.cv-menu-more`, the pill. Every place that used the card's rows or scroll uses the list: `replaceChildren` and the three `appendChild` calls in `setItems`, `items()`, `subTop` in `showSub`, and each `scrollTop = 0`; the scroll listener (closing a submenu when its row moves) is on the list and also runs `showMore()`. Removed:
+
+```ts
+this.panel = el<HTMLElement>('<div class="cv-menu" role="menu" hidden></div>');
+this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+```
+
+`openUnder` and `openBeside` run `showMore(true)` while the panel is still hidden: the class is set under `no-fade`, a style read commits it, and `no-fade` comes off, so the first painted frame already has the hint and it never fades in. `--menu-more` is a registered `@property` so the mask animates; the transition that runs is the one of the state entered, so `has-more` carries 490 ms and the base rule 160 ms. `scroll-padding-block-end` keeps a row focused with the arrows out of the fade. Pill colours are the shell's `--glass-bg`, `--glass-border` and `--text-secondary`. Nothing outside `menu.ts` reads the card's children or `scrollTop` (searched `web/src` and `web/tests`); the menu bar's `.closest('.cv-menu')` checks still hold, since the rows stay inside the card.
