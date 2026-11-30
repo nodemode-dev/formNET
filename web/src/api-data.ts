@@ -35,6 +35,7 @@ const fileBody = (file: File): FormData => {
 };
 
 export const dataApi = {
+  notices: () => call<string>("GET", "/api/notices", undefined, false),
   flows: (p: FlowParams) => call<FlowList>("GET", `/api/flows${paramString(p)}`),
   messages: (id: string, since: number, limit: number) => call<MessagePage>("GET", `/api/flows/${encodeURIComponent(id)}/messages?since=${since}&limit=${limit}`),
   upstream: () => call<UpstreamStatus>("GET", "/api/upstream"),

@@ -7,6 +7,7 @@ import { checkRow, labelText, selectRow, sliderRow, tf } from './panels/controls
 import { AgentsSection } from './panels/agents';
 import { HttpsSection, PassthroughSection, ProxySection, RootSection } from './panels/capture';
 import { StorageSection } from './panels/storage';
+import { AboutSection } from './panels/about';
 import { BreakpointSettingsSection, RulesSection } from './panels/rules';
 import { ThrottleSection } from './panels/throttle';
 import { DevicesSection } from './panels/devices';
@@ -69,6 +70,7 @@ export class SettingsDialog extends Dialog {
   private readonly tooltipsRow = checkRow('Show Tool Tips', (v) => this.change({ showTooltips: v }));
   private readonly machineSortRow = selectRow('Process list order', MACHINE_SORTS, (v) => this.change({ machineSort: v as MachineSort }));
   private readonly storage = new StorageSection();
+  private readonly about = new AboutSection();
   private readonly https: HttpsSection;
   private readonly root: RootSection;
   private readonly passthrough: PassthroughSection;
@@ -144,7 +146,8 @@ export class SettingsDialog extends Dialog {
       grp('Startup', this.homeRow.el, this.homeClearRow.el, nt('The Home screen covers the views. At launch it shows while the recording is empty and leaves when the first flow arrives or a view is chosen; with the second choice on it comes back when Clear Recording empties it. The brand mark at the top left opens it at any time, and Home opened that way stays while flows arrive; Esc leaves it.')),
       grp('Behavior', this.liveRow.el, this.rowsRow.el, this.confirmClearRow.el, nt('Live keeps the Flows table following new flows; paused, the rows stay put while flows keep arriving. The table draws the newest rows that match the filter, up to the number chosen; the export always takes every matching flow.')),
       grp('Settings Storage', this.storage.el),
-      grp('Reset', reset));
+      grp('Reset', reset),
+      grp('About', this.about.el));
     add('Interface',
       grp('Theme', themes, nt('Right-click a theme to favorite it. Theme and accent are shared with NodeMode on this device.'), this.themeAutoRow.el, cols(this.themeLightRow.el, this.themeDarkRow.el), nt('Match System Appearance switches between the light and dark theme chosen here when the appearance of the computer changes; a theme picked by hand stays until the next change of a preference or of the appearance.'), accentRow, this.intensityRow.el, nt('Intensity sets how strongly the accent tints what it marks; 100% is the design\'s.')),
       grp('Language, Text and Scale', this.languageRow.el, nt('The language of the whole interface. Host names, paths, headers and bodies stay as the programs sent them.'), cols(this.fontSizeRow.el, this.scaleRow.el), nt('Text size scales the interface\'s text; scale zooms the whole window.')),

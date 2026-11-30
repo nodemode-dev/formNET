@@ -191,7 +191,7 @@ call :cross darwin amd64 || exit /b 1
 call :cross darwin arm64 || exit /b 1
 call :cross windows amd64 .exe || exit /b 1
 echo [build_app] packing release\formnet_%VERSION%_licenses.tar.gz: NOTICES.md, LICENSE and the licence texts the server binaries carry
-tar -czf "release\formnet_%VERSION%_licenses.tar.gz" --exclude licenses/rust NOTICES.md LICENSE licenses || (echo [build_app] tar could not pack the licences; Windows 10 and later carry tar.exe & exit /b 1)
+tar -czf "release\formnet_%VERSION%_licenses.tar.gz" --exclude licenses/rust NOTICES.md THIRD-PARTY-NOTICES.txt LICENSE licenses || (echo [build_app] tar could not pack the licences; Windows 10 and later carry tar.exe & exit /b 1)
 type nul > release\SHA256SUMS
 for %%f in (release\formnet_*) do call :sum "%%f" || exit /b 1
 echo [build_app] done: release\ with the licences and SHA256SUMS

@@ -42,6 +42,7 @@
     "resources": {
       "../LICENSE": "LICENSE",
       "../NOTICES.md": "NOTICES.md",
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
       "../licenses": "licenses"
     },
     "icon": [

@@ -16,6 +16,7 @@
 //	GET  /api/sysproxy             whether the system proxy points at formnet: {supported, reason, enabled, active, address, services, auto_config, error}
 //	POST /api/sysproxy             {"enabled": bool}: set or restore the system proxy now, kept in <data>/settings.json
 //	GET  /api/recipes              lines that send curl, Node.js, Python, Java, Go and git through this run's proxy
+//	GET  /api/notices              THIRD-PARTY-NOTICES.txt: the licence text of every third-party component FormNET ships
 //	GET  /api/ca                   CA info and the trust command
 //	GET  /ca.pem                   the root certificate, for installing trust
 //	GET  /api/export/har           HAR 1.2 of the matching flows (same filters as /api/flows); secrets redacted (each value reads [redacted], the log comment and the X-Formnet-Redacted trailer list them) unless secrets=1
@@ -141,6 +142,8 @@ type Deps struct {
 	Traffic TrafficControl
 	// Protocol adds WebSocket messages and the upstream proxy (protocol_routes.go); nil adds none.
 	Protocol ProtocolControl
+	// ThirdParty is THIRD-PARTY-NOTICES.txt, served at GET /api/notices; empty answers 404.
+	ThirdParty []byte
 	// Data is the data folder; sessions are kept in <Data>/sessions (data_routes.go). Empty refuses saving and opening.
 	Data string
 	// Approvals holds the questions the window is asked before an agent acts (approval_routes.go); nil makes one.
@@ -181,6 +184,7 @@ func Handler(d Deps) http.Handler {
 	mux.HandleFunc("GET /api/sysproxy", s.sysproxyStatus)
 	mux.HandleFunc("POST /api/sysproxy", s.sysproxyUpdate)
 	mux.HandleFunc("GET /api/recipes", s.recipes)
+	mux.HandleFunc("GET /api/notices", s.notices)
 	mux.HandleFunc("GET /api/hosts", s.hosts)
 	mux.HandleFunc("GET /api/machine", s.machineLatest)
 	mux.HandleFunc("GET /api/proxy", s.proxyStatus)

@@ -144,3 +144,7 @@ Brought level with formdeck 0.46.3 (`src-tauri/src/reveal.rs`, `main.rs` main wi
 - Left as the family has it: the custom title bar on Windows and Linux is the page's choice (`setDecorations(false)` from `caption-buttons.ts`), after load, behind the splash; the shell does not know the preference. `publisher`, `license` and `licenseFile` in the bundle are not part of the boot path and wait for the owner's licence wording.
 
 Seen on Linux on 2026-11-22 (`xvfb-run`, 1600 by 1000, frames at 10 per second): with openbox and xcompmgr, the splash showed about 0.3 s after launch with its bar filling, the main window stayed unseen behind it, and about 2.8 s after launch the main window appeared already painted (Home, theme and accent) in the same frame the splash went; no white or flat frame. On a bare X server (no window manager, no compositor) opacity and always-on-top are ignored: the main window covered the splash about 0.5 s after the splash appeared, flat `#111111` for about 0.6 s until the page painted; never white.
+
+## 2026-11-29 · THIRD-PARTY-NOTICES.txt in the desktop app
+
+`tauri.conf.json` installs `THIRD-PARTY-NOTICES.txt` beside `LICENSE`, `NOTICES.md` and `licenses/`. The sidecar binary also embeds it, which is where the window's About reads it.

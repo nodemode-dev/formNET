@@ -8,7 +8,8 @@ Run from the repository root after src-tauri/Cargo.lock changes, on macOS, Linux
 With cargo-about installed (cargo install cargo-about --locked --features cli) it writes
 licenses/rust-src-tauri.html from src-tauri/about.toml and src-tauri/about.hbs. Without it, it
 copies each shipped crate's licence files from the cargo registry into licenses/rust/<crate>-<version>/
-(run `cargo fetch --locked` in src-tauri first). A crate whose package has no licence file gets a
+(run `cargo fetch --locked` in src-tauri first). A crate whose package has no licence file gets the
+upstream texts vendored in tools/licence_texts/ with their SOURCE.txt; one not vendored there gets a
 NOTE.txt naming the licence its Cargo.toml declares, and the standard text of that licence is in
 licenses/rust/standard/. Shipped means: reached from formnet-desktop through normal dependencies on
 one of the five release targets, proc-macro crates and build dependencies left out.
@@ -19,6 +20,10 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import notices_vendored  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SHELL = ROOT / "src-tauri"
@@ -87,15 +92,21 @@ def with_about():
 def main():
     if "--registry" not in sys.argv[1:] and with_about():
         return
+    crates = shipped()
     (OUT / "rust-src-tauri.html").unlink(missing_ok=True)
     for old in (OUT / "rust").glob("*"):
         if old != STANDARD:
             shutil.rmtree(old) if old.is_dir() else old.unlink()
-    crates = shipped()
-    missing = []
+    vendored = notices_vendored.load()
+    missing, filled = [], 0
     for (name, version), (pkg, _) in sorted(crates.items()):
         dest = OUT / "rust" / f"{name}-{version}"
         if copy_files(Path(pkg["manifest_path"]).parent, dest):
+            continue
+        entry = vendored.get(("crate", name, version))
+        if entry:
+            shutil.copytree(notices_vendored.folder(entry), dest)
+            filled += 1
             continue
         missing.append(f"{name} {version} ({pkg.get('license') or 'no licence declared'})")
         dest.mkdir(parents=True, exist_ok=True)
@@ -103,8 +114,8 @@ def main():
             f"{name} {version} declares the licence {pkg.get('license') or '(none)'} in its Cargo.toml and its "
             "package holds no licence file. The standard text of each licence named is in licenses/rust/standard/; "
             f"its source is {pkg.get('repository') or 'https://crates.io/crates/' + name}.\n", encoding="utf-8")
-    print("rust: crates shipped", len(crates), "with a licence file", len(crates) - len(missing),
-          "without one", len(missing))
+    print("rust: crates shipped", len(crates), "with a licence file", len(crates) - len(missing) - filled,
+          "from tools/licence_texts", filled, "without one", len(missing))
     for line in missing:
         print("  no licence file:", line)
 
