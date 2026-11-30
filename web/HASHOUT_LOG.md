@@ -269,3 +269,13 @@ this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.
 ```
 
 `openUnder` and `openBeside` run `showMore(true)` while the panel is still hidden: the class is set under `no-fade`, a style read commits it, and `no-fade` comes off, so the first painted frame already has the hint and it never fades in. `--menu-more` is a registered `@property` so the mask animates; the transition that runs is the one of the state entered, so `has-more` carries 490 ms and the base rule 160 ms. `scroll-padding-block-end` keeps a row focused with the arrows out of the fade. Pill colours are the shell's `--glass-bg`, `--glass-border` and `--text-secondary`. Nothing outside `menu.ts` reads the card's children or `scrollTop` (searched `web/src` and `web/tests`); the menu bar's `.closest('.cv-menu')` checks still hold, since the rows stay inside the card.
+
+## 2026-11-30 · Menus opened at a point keep under the bar (FORM-MENU-OVERLAP-FIX 1.2.0, section 3b)
+
+`ui/menu.ts`, `PopupMenu.openAt`. It still clamped to 4 px from the window top, with only the stylesheet's `calc(100vh - 8px)` as a cap. Removed:
+
+```ts
+const top = Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+```
+
+Now `openAt` sets the menu's floor to `barFloor()` (the `.cv-menubar`'s bottom edge plus 4 px, or 4 px when the bar has no height, as under the macOS system menus), sets `max-height` to `menuCap(floor)` while hidden and before measuring, keeps the pointer-corner placement (below and right of the point, flipped above or left when there is no room, leftwards first right to left), never places the top above the floor, and runs `showMore(true)`. Its submenus take the floor and cap through `openBeside`. Searched `web/src` for `openAt(`, `contextmenu`, `ContextMenu`, `place(` and `popover`: since the menu bar moved to `openUnder`, FormNET has no caller of `openAt` today; the only `contextmenu` listeners are the menu's own (it blocks the browser's menu) and Preferences' theme grid (it toggles a favourite, no menu). `src/dock/` is FormVis's module and not edited. The Preferences dropdowns (`ui/dropdown.ts`, `.cv-dd-pop`, 60vh) open from a control, not a point, and are not menus in this sense; they are unchanged.
