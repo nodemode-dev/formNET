@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://formai.studio/"><b>Download FormNET on formai.studio</b></a> ·
+  <a href="https://formai.tools/"><b>Download FormNET on formai.tools</b></a> ·
   <a href="#run-it-from-source">Run it from source</a>
 </p>
 
@@ -139,9 +139,9 @@ Also `/api/flows/{id}`, `/api/hosts`, `/api/machine`, `/api/export/har` and `/ap
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download FormNET for macOS](https://formai.studio/get/formnet/macos) | [FormNET releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formNET-v&expanded=true) |
-| Windows | [Download FormNET for Windows](https://formai.studio/get/formnet/windows) | [FormNET releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formNET-v&expanded=true) |
-| Linux | [Download FormNET for Linux](https://formai.studio/get/formnet/linux) | [FormNET releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formNET-v&expanded=true) |
+| macOS | [Download FormNET for macOS](https://formai.tools/get/formnet/macos) | [FormNET releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formNET-v&expanded=true) |
+| Windows | [Download FormNET for Windows](https://formai.tools/get/formnet/windows) | [FormNET releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formNET-v&expanded=true) |
+| Linux | [Download FormNET for Linux](https://formai.tools/get/formnet/linux) | [FormNET releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formNET-v&expanded=true) |
 
 All FormNET builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source. Updates come through FormPortal, the family's app for installing and updating its apps.
 
