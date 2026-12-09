@@ -419,6 +419,7 @@ func readTools() []*Tool {
 				"Use it to see what a program sent, to find a flow id for get_flow, or to poll for new traffic by passing the last_seq of the previous answer as since. " +
 				"Filters are those of the FormNET API (host, domain, kind, client, q, since, pending); limit defaults to 25 and returns the newest matches. Kind refused lists programs that rejected FormNET's certificate.",
 			Class:  ReadOnly,
+			Hints:  hints(true, false, true, false),
 			Props:  append(filterProps(), prop{Name: "limit", Type: "integer", Min: flowLimitLo, Max: flowLimitHi, Default: defaultFlows, Description: "How many of the newest matching flows to return, 1 to 200."}),
 			Output: obj(map[string]any{"flows": arr(flowRowSchema), "returned": typ("integer", "Flows in this answer."), "recorded": typ("integer", "Flows FormNET holds in all."), "last_seq": typ("integer", "Highest seq in this answer, 0 when empty; pass it as since next time.")}, "flows", "returned", "recorded", "last_seq"),
 			Run:    listFlows,
@@ -430,6 +431,7 @@ func readTools() []*Tool {
 				"Use it after list_flows to read what a request actually carried or what came back. Bodies are cut to max_body_bytes (default 8192, at most 65536) and flagged truncated when cut, as text when UTF-8 and base64 otherwise. " +
 				"Authorization, Proxy-Authorization, Cookie and Set-Cookie values always read [redacted].",
 			Class: ReadOnly,
+			Hints: hints(true, false, true, false),
 			Props: []prop{
 				{Name: "id", Type: "string", Pattern: "^[0-9a-f]{1,64}$", Description: "The flow id from list_flows."},
 				{Name: "include_bodies", Type: "boolean", Default: true, Description: "false to leave both bodies out and read only headers and timing."},
@@ -454,6 +456,7 @@ func readTools() []*Tool {
 			Description: "Read-only. Lists every host the proxy has seen with totals, most traffic first: flows, errors, bytes each way, first and last seen, whether anything was opened, the processes that reached it and FormNET's reading-aid label. " +
 				"Use it for an overview of where traffic goes before narrowing with list_flows. The label (category, owner) is a hint about the host, not a verdict.",
 			Class: ReadOnly,
+			Hints: hints(true, false, true, false),
 			Props: []prop{
 				{Name: "q", Type: "string", MaxLength: 200, Description: "Case-insensitive text in the host name or a process name."},
 				{Name: "limit", Type: "integer", Min: rowsLo, Max: rowsHi, Default: defaultRows, Description: "Hosts to return, 1 to 500."},
@@ -467,6 +470,7 @@ func readTools() []*Tool {
 			Description: "Read-only. Returns the latest table of every connection this computer holds and the process that owns it, from the running FormNET (the same table as `formnet snapshot`). " +
 				"Use it to see which programs talk to the network even when they ignore the proxy. Filter by process name, pid or state (ESTABLISHED, LISTEN, ...); limit bounds both lists (default 50) and truncated says when more matched.",
 			Class: ReadOnly,
+			Hints: hints(true, false, true, false),
 			Props: []prop{
 				{Name: "process", Type: "string", MaxLength: 200, Description: "Case-insensitive part of the process name."},
 				{Name: "pid", Type: "integer", Min: pidLo, Max: pidHi, Description: "Only this process id."},
@@ -487,6 +491,7 @@ func readTools() []*Tool {
 			Description: "Read-only. Returns the proxy's address, whether it is listening, the interception mode (auto, on or off) and whether HTTPS is opened now, the passthrough list, the root certificate path, and the environment variables that point a program at the proxy. " +
 				"Use it first in any task that routes a program through FormNET, and to read back a change made with set_interception or set_passthrough.",
 			Class:  ReadOnly,
+			Hints:  hints(true, false, true, false),
 			Output: proxySchema,
 			Run:    proxyStatus,
 		},
@@ -496,6 +501,7 @@ func readTools() []*Tool {
 			Description: "Read-only. Returns FormNET's root certificate: path, common name, SHA-256 fingerprint, expiry, whether this computer trusts it, and the exact commands that trust and untrust it on this system. " +
 				"Use it when HTTPS is only counted, when a program refuses the certificate, or when the person asks how to trust or remove the root. Show the command for the person to run; never run it, never invent another, never ask for the private key.",
 			Class: ReadOnly,
+			Hints: hints(true, false, true, false),
 			Output: obj(map[string]any{
 				"path": typ("string", "The root certificate, PEM."), "common_name": typ("string", "Its subject common name."), "fingerprint": typ("string", "SHA-256 of the certificate, hex with colons."),
 				"not_after": typ("string", "Expiry, RFC 3339."), "trusted": typ("boolean", "True when the system trust store accepts it."), "trust_command": typ("string", "Command the person runs to trust it."),

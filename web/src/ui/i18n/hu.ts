@@ -932,5 +932,8 @@ export const hu: Record<string, string> = {
   "Allow": "Engedélyezés",
   "Deny": "Elutasítás",
   "An agent": "Egy ügynök",
-  "Not answered, the request is denied after two minutes.": "Válasz nélkül a kérés két perc után elutasításra kerül.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Válasz nélkül a kérés 90 másodperc után elutasításra kerül. A Mindig engedi, hogy ez az eszköz kérdés nélkül működjön, amíg a FormNET le nem áll.",
+  "Allow once": "Engedélyezés egyszer",
+  "Always for this tool": "Mindig ennél az eszköznél",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Ez az oldal nem a futás FormNET-ablaka, így olvashat, de nem válaszolhat ügynököknek, nem módosíthat beállításokat és nem nyithat terminált. Használja a FormNET alkalmazást vagy a formnet serve által kiírt címet.",
 };

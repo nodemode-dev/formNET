@@ -932,5 +932,8 @@ export const da: Record<string, string> = {
   "Allow": "Tillad",
   "Deny": "Afvis",
   "An agent": "En agent",
-  "Not answered, the request is denied after two minutes.": "Uden svar afvises anmodningen efter to minutter.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Uden svar afvises anmodningen efter 90 sekunder. Altid lader dette værktøj handle uden at spørge, indtil FormNET stopper.",
+  "Allow once": "Tillad én gang",
+  "Always for this tool": "Altid for dette værktøj",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Denne side er ikke FormNET-vinduet for denne kørsel, så den kan læse, men ikke svare agenter, ændre indstillinger eller åbne terminaler. Brug FormNET-appen eller adressen, som formnet serve skrev.",
 };

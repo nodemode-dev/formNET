@@ -988,5 +988,8 @@ export const ru: Record<string, string> = {
   "Allow": "Разрешить",
   "Deny": "Отклонить",
   "An agent": "Агент",
-  "Not answered, the request is denied after two minutes.": "Без ответа запрос отклоняется через две минуты.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Без ответа запрос отклоняется через 90 секунд. «Всегда» разрешает этому инструменту действовать без вопросов, пока FormNET не остановится.",
+  "Allow once": "Разрешить один раз",
+  "Always for this tool": "Всегда для этого инструмента",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Эта страница не окно FormNET этого запуска, поэтому она может читать, но не может отвечать агентам, менять настройки или открывать терминалы. Используйте приложение FormNET или адрес, который вывел formnet serve.",
 };

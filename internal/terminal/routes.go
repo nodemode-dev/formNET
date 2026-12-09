@@ -222,14 +222,15 @@ func (m *Manager) handleClose(w http.ResponseWriter, r *http.Request) {
 
 // sameOrigin admits the upgrade only from the page FormNET serves: a browser
 // sends Origin on every WebSocket handshake, and a WebSocket is not covered by
-// CORS, so without this any site the person visits could reach a shell.
+// CORS, so without this any site the person visits could reach a shell. A
+// handshake without Origin is not the page, so it is refused too.
 func sameOrigin(r *http.Request) bool {
 	if site := r.Header.Get("Sec-Fetch-Site"); site != "" && site != "same-origin" {
 		return false
 	}
 	origin := r.Header.Get("Origin")
 	if origin == "" {
-		return true
+		return false
 	}
 	u, err := url.Parse(origin)
 	return err == nil && u.Scheme == "http" && u.Host != "" && strings.EqualFold(u.Host, r.Host)

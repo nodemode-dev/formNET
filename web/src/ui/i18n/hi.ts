@@ -936,5 +936,8 @@ export const hi: Record<string, string> = {
   "Allow": "अनुमति दें",
   "Deny": "अस्वीकार करें",
   "An agent": "एक एजेंट",
-  "Not answered, the request is denied after two minutes.": "उत्तर न मिलने पर अनुरोध दो मिनट बाद अस्वीकार हो जाता है।",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "जवाब न मिलने पर अनुरोध 90 सेकंड बाद अस्वीकार हो जाता है। हमेशा इस टूल को FormNET के रुकने तक बिना पूछे काम करने देता है।",
+  "Allow once": "एक बार अनुमति दें",
+  "Always for this tool": "इस टूल के लिए हमेशा",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "यह पेज इस रन की FormNET विंडो नहीं है, इसलिए यह पढ़ सकता है लेकिन एजेंटों को जवाब नहीं दे सकता, सेटिंग नहीं बदल सकता और टर्मिनल नहीं खोल सकता। FormNET ऐप या formnet serve द्वारा छापा गया पता इस्तेमाल करें।",
 };

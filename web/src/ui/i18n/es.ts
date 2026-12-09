@@ -933,5 +933,8 @@ export const es: Record<string, string> = {
   "Allow": "Permitir",
   "Deny": "Denegar",
   "An agent": "Un agente",
-  "Not answered, the request is denied after two minutes.": "Sin respuesta, la solicitud se deniega a los dos minutos.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Sin respuesta, la solicitud se rechaza a los 90 segundos. Siempre deja que esta herramienta actúe sin preguntar hasta que FormNET se detenga.",
+  "Allow once": "Permitir una vez",
+  "Always for this tool": "Siempre para esta herramienta",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Esta página no es la ventana de FormNET de esta ejecución, así que puede leer pero no responder a agentes, cambiar ajustes ni abrir terminales. Usa la app de FormNET o la dirección que mostró formnet serve.",
 };

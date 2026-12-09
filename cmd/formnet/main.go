@@ -120,7 +120,9 @@ or at the next start after a crash.
 
 The web client answers only to a page opened with the session token: use the
 address "formnet serve" prints, or run "formnet open". Scripts send the token
-as "Authorization: Bearer <token>".
+as "Authorization: Bearer <token>" to read; changes need the FormNET window.
+"formnet mcp" uses its own key, <data>/agent-token, and FormNET asks in its
+window before any change an agent makes.
 
 Point a program at the proxy, for example:
   curl -x http://127.0.0.1:8761 --cacert ~/formnet/ca.pem https://example.com/
@@ -179,6 +181,19 @@ func serve(stdout, stderr io.Writer) int {
 		log.Error("session token", "err", err)
 		return 1
 	}
+	agents, err := agentKey(cfg)
+	if err != nil {
+		_ = bound.api.Close()
+		_ = bound.proxy.Close()
+		log.Error("agent key", "err", err)
+		return 1
+	}
+	windowKey, claimCode := "", ""
+	if cfg.Desktop {
+		windowKey = server.NewKey()
+	} else {
+		claimCode = server.NewKey()
+	}
 	info := authority.Info()
 	saved, err := settings.Open(cfg.Data)
 	if err != nil {
@@ -219,7 +234,7 @@ func serve(stdout, stderr io.Writer) int {
 	terminals := terminal.New(terminal.Options{APIAddr: apiAddr, ProxyAddr: proxyAddr, CAPath: info.Path, Log: log})
 	defer terminals.Close()
 	api := &http.Server{
-		Handler:           server.Handler(server.Deps{Addr: apiAddr, Token: token, Store: store, Proxy: px, CA: authority, Machine: monitor, Dist: formnet.Dist(), ThirdParty: formnet.ThirdPartyNotices(), Log: log, Notices: bound.notices, Quit: stop, Remember: remember, SystemProxy: systemProxy, BodyLimit: cfg.BodyLimit, Terminals: terminals, Traffic: px, Protocol: px, Data: cfg.Data}),
+		Handler:           server.Handler(server.Deps{Addr: apiAddr, Token: token, WindowKey: windowKey, ClaimCode: claimCode, AgentKey: agents, Store: store, Proxy: px, CA: authority, Machine: monitor, Dist: formnet.Dist(), ThirdParty: formnet.ThirdPartyNotices(), Log: log, Notices: bound.notices, Quit: stop, Remember: remember, SystemProxy: systemProxy, BodyLimit: cfg.BodyLimit, Terminals: terminals, Traffic: px, Protocol: px, Data: cfg.Data}),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       90 * time.Second,
 	}
@@ -235,12 +250,16 @@ func serve(stdout, stderr io.Writer) int {
 		log.Warn("endpoints file", "err", err)
 	}
 	defer removeEndpoints(cfg.Data)
-	log.Info("formnet", "version", app.Version, "open", sessionURL(apiAddr, token), "proxy", proxyAddr, "data", cfg.Data, "ca_trusted", info.Trusted, "intercept", intercept, "intercept_mode", mode)
+	log.Info("formnet", "version", app.Version, "open", windowURL(apiAddr, token, claimCode), "proxy", proxyAddr, "data", cfg.Data, "ca_trusted", info.Trusted, "intercept", intercept, "intercept_mode", mode)
 	switch {
 	case !info.Trusted && !intercept:
 		log.Info("the root certificate is not trusted yet, so HTTPS is counted but not opened", "run", "formnet ca trust")
 	case !info.Trusted && intercept:
 		log.Info("HTTPS is opened although the root is not trusted; programs that verify certificates will refuse the proxy", "run", "formnet ca trust")
+	}
+	if windowKey != "" {
+		// The desktop app keeps this for its window; stdout is its private pipe.
+		fmt.Fprintf(stdout, "%s%s\n", windowKeyLine, windowKey)
 	}
 	// The desktop app waits for this line before it opens its window.
 	fmt.Fprintf(stdout, "formnet desktop ready http://%s/\n", apiAddr)
@@ -319,6 +338,32 @@ func sessionToken(cfg config.Config) (string, error) {
 		return "", fmt.Errorf("write %s: %w", path, err)
 	}
 	return token, nil
+}
+
+// agentKey makes the outside agents' key for this run and keeps it in
+// <data>/agent-token (owner-readable only) for `formnet mcp`. It is never
+// the session token: it reaches only the routes formnet mcp uses, and each
+// change made with it waits for the person in the window.
+func agentKey(cfg config.Config) (string, error) {
+	key := server.NewKey()
+	path := filepath.Join(cfg.Data, server.AgentTokenFile)
+	if err := userfile.Write(path, []byte(key+"\n")); err != nil {
+		return "", fmt.Errorf("write %s: %w", path, err)
+	}
+	return key, nil
+}
+
+// windowKeyLine is the stdout line that hands the desktop app the window
+// key; the key is never written to disk or to the log.
+const windowKeyLine = "formnet window key "
+
+// windowURL is the address `formnet serve` logs: the session URL and, in the
+// fragment, the code that lets the page opened from it become the window.
+func windowURL(addr, token, claimCode string) string {
+	if claimCode == "" {
+		return sessionURL(addr, token)
+	}
+	return sessionURL(addr, token) + "#claim=" + claimCode
 }
 
 func sessionURL(addr, token string) string {

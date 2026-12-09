@@ -1,6 +1,9 @@
 package mcp
 
-import "context"
+import (
+	"context"
+	"strings"
+)
 
 // Class is how much a tool may change.
 type Class string
@@ -14,14 +17,28 @@ const (
 	Approval Class = "approval_gated"
 )
 
+// Hints are a tool's four MCP annotations. They are made only by hints,
+// which takes all four, so a tool cannot leave one to a default.
+type Hints struct {
+	ReadOnly, Destructive, Idempotent, OpenWorld bool
+}
+
+// hints declares a tool's annotations: read-only (nothing changes),
+// destructive (a change the person cannot take back in FormNET: a file
+// written, the recording cleared, a setting kept for the next start),
+// idempotent (twice is the same as once) and open world (it reaches
+// something outside this computer).
+func hints(readOnly, destructive, idempotent, openWorld bool) *Hints {
+	return &Hints{ReadOnly: readOnly, Destructive: destructive, Idempotent: idempotent, OpenWorld: openWorld}
+}
+
 // Tool is one MCP tool: its contract and the code behind it.
 type Tool struct {
 	Name        string
 	Title       string
 	Description string
 	Class       Class
-	Destructive bool
-	Idempotent  bool
+	Hints       *Hints
 	Props       []prop
 	Required    []string
 	Output      map[string]any
@@ -30,11 +47,28 @@ type Tool struct {
 	Run     func(ctx context.Context, s *Server, a args) (any, error)
 }
 
+// verify refuses, at load, a tool whose contract is incomplete or says two
+// things at once.
+func (t *Tool) verify() {
+	switch {
+	case t.Hints == nil:
+		panic("mcp: tool " + t.Name + " declares no hints; use hints(readOnly, destructive, idempotent, openWorld)")
+	case strings.TrimSpace(t.Title) == "" || t.Title == t.Name:
+		panic("mcp: tool " + t.Name + " needs a human title")
+	case t.Hints.ReadOnly && t.Hints.Destructive:
+		panic("mcp: tool " + t.Name + " cannot be read-only and destructive")
+	case t.Hints.ReadOnly != (t.Class == ReadOnly):
+		panic("mcp: tool " + t.Name + " has a read-only hint that disagrees with its class")
+	}
+}
+
 func (t *Tool) describe() map[string]any {
-	ann := map[string]any{"title": t.Title, "readOnlyHint": t.Class == ReadOnly, "openWorldHint": false}
-	if t.Class != ReadOnly {
-		ann["destructiveHint"] = t.Destructive
-		ann["idempotentHint"] = t.Idempotent
+	ann := map[string]any{
+		"title":           t.Title,
+		"readOnlyHint":    t.Hints.ReadOnly,
+		"destructiveHint": t.Hints.Destructive,
+		"idempotentHint":  t.Hints.Idempotent,
+		"openWorldHint":   t.Hints.OpenWorld,
 	}
 	return map[string]any{
 		"name":         t.Name,
@@ -49,6 +83,7 @@ func (t *Tool) describe() map[string]any {
 func registry() []*Tool {
 	list := append(readTools(), writeTools()...)
 	for _, t := range list {
+		t.verify()
 		t.Props = compile(t.Props)
 	}
 	return list

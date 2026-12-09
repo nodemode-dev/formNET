@@ -8,6 +8,20 @@
 const KEY = "formnet.token";
 let current = "";
 
+// The window key: the proof that this page is the FormNET window, which only
+// the window may use to answer an agent's question, change a setting or open
+// a terminal. The session token alone is not enough, since any program of
+// the person's can read it from FormNET's data folder. The desktop app writes
+// the key to sessionStorage under formnet.window before the page's script
+// runs; a page in a browser claims it once per run (POST /api/window/key)
+// with the claim code `formnet serve` puts in the fragment of the address it
+// prints (#claim=...), read once and removed from the address bar. It is never
+// put in the address bar or in a download link.
+const WINDOW_KEY = "formnet.window";
+const WINDOW_HEADER = "X-Formnet-Window";
+let windowKey = "";
+let claimCode = "";
+
 function readStored(): string {
   try {
     return sessionStorage.getItem(KEY) ?? "";
@@ -29,6 +43,8 @@ function store(value: string): void {
 export function boot(): boolean {
   const params = new URLSearchParams(location.search);
   const fromURL = params.get("token") ?? "";
+  claimCode = new URLSearchParams(location.hash.slice(1)).get("claim") ?? "";
+  if (claimCode) history.replaceState(null, "", location.pathname + location.search);
   if (fromURL) {
     current = fromURL;
     store(fromURL);
@@ -36,7 +52,47 @@ export function boot(): boolean {
   } else {
     current = readStored();
   }
+  try {
+    windowKey = sessionStorage.getItem(WINDOW_KEY) ?? "";
+  } catch {
+    windowKey = "";
+  }
   return current !== "";
+}
+
+/** claimWindow asks for the window key when this page has none and was opened with the claim code. It resolves true
+ *  when the page holds it; false otherwise (this page can read but not answer agents or change settings). */
+export async function claimWindow(): Promise<boolean> {
+  if (windowKey) return true;
+  if (!claimCode) return false;
+  const code = claimCode;
+  claimCode = "";
+  try {
+    const res = await fetch(`${location.origin}/api/window/key`, {
+      method: "POST",
+      credentials: "omit",
+      headers: { Authorization: `Bearer ${current}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ claim: code }),
+    });
+    if (!res.ok) return false;
+    const body = (await res.json()) as { key?: unknown };
+    if (typeof body.key !== "string" || !body.key) return false;
+    windowKey = body.key;
+    try {
+      sessionStorage.setItem(WINDOW_KEY, windowKey);
+    } catch {
+      // storage unavailable; the key lives in this module for this page
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** withWindow appends the token and the window key, for the event stream and the terminal socket only. */
+export function withWindow(url: string): string {
+  const withT = withToken(url);
+  return windowKey ? `${withT}&window=${encodeURIComponent(windowKey)}` : withT;
 }
 
 export function token(): string {
@@ -50,7 +106,8 @@ export function withToken(url: string): string {
   return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(current)}`;
 }
 
-// authHeaders are sent with every fetch.
+// authHeaders are sent with every fetch: the token, and the window key when this page holds it.
 export function authHeaders(): Record<string, string> {
-  return current ? { Authorization: `Bearer ${current}` } : {};
+  if (!current) return {};
+  return windowKey ? { Authorization: `Bearer ${current}`, [WINDOW_HEADER]: windowKey } : { Authorization: `Bearer ${current}` };
 }

@@ -936,5 +936,8 @@ export const vi: Record<string, string> = {
   "Allow": "Cho phép",
   "Deny": "Từ chối",
   "An agent": "Một tác tử",
-  "Not answered, the request is denied after two minutes.": "Nếu không được trả lời, yêu cầu bị từ chối sau hai phút.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Nếu không trả lời, yêu cầu bị từ chối sau 90 giây. Luôn cho phép công cụ này hoạt động mà không hỏi cho đến khi FormNET dừng.",
+  "Allow once": "Cho phép một lần",
+  "Always for this tool": "Luôn cho công cụ này",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Trang này không phải cửa sổ FormNET của lần chạy này, nên có thể đọc nhưng không thể trả lời tác tử, đổi cài đặt hay mở terminal. Hãy dùng ứng dụng FormNET hoặc địa chỉ mà formnet serve đã in ra.",
 };

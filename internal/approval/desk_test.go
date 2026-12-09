@@ -37,7 +37,11 @@ func TestWindowApprovesAndDeclines(t *testing.T) {
 		if e.Type != EventAsked || e.Pending == nil || e.Pending.Mode != "on" || len(d.List()) != 1 {
 			t.Fatalf("asked event: %+v", e)
 		}
-		if _, err := d.Decide(e.ID, approve); err != nil {
+		answer := AnswerDeny
+		if approve {
+			answer = AnswerOnce
+		}
+		if _, err := d.Decide(e.ID, answer); err != nil {
 			t.Fatal(err)
 		}
 		want := Declined
@@ -50,7 +54,7 @@ func TestWindowApprovesAndDeclines(t *testing.T) {
 		if done := <-events; done.Type != EventDone || done.Outcome != want || len(d.List()) != 0 {
 			t.Fatalf("done event: %+v", done)
 		}
-		if _, err := d.Decide(e.ID, true); !errors.Is(err, ErrUnknown) {
+		if _, err := d.Decide(e.ID, AnswerOnce); !errors.Is(err, ErrUnknown) {
 			t.Fatalf("a second answer must be refused: %v", err)
 		}
 	}
@@ -92,5 +96,46 @@ func TestRequestsAreValidatedAndBounded(t *testing.T) {
 	}
 	if _, err := d.Ask(context.Background(), Request{Action: ClearFlows}); !errors.Is(err, ErrBusy) {
 		t.Fatalf("got %v", err)
+	}
+}
+
+func TestAlwaysHoldsForOneActionOnly(t *testing.T) {
+	d := NewDesk()
+	events := listening(t, d)
+	got := make(chan string, 1)
+	go func() { o, _ := d.Ask(context.Background(), Request{Action: ClearFlows}); got <- o }()
+	e := <-events
+	if _, err := d.Decide(e.ID, "maybe"); !errors.Is(err, ErrAnswer) {
+		t.Fatalf("an unknown answer: %v", err)
+	}
+	if _, err := d.Decide(e.ID, AnswerAlways); err != nil {
+		t.Fatal(err)
+	}
+	if o := <-got; o != Approved {
+		t.Fatalf("got %s", o)
+	}
+	<-events
+	if o, err := d.Ask(context.Background(), Request{Action: ClearFlows}); o != Approved || err != nil {
+		t.Fatalf("always must approve the same action: %s %v", o, err)
+	}
+	if !d.Allowed(ClearFlows) || d.Allowed(SetInterception) {
+		t.Fatal("always must cover only the action it answered")
+	}
+	if NewDesk().WaitFor() != 90*time.Second {
+		t.Fatal("a question waits 90 seconds")
+	}
+}
+
+func TestOneQuestionPerActionWaits(t *testing.T) {
+	d := NewDesk()
+	listening(t, d)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() { _, _ = d.Ask(ctx, Request{Action: ClearFlows}) }()
+	for len(d.List()) == 0 {
+		time.Sleep(time.Millisecond)
+	}
+	if _, err := d.Ask(context.Background(), Request{Action: ClearFlows}); !errors.Is(err, ErrWaiting) {
+		t.Fatalf("a second question for the same action: %v", err)
 	}
 }

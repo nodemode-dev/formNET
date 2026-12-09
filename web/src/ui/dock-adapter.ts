@@ -1,12 +1,12 @@
 import type { DockAdapter, DockAgentStatus, DockChannel, DockErrorKind, DockTerminal, PtyKind } from '../dock/adapter';
-import { authHeaders, token } from '../session.ts';
+import { authHeaders, withWindow } from '../session.ts';
 import { isMac } from './dom';
 import { t } from './i18n';
 import { terminalCapture } from './prefs';
 
 /** FormNET's side of the family's terminal dock (src/dock, module 2.2.1, copied unchanged from formvis): the adapter
  *  turns the module's calls into FormNET's /api/terminal routes and socket. Every route carries the run's token as a
- *  bearer header and the socket as ?token=, as the event stream does. */
+ *  bearer header and the socket as ?token=, as the event stream does; the window key goes with both (session.ts). */
 export type OwnKind = 'antigravity';
 type Kind = Exclude<PtyKind, 'agent'> | OwnKind;
 const KINDS: readonly Kind[] = ['shell', 'claude', 'codex', 'cursor', 'antigravity'];
@@ -42,7 +42,7 @@ const record = (x: EngineTerminal): DockTerminal<OwnKind> => ({
 /** The socket: output arrives as binary frames (the first is always the scrollback replay, possibly empty, and is
  *  passed on even when empty, so the module knows the engine answered); the exit is a text frame. */
 function socketChannel(id: string): DockChannel {
-  const socket = new WebSocket(`ws://${location.host}/api/terminal/${encodeURIComponent(id)}/stream?token=${encodeURIComponent(token())}`);
+  const socket = new WebSocket(withWindow(`ws://${location.host}/api/terminal/${encodeURIComponent(id)}/stream`));
   let data = (_chunk: string | Uint8Array): void => undefined;
   let exit = (): void => undefined;
   let closed = (): void => undefined;

@@ -17,18 +17,37 @@ pub enum Failure {
     Lost,
 }
 
+/// The server's stdout line that hands this app the window key (cmd/formnet/main.go).
+pub const WINDOW_KEY_LINE: &str = "formnet window key ";
+
+/// The window key from the server's line, when the line is that one and the key looks like one.
+pub fn window_key(line: &str) -> Option<String> {
+    let key = line.trim().strip_prefix(WINDOW_KEY_LINE.trim_end())?.trim();
+    (key.len() >= 32 && key.chars().all(|c| c.is_ascii_hexdigit())).then(|| key.to_string())
+}
+
 pub struct Tail {
     lines: VecDeque<String>,
     secret: String,
+    window_key: String,
 }
 
 impl Tail {
     pub fn new(secret: &str) -> Self {
-        Tail { lines: VecDeque::new(), secret: secret.to_string() }
+        Tail { lines: VecDeque::new(), secret: secret.to_string(), window_key: String::new() }
+    }
+
+    /// Keeps the window key out of every later line shown in a failure dialog.
+    pub fn hide(&mut self, window_key: &str) {
+        self.window_key = window_key.to_string();
     }
 
     pub fn push(&mut self, line: &str) {
-        if line.contains("token=") || (!self.secret.is_empty() && line.contains(&self.secret)) {
+        if line.contains(WINDOW_KEY_LINE.trim_end())
+            || line.contains("token=")
+            || (!self.secret.is_empty() && line.contains(&self.secret))
+            || (!self.window_key.is_empty() && line.contains(&self.window_key))
+        {
             return;
         }
         let clean: String = line.chars().filter(|c| !c.is_control()).take(LINE_CHARS).collect();

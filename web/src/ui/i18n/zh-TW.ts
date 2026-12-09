@@ -936,5 +936,8 @@ export const zhTW: Record<string, string> = {
   "Allow": "允許",
   "Deny": "拒絕",
   "An agent": "某個代理程式",
-  "Not answered, the request is denied after two minutes.": "若無人回應，請求會在兩分鐘後被拒絕。",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "無人回應時，請求會在 90 秒後被拒絕。「一律」會讓此工具在 FormNET 停止前不經詢問即可執行。",
+  "Allow once": "允許一次",
+  "Always for this tool": "此工具一律允許",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "此頁面不是本次執行的 FormNET 視窗，因此可以讀取，但不能回應代理、變更設定或開啟終端機。請使用 FormNET 應用程式，或 formnet serve 印出的位址。",
 };

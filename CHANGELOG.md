@@ -2,6 +2,16 @@
 
 Versions follow `v*.*.*` with dots. Dates are US Eastern.
 
+## Unreleased
+
+Only the FormNET window answers an agent.
+
+- `formnet mcp` now uses its own key, `agent-token` in the data folder, instead of the window's session token. That key reaches only what the MCP tools need, and FormNET itself holds every change made with it until you answer in the window; the agent can no longer answer or skip the question.
+- The question offers Deny, Allow once, and Always for this tool (until FormNET stops). An unanswered question is denied after 90 seconds.
+- Only the window can answer a question, change a setting or open a terminal. It holds a key that is never written to disk. In a browser, only the page opened from the address `formnet serve` prints becomes the window; a page opened with `formnet open`, or a second page, can read but says it cannot change anything. Scripts that used the session token to change settings now need the window.
+- A change sent without the page's Origin is refused.
+- Every MCP tool declares all four hints; `export_har` is marked destructive, since it writes a file.
+
 ## 0.11.0 · 2026-11-30
 
 Menus that fit the window, and an agent that asks you first.

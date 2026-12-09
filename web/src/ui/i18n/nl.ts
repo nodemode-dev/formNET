@@ -933,5 +933,8 @@ export const nl: Record<string, string> = {
   "Allow": "Toestaan",
   "Deny": "Weigeren",
   "An agent": "Een agent",
-  "Not answered, the request is denied after two minutes.": "Zonder antwoord wordt het verzoek na twee minuten geweigerd.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Zonder antwoord wordt het verzoek na 90 seconden geweigerd. Altijd laat dit hulpmiddel zonder vragen handelen tot FormNET stopt.",
+  "Allow once": "Eenmalig toestaan",
+  "Always for this tool": "Altijd voor dit hulpmiddel",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Deze pagina is niet het FormNET-venster van deze sessie, dus ze kan lezen maar geen agents beantwoorden, instellingen wijzigen of terminals openen. Gebruik de FormNET-app of het adres dat formnet serve toonde.",
 };

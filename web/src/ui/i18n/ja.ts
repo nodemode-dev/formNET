@@ -935,5 +935,8 @@ export const ja: Record<string, string> = {
   "Allow": "許可",
   "Deny": "拒否",
   "An agent": "エージェント",
-  "Not answered, the request is denied after two minutes.": "応答がない場合、要求は 2 分後に拒否されます。",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "応答がない場合、リクエストは 90 秒後に拒否されます。「常に」は FormNET が停止するまで、このツールを確認なしで動作させます。",
+  "Allow once": "今回だけ許可",
+  "Always for this tool": "このツールは常に許可",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "このページはこの実行の FormNET ウィンドウではないため、読み取りはできますが、エージェントへの応答、設定の変更、ターミナルを開くことはできません。FormNET アプリか、formnet serve が表示したアドレスを使ってください。",
 };

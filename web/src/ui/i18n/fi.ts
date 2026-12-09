@@ -932,5 +932,8 @@ export const fi: Record<string, string> = {
   "Allow": "Salli",
   "Deny": "Estä",
   "An agent": "Agentti",
-  "Not answered, the request is denied after two minutes.": "Ilman vastausta pyyntö estetään kahden minuutin kuluttua.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Ilman vastausta pyyntö hylätään 90 sekunnin kuluttua. Aina antaa tämän työkalun toimia kysymättä, kunnes FormNET pysähtyy.",
+  "Allow once": "Salli kerran",
+  "Always for this tool": "Aina tälle työkalulle",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Tämä sivu ei ole tämän ajon FormNET-ikkuna, joten se voi lukea mutta ei vastata agenteille, muuttaa asetuksia tai avata päätteitä. Käytä FormNET-sovellusta tai osoitetta, jonka formnet serve tulosti.",
 };

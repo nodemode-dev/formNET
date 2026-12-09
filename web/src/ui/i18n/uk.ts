@@ -987,5 +987,8 @@ export const uk: Record<string, string> = {
   "Allow": "Дозволити",
   "Deny": "Відхилити",
   "An agent": "Агент",
-  "Not answered, the request is denied after two minutes.": "Без відповіді запит буде відхилено через дві хвилини.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Без відповіді запит відхиляється через 90 секунд. «Завжди» дозволяє цьому інструменту діяти без запитань, доки FormNET не зупиниться.",
+  "Allow once": "Дозволити один раз",
+  "Always for this tool": "Завжди для цього інструмента",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Ця сторінка не є вікном FormNET цього запуску, тож може читати, але не може відповідати агентам, змінювати налаштування чи відкривати термінали. Скористайтеся застосунком FormNET або адресою, яку вивів formnet serve.",
 };
