@@ -62,6 +62,15 @@ func (s *handler) serveAgent(w http.ResponseWriter, r *http.Request, next http.H
 		writeError(w, http.StatusForbidden, agentRefused)
 		return
 	}
+	if path == "/api/flows" || path == "/api/export/har" {
+		for k := range r.URL.Query() {
+			if !slices.Contains(agentFlowParams, k) {
+				// Body search and the other filters would let a search find what the agent may not read.
+				writeError(w, http.StatusBadRequest, "an outside agent filters flows by "+strings.Join(agentFlowParams, ", ")+"; "+k+" is not one of them")
+				return
+			}
+		}
+	}
 	switch {
 	case r.Method == http.MethodGet && path == "/api/export/har":
 		if r.URL.Query().Get("secrets") != "" {
@@ -97,11 +106,16 @@ func (s *handler) serveAgent(w http.ResponseWriter, r *http.Request, next http.H
 	next.ServeHTTP(w, r)
 }
 
+// agentFlowParams are the filters an agent may use on the flow list and the
+// export: the ones formnet mcp sends. None of them reads a header or a body.
+var agentFlowParams = []string{"host", "domain", "kind", "client", "q", "since", "pending", "limit"}
+
 // agentSecretHeaders are the headers whose values an agent never reads.
 var agentSecretHeaders = []string{"authorization", "proxy-authorization", "cookie", "set-cookie"}
 
 // agentView is f as an agent may read it: the credential headers' values
-// read [redacted]. f itself is not changed.
+// read [redacted]. f itself is not changed. Every route an agent's key
+// reaches that answers with flows goes through it (agentFlows).
 func agentView(f flow.Flow) flow.Flow {
 	out := f
 	out.Request.Headers = redactedHeaders(f.Request.Headers)
@@ -109,6 +123,18 @@ func agentView(f flow.Flow) flow.Flow {
 		resp := *f.Response
 		resp.Headers = redactedHeaders(f.Response.Headers)
 		out.Response = &resp
+	}
+	return out
+}
+
+// agentFlows applies agentView to every flow when r carries the agents' key.
+func (s *handler) agentFlows(r *http.Request, flows []flow.Flow) []flow.Flow {
+	if !s.isAgent(r) {
+		return flows
+	}
+	out := make([]flow.Flow, len(flows))
+	for i, f := range flows {
+		out[i] = agentView(f)
 	}
 	return out
 }

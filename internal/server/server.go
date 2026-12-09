@@ -585,7 +585,7 @@ func (s *handler) listFlows(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"flows": flows, "total": s.Store.Len(), "body_scanned_bytes": scan.BodyScanned, "body_scan_cut": scan.BodyCut})
+	writeJSON(w, http.StatusOK, map[string]any{"flows": s.agentFlows(r, flows), "total": s.Store.Len(), "body_scanned_bytes": scan.BodyScanned, "body_scan_cut": scan.BodyCut})
 }
 
 // body is how a captured body travels to the client.
@@ -632,9 +632,7 @@ func (s *handler) getFlow(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "no such flow")
 		return
 	}
-	if s.isAgent(r) {
-		f = agentView(f)
-	}
+	f = s.agentFlows(r, []flow.Flow{f})[0]
 	d := flowDetail{Flow: f, RequestBody: encodeBody(&f.Request), ResponseBody: encodeBody(f.Response)}
 	writeJSON(w, http.StatusOK, d)
 }
