@@ -138,12 +138,13 @@ fn allow_page(handle: &AppHandle, port: u16) -> tauri::Result<()> {
     handle.add_capability(capability)
 }
 
-fn open_main(handle: &AppHandle, port: u16, token: &str) -> tauri::Result<()> {
+fn open_main(handle: &AppHandle, port: u16, token: &str, window_key: &str) -> tauri::Result<()> {
     allow_page(handle, port)?;
     let origin = format!("http://127.0.0.1:{port}");
     let url: Url = format!("{origin}/").parse().expect("loopback url");
+    // The window key comes from the server's stdout, this app's private pipe; it is never on disk.
     let token_script = format!(
-        "if (window.location.origin === {origin:?}) {{ try {{ window.sessionStorage.setItem(\"formnet.token\", {token:?}); }} catch (e) {{}} }}"
+        "if (window.location.origin === {origin:?}) {{ try {{ window.sessionStorage.setItem(\"formnet.token\", {token:?}); window.sessionStorage.setItem(\"formnet.window\", {window_key:?}); }} catch (e) {{}} }}"
     );
     let (width, height) = handle
         .primary_monitor()
@@ -314,6 +315,7 @@ fn start(handle: AppHandle) {
         });
         after(&late, engine_start::READY_WAIT, Step::WaitOver);
         let mut port: Option<u16> = None;
+        let mut window_key = String::new();
         let mut tail = Tail::new(&token);
         let mut ended: Option<Failure> = None;
         while let Some(step) = steps.recv().await {
@@ -346,9 +348,14 @@ fn start(handle: AppHandle) {
             };
             for line in text.lines() {
                 if stdout && port.is_none() {
+                    if let Some(key) = engine_start::window_key(line) {
+                        tail.hide(&key);
+                        window_key = key;
+                        continue;
+                    }
                     if let Some(found) = ready_port(line) {
                         port = Some(found);
-                        if let Err(err) = open_main(&handle, found, &token) {
+                        if let Err(err) = open_main(&handle, found, &token, &window_key) {
                             fail(&handle, Failure::Window(err.to_string()), &tail);
                             return;
                         }

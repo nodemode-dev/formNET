@@ -21,9 +21,10 @@
 //	GET  /ca.pem                   the root certificate, for installing trust
 //	GET  /api/export/har           HAR 1.2 of the matching flows (same filters as /api/flows); secrets redacted (each value reads [redacted], the log comment and the X-Formnet-Redacted trailer list them) unless secrets=1
 //	GET  /api/stream               server-sent events: flow.added, flow.updated, flow.cleared, flow.message (at most 10 a second per flow), machine.snapshot, breakpoint.paused, breakpoint.resumed, approval.asked, approval.done, ping
-//	GET  /api/approvals            questions waiting in the window: {pending: [{id, action, mode, patterns, file_name, filters, flows, client, asked, deadline}], wait_seconds}
-//	POST /api/approvals            {action: clear_flows|set_interception|set_passthrough|export_har, and its details}: asks every open window and waits (two minutes at most) for {outcome: approved|declined|timeout|withdrawn, approved}; 409 when no window listens. formnet mcp asks this before those tools act
-//	POST /api/approvals/{id}       {"approve": bool}: the window's answer
+//	GET  /api/approvals            window only: questions waiting in the window: {pending: [{id, action, mode, patterns, file_name, filters, flows, client, asked, deadline, offers}], wait_seconds}
+//	POST /api/approvals/{id}       window only: {"answer": "deny"|"once"|"always"} (or the older {"approve": bool}); always holds for that action until FormNET stops
+//	GET  /api/window/key           {claimed, second_claim, desktop}: whether a window holds this run's window key
+//	POST /api/window/key           {"claim"}: a page in a browser claims the window key once per run with the claim code from the address formnet serve printed: {key, header}; 403 without the code, 409 once claimed, 404 in the desktop app (it gets the key from stdout)
 //	GET  /api/rules                the rule list {version, enabled, rules, intercept, https_note, notes}; rules change HTTPS only where it is opened
 //	PUT  /api/rules                {"rules": [...]}: replace the whole list, validated (400 names the field), kept in <data>/rules.json
 //	POST /api/rules/enabled        {"enabled": bool}: the switch that turns every rule off or on
@@ -58,6 +59,13 @@
 // leading ! inverts status, method, type, process, domain, host or body
 // (status=!2xx, method=!GET,HEAD for neither, body=!secret); a bare ! is a
 // 400 naming the field. Every filter must match.
+//
+// Outside agents use their own key, <data>/agent-token, never the session
+// token: it reaches only the routes formnet mcp uses, and each change it asks
+// for waits on the server until the person answers in the window
+// (agent_gate.go). Every other write, answering a question, the waiting
+// questions and the terminal need the window key, which is never written to
+// disk (window_key.go).
 //
 // Every request must carry a Host header for the loopback address (DNS
 // rebinding guard). Cross-site requests from a browser are refused on every
@@ -120,16 +128,22 @@ type MachineSource interface {
 
 // Deps are the parts the handler serves.
 type Deps struct {
-	Addr    string // the loopback address the server listens on, for the Host check
-	Token   string // the run's token; every API call needs it as a cookie or bearer
-	Store   *flow.Store
-	Proxy   ProxyControl
-	CA      CASource
-	Machine MachineSource
-	Dist    fs.FS
-	Log     *slog.Logger
-	Notices []string // what the person should know about this start, such as a moved port
-	Quit    func()   // stops the run; nil leaves /api/quit unanswered
+	Addr  string // the loopback address the server listens on, for the Host check
+	Token string // the run's token; every API call needs it as a bearer (or ?token= for the stream and downloads)
+	// WindowKey is the window's key when the launcher hands it over (the desktop app); empty lets the first page claim one.
+	WindowKey string
+	// ClaimCode lets one browser page claim the window key (window_key.go); empty lets none.
+	ClaimCode string
+	// AgentKey is the outside agents' key (<data>/agent-token); empty refuses agents.
+	AgentKey string
+	Store    *flow.Store
+	Proxy    ProxyControl
+	CA       CASource
+	Machine  MachineSource
+	Dist     fs.FS
+	Log      *slog.Logger
+	Notices  []string // what the person should know about this start, such as a moved port
+	Quit     func()   // stops the run; nil leaves /api/quit unanswered
 	// Remember keeps a change made through POST /api/proxy for the next start; nil keeps nothing.
 	Remember func(ProxySettings) error
 	// SystemProxy sets and restores the system proxy; nil reports it as not available in this run.
@@ -173,7 +187,10 @@ func Handler(d Deps) http.Handler {
 	if d.Approvals == nil {
 		d.Approvals = approval.NewDesk()
 	}
-	s := &handler{Deps: d}
+	if d.AgentKey != "" && (len(d.AgentKey) < 16 || d.AgentKey == d.Token || d.AgentKey == d.WindowKey) {
+		panic("server: the agents' key must be at least 16 characters and differ from the session token and the window key")
+	}
+	s := &handler{Deps: d, window: newWindowKey(d.WindowKey, d.ClaimCode)}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc("GET /api/status", s.status)
@@ -203,6 +220,7 @@ func Handler(d Deps) http.Handler {
 	s.registerProtocol(mux)
 	s.registerData(mux)
 	s.registerApprovals(mux)
+	s.registerWindowKey(mux)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { writeError(w, http.StatusNotFound, "no such route") })
 	mux.Handle("/", s.client())
 	return s.guard(mux)
@@ -210,12 +228,18 @@ func Handler(d Deps) http.Handler {
 
 type handler struct {
 	Deps
-	data *dataState // the opened session (data_routes.go)
+	data   *dataState // the opened session (data_routes.go)
+	window *windowKey // the window's own key (window_key.go)
 }
 
 // guard refuses requests whose Host is not this server, cross-site requests
-// from a browser (on every route but the page itself), writes that do not
-// come from the page, and API calls without a session.
+// from a browser (on every route but the page itself) and API calls without
+// a session. A request with the outside agents' key goes through the agent
+// gate (agent_gate.go). Every other write needs the FormNET page: a browser's
+// same-origin headers and the window key (window_key.go); a request with no
+// Origin is not let through, since any local program can leave it out. The
+// one exception is POST /api/quit with the session token, which a newer
+// formnet sends to the run it replaces.
 func (s *handler) guard(next http.Handler) http.Handler {
 	port := portOf(s.Addr)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -227,20 +251,33 @@ func (s *handler) guard(next http.Handler) http.Handler {
 			writeError(w, http.StatusForbidden, "cross-site requests are refused")
 			return
 		}
-		if r.Method != http.MethodGet && r.Method != http.MethodHead && !sameOrigin(r, port) {
-			writeError(w, http.StatusForbidden, "writes are accepted from the FormNET page only")
-			return
-		}
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
+		if s.isAgent(r) {
+			if !needsSession(r.URL.Path) || r.Header.Get("Origin") != "" || r.Header.Get("Sec-Fetch-Site") != "" {
+				writeError(w, http.StatusForbidden, agentRefused)
+				return
+			}
+			s.serveAgent(w, r, next)
+			return
+		}
+		write := r.Method != http.MethodGet && r.Method != http.MethodHead
+		// A newer formnet stops a leftover serve run with the session token; a run the desktop app started
+		// stops when the app closes its pipe, so there the window key is needed like for any write.
+		quit := r.Method == http.MethodPost && r.URL.Path == "/api/quit" && !s.window.delivered
+		if write && !quit && !sameOrigin(r, port) {
+			writeError(w, http.StatusForbidden, "writes are accepted from the FormNET page only")
+			return
+		}
 		if needsSession(r.URL.Path) && !s.hasSession(r) {
 			writeError(w, http.StatusUnauthorized, "no session: open FormNET from the address printed by formnet serve, or run formnet open")
 			return
 		}
-		if r.URL.Query().Has("token") {
-			// Never let a token-bearing URL leak through the referrer.
-			w.Header().Set("Referrer-Policy", "no-referrer")
+		claim := r.URL.Path == "/api/window/key"
+		if !claim && !quit && (write || windowOnlyRead(r.URL.Path)) && !s.windowHeld(r) {
+			writeError(w, http.StatusForbidden, windowOnly)
+			return
 		}
 		next.ServeHTTP(w, r)
 	})
@@ -303,7 +340,7 @@ func sameOrigin(r *http.Request, port string) bool {
 	}
 	origin := r.Header.Get("Origin")
 	if origin == "" {
-		return true // not a browser
+		return false // not the page: any local program can leave Origin out
 	}
 	rest, ok := strings.CutPrefix(origin, "http://")
 	return ok && hostAllowed(rest, port)
@@ -548,7 +585,7 @@ func (s *handler) listFlows(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"flows": flows, "total": s.Store.Len(), "body_scanned_bytes": scan.BodyScanned, "body_scan_cut": scan.BodyCut})
+	writeJSON(w, http.StatusOK, map[string]any{"flows": s.agentFlows(r, flows), "total": s.Store.Len(), "body_scanned_bytes": scan.BodyScanned, "body_scan_cut": scan.BodyCut})
 }
 
 // body is how a captured body travels to the client.
@@ -595,6 +632,7 @@ func (s *handler) getFlow(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "no such flow")
 		return
 	}
+	f = s.agentFlows(r, []flow.Flow{f})[0]
 	d := flowDetail{Flow: f, RequestBody: encodeBody(&f.Request), ResponseBody: encodeBody(f.Response)}
 	writeJSON(w, http.StatusOK, d)
 }
@@ -773,7 +811,10 @@ func (s *handler) stream(w http.ResponseWriter, r *http.Request) {
 	snaps := s.Machine.Subscribe(ctx)
 	pauses := s.breakpointEvents(ctx)
 	messages := s.messageEvents(ctx)
-	approvals := s.approvalEvents(ctx)
+	var approvals <-chan approval.Event
+	if s.windowHeld(r) {
+		approvals = s.approvalEvents(ctx) // only the window sees the questions, and only it counts as listening
+	}
 	send := func(event string, v any) bool {
 		raw, err := json.Marshal(v)
 		if err != nil {

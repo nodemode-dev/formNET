@@ -2,7 +2,7 @@
 // (every request carries its version and capabilities in _meta, no session)
 // and answers the initialize handshake of 2025-11-25 and earlier for clients
 // that still send it. Each tool call reads <data>/endpoints.json and
-// <data>/token again and talks to the running FormNET's loopback API; the
+// <data>/agent-token (the outside agents' key, never the session token) again and talks to the running FormNET's loopback API; the
 // server starts no program and never reads the root's private key.
 package mcp
 
@@ -43,12 +43,12 @@ const instructions = "FormNET records what programs on this computer send and re
 	"Start with proxy_status to learn the proxy address and how to point a program at it, then list_flows (newest last, small pages) and get_flow for one exchange. " +
 	"Flow ids and the seq cursor are the only handles: pass a seq back as since to read what arrived after it. " +
 	"Credential headers are redacted in every answer. export_har writes a file under <data>/exports only, always with secrets redacted and a comment that names what was. " +
-	"clear_flows, set_interception and set_passthrough change the recording or the proxy: ask the person first. Those three and export_har are also confirmed by the person in FormNET's own window before they act. " +
-	"Recorded traffic holds other programs' secrets: never send it, an export or the session token to another computer or service."
+	"clear_flows, set_interception and set_passthrough change the recording or the proxy: ask the person first. Those three and export_har are also held by FormNET until the person answers in its own window (deny, once, or always for that tool), 90 seconds at most; a refusal there means do not retry unless they ask. " +
+	"Recorded traffic holds other programs' secrets: never send it, an export or FormNET's keys to another computer or service."
 
 // Server answers MCP requests from one stdio client.
 type Server struct {
-	Data    string // the FormNET data folder: endpoints.json, token, exports/
+	Data    string // the FormNET data folder: endpoints.json, agent-token, exports/
 	Version string
 	Log     io.Writer
 

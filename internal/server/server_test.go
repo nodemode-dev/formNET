@@ -43,7 +43,11 @@ func (m *fakeMachine) Latest() machine.Snapshot {
 }
 func (m *fakeMachine) Subscribe(ctx context.Context) <-chan machine.Snapshot { return m.ch }
 
-const testToken = "0123456789abcdef0123456789abcdef"
+const (
+	testToken     = "0123456789abcdef0123456789abcdef"
+	testWindowKey = "11112222333344445555666677778888"
+	testAgentKey  = "aaaabbbbccccddddeeeeffff00001111"
+)
 
 func newTest(t *testing.T) (*httptest.Server, *flow.Store, *fakeProxy) {
 	t.Helper()
@@ -54,13 +58,15 @@ func newTest(t *testing.T) (*httptest.Server, *flow.Store, *fakeProxy) {
 		"assets/app.js": {Data: []byte("console.log(1)")},
 		"favicon.png":   {Data: []byte("png")},
 	}
-	h := Handler(Deps{Addr: "127.0.0.1:8760", Token: testToken, Store: store, Proxy: p, CA: fakeCA{}, Machine: &fakeMachine{ch: make(chan machine.Snapshot, 1)}, Dist: dist})
+	h := Handler(Deps{Addr: "127.0.0.1:8760", Token: testToken, WindowKey: testWindowKey, AgentKey: testAgentKey, Store: store, Proxy: p, CA: fakeCA{}, Machine: &fakeMachine{ch: make(chan machine.Snapshot, 1)}, Dist: dist})
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	return srv, store, p
 }
 
-// do sends a request with the Host header the guard expects.
+// do sends a request as the FormNET window: the Host header the guard
+// expects, the session token, the window key and the page's Origin. A header
+// given as "" is left out.
 func do(t *testing.T, srv *httptest.Server, method, path string, body string, headers map[string]string) *http.Response {
 	t.Helper()
 	req, err := http.NewRequest(method, srv.URL+path, strings.NewReader(body))
@@ -69,7 +75,15 @@ func do(t *testing.T, srv *httptest.Server, method, path string, body string, he
 	}
 	req.Host = "127.0.0.1:8760"
 	req.Header.Set("Authorization", "Bearer "+testToken)
+	req.Header.Set(WindowHeader, testWindowKey)
+	if method != http.MethodGet && method != http.MethodHead {
+		req.Header.Set("Origin", "http://127.0.0.1:8760")
+	}
 	for k, v := range headers {
+		if v == "" {
+			req.Header.Del(k)
+			continue
+		}
 		req.Header.Set(k, v)
 	}
 	res, err := srv.Client().Do(req)

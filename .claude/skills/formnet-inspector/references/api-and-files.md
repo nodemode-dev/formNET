@@ -7,7 +7,8 @@ Everything below lives on this computer. The data folder is `~/formnet` unless `
 | File | What it holds | Who reads it |
 | --- | --- | --- |
 | `endpoints.json` | `product` (always `formnet`), `version`, `pid`, `addr` (API and web client, ip:port), `proxy_addr`, `ca_path`, `started` (UTC). Present while FormNET runs, removed on a clean stop. Never the token. | Any program that needs to find FormNET |
-| `token` | This run's session token, one line. Readable by the person who started FormNET only. Changes on every start unless `FORMNET_TOKEN` is set. | Local commands, the MCP server |
+| `token` | This run's session token, one line. Readable by the person who started FormNET only. Changes on every start unless `FORMNET_TOKEN` is set. It reads; changes need the window. | Local commands |
+| `agent-token` | This run's key for outside agents, one line. Reaches only the routes the MCP tools use; each change made with it waits for the person in the window. | The MCP server |
 | `ca.pem` | The root certificate, the public half. | Programs that must trust the proxy |
 | `ca-key.pem` | The root's private key. Mode 0600 or a user-only access list. Never served, never read by the MCP server, never needed by an agent. | FormNET only |
 | `settings.json` | Interception mode and the passthrough list chosen in the client or through the API. | FormNET at start |
@@ -29,11 +30,11 @@ Every route but `/healthz` and the page needs `Authorization: Bearer [token]`. T
 | `GET /api/hosts` | per-host totals, most traffic first |
 | `GET /api/machine` | the latest connection table |
 | `GET /api/proxy` | proxy status |
-| `POST /api/proxy` | `{"intercept": "auto" or "on" or "off"}` and or `{"passthrough": [...]}` (ask first) |
+| `POST /api/proxy` | `{"intercept": "auto" or "on" or "off"}` and or `{"passthrough": [...]}` (the window only; agents change it through `formnet mcp`, which FormNET confirms in its window) |
 | `GET /api/ca` | root certificate info and the trust and untrust commands |
 | `GET /ca.pem` | the root certificate |
 | `GET /api/export/har` | HAR 1.2, same filters as `/api/flows`; secrets redacted, the log comment and the `X-Formnet-Redacted` trailer list what was; `secrets=1` keeps them (the person's choice in the window only) |
-| `GET /api/approvals`, `POST /api/approvals` | the questions FormNET asks in its window before an agent acts; `formnet mcp` uses them, never call them yourself |
+| `GET /api/approvals`, `POST /api/approvals/{id}` | the questions FormNET asks in its window before an agent acts; the window only (they need its window key) |
 | `GET /api/stream` | server-sent events: `flow.added`, `flow.updated`, `flow.cleared`, `machine.snapshot` |
 
 ## Calling it from a shell

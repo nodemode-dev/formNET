@@ -23,7 +23,8 @@ Everything lives in the data folder, `~/formnet` on macOS and Linux and `%USERPR
 | --- | --- | --- |
 | `ca.pem` | The root certificate FormNET made on its first run. Public: it is what you install to trust FormNET. | Anyone you give it to |
 | `ca-key.pem` | The root's private key. With it, anyone could open HTTPS for every site on any computer that trusts this root. It never leaves the folder: no route serves it, and `http://formnet.cert/` serves the certificate only. | Yours alone; FormNET refuses to start when other users can read it, and prints the command that fixes it |
-| `token` | This run's session token. Every API call needs it. | Yours alone |
+| `token` | This run's session token. Every API call needs it; on its own it reads, and changes nothing. | Yours alone |
+| `agent-token` | This run's key for outside agents (`formnet mcp`). It reaches only the routes the MCP tools use, and every change made with it waits for your answer in the window. | Yours alone |
 | `endpoints.json` | Where the running FormNET listens, its pid, version and the root's path. Never the token. Removed when FormNET stops. | Yours alone |
 | `settings.json` | The HTTPS choice, the passthrough list, the system proxy choice, the throttle, capture from other devices, the breakpoint settings and the upstream proxy, including its password if you set one. | Yours alone |
 | `rules.json` | Your rules. | Yours alone |
@@ -33,7 +34,9 @@ Everything lives in the data folder, `~/formnet` on macOS and Linux and `%USERPR
 
 Recordings live in memory and are gone when FormNET stops, unless you save a session or export them. A HAR export from the window leaves out secrets unless you choose "Export HAR with secrets...": the values of credential headers (`Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie` and headers named like a token, key, secret, password or session), every cookie, and query, form and JSON body fields with such names read `[redacted]`, and the file's comment lists what was redacted.
 
-An agent using `formnet mcp` cannot clear the recording, change the HTTPS choice or the passthrough list, or export a HAR until you allow it in FormNET's own window, whatever its app decided. The question waits two minutes and is then refused, and it is refused at once when no FormNET window is open.
+An agent using `formnet mcp` cannot clear the recording, change the HTTPS choice or the passthrough list, or export a HAR until you allow it in FormNET's own window, whatever its app decided. FormNET itself holds the change until you answer Deny, Allow once, or Always for this tool (until FormNET stops). The question waits 90 seconds and is then refused, and it is refused at once when no FormNET window is open.
+
+Only the window can answer. It holds a window key that is never written to disk: the desktop app reads it from the server's own output, and a page in a browser gets it only when opened from the address `formnet serve` prints, whose fragment carries a one-time claim code that is never written to disk. A page opened another way (`formnet open`, or a second page) can read but says it cannot change anything. A run the desktop app started can be stopped only by the app or its window. Every change, answering a question, the list of waiting questions and the terminal dock need it; the session token in `token` and the agents' key in `agent-token` do not carry it, and a write without the page's Origin is refused.
 
 The root key and the upstream proxy's password are kept in files only your user can read, not in the system's password store (the Keychain, the Windows Credential Manager). The root key is used on every HTTPS handshake FormNET opens, and the password on every request it sends upstream, so they must be read without a prompt; the data folder already holds the root key, which is the more sensitive of the two, so a password store would not make the folder safer. The cost: a backup of the data folder carries both. Keep backups of it private, or leave the folder out of them.
 

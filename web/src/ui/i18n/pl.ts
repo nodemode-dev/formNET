@@ -987,5 +987,8 @@ export const pl: Record<string, string> = {
   "Allow": "Zezwól",
   "Deny": "Odmów",
   "An agent": "Agent",
-  "Not answered, the request is denied after two minutes.": "Bez odpowiedzi żądanie zostanie odrzucone po dwóch minutach.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Bez odpowiedzi żądanie zostanie odrzucone po 90 sekundach. Zawsze pozwala temu narzędziu działać bez pytania, dopóki FormNET się nie zatrzyma.",
+  "Allow once": "Zezwól raz",
+  "Always for this tool": "Zawsze dla tego narzędzia",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Ta strona nie jest oknem FormNET tego uruchomienia, więc może czytać, ale nie może odpowiadać agentom, zmieniać ustawień ani otwierać terminali. Użyj aplikacji FormNET lub adresu wypisanego przez formnet serve.",
 };

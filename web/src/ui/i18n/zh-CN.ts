@@ -935,5 +935,8 @@ export const zhCN: Record<string, string> = {
   "Allow": "允许",
   "Deny": "拒绝",
   "An agent": "某个智能体",
-  "Not answered, the request is denied after two minutes.": "若无人回应，请求将在两分钟后被拒绝。",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "无人应答时，请求会在 90 秒后被拒绝。“始终”会让此工具在 FormNET 停止前无需询问即可执行。",
+  "Allow once": "允许一次",
+  "Always for this tool": "此工具始终允许",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "此页面不是本次运行的 FormNET 窗口，因此可以读取，但不能回答代理、更改设置或打开终端。请使用 FormNET 应用，或 formnet serve 打印的地址。",
 };

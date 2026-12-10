@@ -1,5 +1,5 @@
 import { h } from './dom.ts';
-import { boot as bootSession } from './session.ts';
+import { boot as bootSession, claimWindow } from './session.ts';
 import { Store } from './state.ts';
 import { startApp } from './ui/app.ts';
 import { revealApp } from './ui/dom';
@@ -22,7 +22,10 @@ function lostSession(): void {
 // The theme first (the boot script painted the surfaces; this re-applies the same values and owns later changes),
 // then the language table, then the window, built once.
 applyTheme();
-void startLanguage().then(() => {
+void startLanguage().then(async () => {
   if (!bootSession()) { lostSession(); return; }
-  startApp(new Store(), lostSession);
+  const isWindow = await claimWindow();
+  const store = new Store();
+  startApp(store, lostSession);
+  if (!isWindow) store.update({ notice: t('This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.') });
 });

@@ -987,5 +987,8 @@ export const cs: Record<string, string> = {
   "Allow": "Povolit",
   "Deny": "Zamítnout",
   "An agent": "Agent",
-  "Not answered, the request is denied after two minutes.": "Bez odpovědi se požadavek po dvou minutách zamítne.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Bez odpovědi se požadavek po 90 sekundách zamítne. Vždy nechá tento nástroj jednat bez ptaní, dokud se FormNET nezastaví.",
+  "Allow once": "Povolit jednou",
+  "Always for this tool": "Vždy pro tento nástroj",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Tato stránka není okno FormNET tohoto běhu, takže může číst, ale nemůže odpovídat agentům, měnit nastavení ani otevírat terminály. Použijte aplikaci FormNET nebo adresu, kterou vypsal formnet serve.",
 };

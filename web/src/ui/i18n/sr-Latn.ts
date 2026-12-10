@@ -962,5 +962,8 @@ export const srLatn: Record<string, string> = {
   "Allow": "Dozvoli",
   "Deny": "Odbij",
   "An agent": "Agent",
-  "Not answered, the request is denied after two minutes.": "Bez odgovora, zahtev se odbija posle dva minuta.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Bez odgovora, zahtev se odbija posle 90 sekundi. Uvek dozvoljava ovom alatu da radi bez pitanja dok se FormNET ne zaustavi.",
+  "Allow once": "Dozvoli jednom",
+  "Always for this tool": "Uvek za ovaj alat",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Ova stranica nije FormNET prozor za ovo pokretanje, pa može da čita, ali ne može da odgovara agentima, menja podešavanja ni otvara terminale. Koristite FormNET aplikaciju ili adresu koju je ispisao formnet serve.",
 };

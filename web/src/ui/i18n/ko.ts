@@ -935,5 +935,8 @@ export const ko: Record<string, string> = {
   "Allow": "허용",
   "Deny": "거부",
   "An agent": "에이전트",
-  "Not answered, the request is denied after two minutes.": "응답이 없으면 요청은 2분 후 거부됩니다.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "응답이 없으면 요청은 90초 후 거부됩니다. 항상을 선택하면 FormNET이 멈출 때까지 이 도구가 묻지 않고 실행됩니다.",
+  "Allow once": "한 번 허용",
+  "Always for this tool": "이 도구는 항상 허용",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "이 페이지는 이번 실행의 FormNET 창이 아니므로 읽을 수는 있지만 에이전트에 응답하거나 설정을 바꾸거나 터미널을 열 수 없습니다. FormNET 앱이나 formnet serve가 출력한 주소를 사용하세요.",
 };

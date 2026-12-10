@@ -1,4 +1,4 @@
-import { authHeaders, withToken } from "./session.ts";
+import { authHeaders, withToken, withWindow } from "./session.ts";
 import type { ApprovalEvent } from "./api-approvals.ts";
 import type { BreakpointEvent } from "./types-traffic.ts";
 import type { WSMessageEvent } from "./types-data.ts";
@@ -182,7 +182,7 @@ export function openStream(handlers: StreamHandlers): () => void {
 
   const connect = () => {
     if (stopped) return;
-    source = new EventSource(withToken(`${base}/api/stream`));
+    source = new EventSource(withWindow(`${base}/api/stream`));
     source.addEventListener("hello", (ev) => {
       retry = 1000;
       handlers.hello(parse<Hello>(ev) ?? { version: "", flows: 0 });

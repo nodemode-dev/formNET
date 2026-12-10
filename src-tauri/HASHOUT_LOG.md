@@ -148,3 +148,7 @@ Seen on Linux on 2026-11-22 (`xvfb-run`, 1600 by 1000, frames at 10 per second):
 ## 2026-11-29 · THIRD-PARTY-NOTICES.txt in the desktop app
 
 `tauri.conf.json` installs `THIRD-PARTY-NOTICES.txt` beside `LICENSE`, `NOTICES.md` and `licenses/`. The sidecar binary also embeds it, which is where the window's About reads it.
+
+## 2026-12-09 · The window key from stdout
+
+The server prints `formnet window key <hex>` on stdout before its ready line when FORMNET_DESKTOP=1. `engine_start::window_key` reads it (64 hex characters expected, at least 32 accepted), the tail of start-up lines never keeps it, and `open_main` writes it to sessionStorage `formnet.window` in the same initialization script as the token. The key is never written to disk; stdout is this app's private pipe.

@@ -36,7 +36,10 @@ type stubMachine struct{}
 func (stubMachine) Latest() machine.Snapshot                          { return machine.Snapshot{} }
 func (stubMachine) Subscribe(context.Context) <-chan machine.Snapshot { return nil }
 
-const stubToken = "0123456789abcdef0123456789abcdef"
+const (
+	stubToken    = "0123456789abcdef0123456789abcdef"
+	stubAgentKey = "fedcba9876543210fedcba9876543210"
+)
 
 type rig struct {
 	mcp   *Server
@@ -54,7 +57,7 @@ func newRig(t *testing.T) *rig {
 	srv := httptest.NewUnstartedServer(nil)
 	r := &rig{store: flow.NewStore(100), px: &stubProxy{st: proxy.Status{Running: true}}, desk: approval.NewDesk(), data: data}
 	r.desk.Wait = 5 * time.Second
-	srv.Config.Handler = server.Handler(server.Deps{Addr: srv.Listener.Addr().String(), Token: stubToken, Store: r.store, Proxy: r.px, CA: stubCA{},
+	srv.Config.Handler = server.Handler(server.Deps{Addr: srv.Listener.Addr().String(), Token: stubToken, AgentKey: stubAgentKey, Store: r.store, Proxy: r.px, CA: stubCA{},
 		Machine: stubMachine{}, Dist: fstest.MapFS{"index.html": {Data: []byte("x")}}, Approvals: r.desk})
 	srv.Start()
 	t.Cleanup(srv.Close)
@@ -62,7 +65,10 @@ func newRig(t *testing.T) *rig {
 	if err := os.WriteFile(filepath.Join(data, endpointsFile), ep, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(data, tokenFile), []byte(stubToken), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(data, "token"), []byte(stubToken), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(data, tokenFile), []byte(stubAgentKey), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	r.mcp = New(data, "dev", nil)
@@ -70,8 +76,17 @@ func newRig(t *testing.T) *rig {
 }
 
 // window opens a listening window that answers every question with approve
-// and reports what it was asked.
+// (once) or deny, and reports what it was asked.
 func (r *rig) window(t *testing.T, approve bool) <-chan approval.Pending {
+	answer := approval.AnswerDeny
+	if approve {
+		answer = approval.AnswerOnce
+	}
+	return r.answering(t, answer)
+}
+
+// answering opens a listening window that answers every question with answer.
+func (r *rig) answering(t *testing.T, answer string) <-chan approval.Pending {
 	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
@@ -81,7 +96,7 @@ func (r *rig) window(t *testing.T, approve bool) <-chan approval.Pending {
 		for e := range events {
 			if e.Type == approval.EventAsked {
 				seen <- *e.Pending
-				_, _ = r.desk.Decide(e.ID, approve)
+				_, _ = r.desk.Decide(e.ID, answer)
 			}
 		}
 	}()
@@ -125,7 +140,7 @@ func TestDeclinedInTheWindowChangesNothing(t *testing.T) {
 	if _, msg := r.call(t, "clear_flows", `{}`); !strings.Contains(msg, "declined") {
 		t.Fatalf("got %q", msg)
 	}
-	if p := <-asked; p.Action != approval.ClearFlows || p.Flows != 1 || p.Client != askClient {
+	if p := <-asked; p.Action != approval.ClearFlows || p.Flows != 1 || !strings.Contains(p.Client, "outside agent") {
 		t.Fatalf("asked %+v", p)
 	}
 	if _, msg := r.call(t, "set_passthrough", `{"patterns":["*.apple.com"]}`); !strings.Contains(msg, "declined") {

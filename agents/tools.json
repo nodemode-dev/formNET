@@ -3,6 +3,8 @@
   "tools": [
     {
       "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
         "title": "List recorded flows"
@@ -188,6 +190,8 @@
     },
     {
       "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
         "title": "Get one flow"
@@ -499,6 +503,8 @@
     },
     {
       "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
         "title": "List hosts"
@@ -551,6 +557,8 @@
     },
     {
       "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
         "title": "Machine connections"
@@ -650,6 +658,8 @@
     },
     {
       "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
         "title": "Proxy status"
@@ -729,6 +739,8 @@
     },
     {
       "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
         "title": "Root certificate"
@@ -792,13 +804,13 @@
     },
     {
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
         "title": "Export HAR file"
       },
-      "description": "Writes a file. Saves the matching flows as a HAR 1.2 file under FormNET's data folder, in <data>/exports only, and returns its path; it never writes anywhere else and never replaces an existing file. Use it when the person wants a recording to open in a browser's developer tools or another HAR viewer. file_name is a plain name (letters, digits, dot, dash, underscore; .har is added), never a path. Secrets are always redacted and there is no option to keep them: the values of credential headers (Authorization, Proxy-Authorization, Cookie, Set-Cookie and headers named like a token, key, secret, password or session), every cookie, and query, form and JSON body fields with such names read [redacted]. The file's log comment, each entry's comment and the answer's redacted field name what was redacted. Binary bodies and multipart form data are not inspected. Tunnels and refused flows have no HTTP shape and are left out. FormNET also asks the person in its own window before it acts, whatever the MCP host decided: the call waits up to two minutes for that answer, and nothing changes unless they accept. With no FormNET window open the call is refused; ask the person to open FormNET.",
+      "description": "Writes a file. Saves the matching flows as a HAR 1.2 file under FormNET's data folder, in <data>/exports only, and returns its path; it never writes anywhere else and never replaces an existing file. Use it when the person wants a recording to open in a browser's developer tools or another HAR viewer. file_name is a plain name (letters, digits, dot, dash, underscore; .har is added), never a path. Secrets are always redacted and there is no option to keep them: the values of credential headers (Authorization, Proxy-Authorization, Cookie, Set-Cookie and headers named like a token, key, secret, password or session), every cookie, and query, form and JSON body fields with such names read [redacted]. The file's log comment, each entry's comment and the answer's redacted field name what was redacted. Binary bodies and multipart form data are not inspected. Tunnels and refused flows have no HTTP shape and are left out. FormNET also asks the person in its own window before it acts, whatever the MCP host decided: the call waits up to 90 seconds for that answer (deny, once, or always for this tool until FormNET stops), and nothing changes unless they allow it. With no FormNET window open the call is refused; ask the person to open FormNET.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -947,7 +959,7 @@
         "readOnlyHint": false,
         "title": "Clear the recording"
       },
-      "description": "Needs approval: destructive. Forgets every flow FormNET holds, for every program, in the web client too; it cannot be undone. Use it only when the person asks to start a clean recording. Export first with export_har if anything may be needed later. FormNET also asks the person in its own window before it acts, whatever the MCP host decided: the call waits up to two minutes for that answer, and nothing changes unless they accept. With no FormNET window open the call is refused; ask the person to open FormNET.",
+      "description": "Needs approval: destructive. Forgets every flow FormNET holds, for every program, in the web client too; it cannot be undone. Use it only when the person asks to start a clean recording. Export first with export_har if anything may be needed later. FormNET also asks the person in its own window before it acts, whatever the MCP host decided: the call waits up to 90 seconds for that answer (deny, once, or always for this tool until FormNET stops), and nothing changes unless they allow it. With no FormNET window open the call is refused; ask the person to open FormNET.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -981,7 +993,7 @@
         "readOnlyHint": false,
         "title": "Set HTTPS interception"
       },
-      "description": "Needs approval: changes the proxy for every program using it, and is kept for FormNET's next start. Sets whether HTTPS is opened: auto opens it while this computer trusts the root, on opens it always, off tunnels it and only counts hosts and bytes. Use it when the person wants HTTPS contents recorded or wants interception stopped. With on and an untrusted root, programs that check certificates refuse the proxy. Returns the proxy status read back. FormNET also asks the person in its own window before it acts, whatever the MCP host decided: the call waits up to two minutes for that answer, and nothing changes unless they accept. With no FormNET window open the call is refused; ask the person to open FormNET.",
+      "description": "Needs approval: changes the proxy for every program using it, and is kept for FormNET's next start. Sets whether HTTPS is opened: auto opens it while this computer trusts the root, on opens it always, off tunnels it and only counts hosts and bytes. Use it when the person wants HTTPS contents recorded or wants interception stopped. With on and an untrusted root, programs that check certificates refuse the proxy. Returns the proxy status read back. FormNET also asks the person in its own window before it acts, whatever the MCP host decided: the call waits up to 90 seconds for that answer (deny, once, or always for this tool until FormNET stops), and nothing changes unless they allow it. With no FormNET window open the call is refused; ask the person to open FormNET.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1075,7 +1087,7 @@
         "readOnlyHint": false,
         "title": "Set passthrough hosts"
       },
-      "description": "Needs approval: changes the proxy for every program using it, and is kept for FormNET's next start. Replaces the whole list of hosts whose HTTPS is tunnelled without interception. Use it for programs that pin certificates (their flows show kind refused): add their hosts so they work through the proxy again, counted but not opened. Read the current list with proxy_status first and send it back with the change. Returns the proxy status read back. FormNET also asks the person in its own window before it acts, whatever the MCP host decided: the call waits up to two minutes for that answer, and nothing changes unless they accept. With no FormNET window open the call is refused; ask the person to open FormNET.",
+      "description": "Needs approval: changes the proxy for every program using it, and is kept for FormNET's next start. Replaces the whole list of hosts whose HTTPS is tunnelled without interception. Use it for programs that pin certificates (their flows show kind refused): add their hosts so they work through the proxy again, counted but not opened. Read the current list with proxy_status first and send it back with the change. Returns the proxy status read back. FormNET also asks the person in its own window before it acts, whatever the MCP host decided: the call waits up to 90 seconds for that answer (deny, once, or always for this tool until FormNET stops), and nothing changes unless they allow it. With no FormNET window open the call is refused; ask the person to open FormNET.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {

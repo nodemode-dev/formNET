@@ -49,6 +49,16 @@ def wait_for(url: str, timeout: float = 15.0) -> None:
     raise RuntimeError(f"{url} did not come up: {last}")
 
 
+def read_claim(proc: subprocess.Popen) -> str:
+    """The window's claim code, from the address `formnet serve` logs (#claim=...)."""
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        line = proc.stderr.readline()
+        if "#claim=" in line:
+            return line.split("#claim=", 1)[1].split()[0].strip('"')
+    raise RuntimeError("formnet serve logged no claim code")
+
+
 @pytest.fixture(scope="module")
 def server():
     if not BINARY.exists():
@@ -78,7 +88,7 @@ def server():
                     _, stderr = proc.communicate(timeout=2)
                     raise RuntimeError(f"formNET exited with {proc.returncode}: {stderr}") from err
                 raise
-            yield {"url": f"http://127.0.0.1:{port}", "proxy": f"http://127.0.0.1:{proxy_port}", "token": token}
+            yield {"url": f"http://127.0.0.1:{port}", "proxy": f"http://127.0.0.1:{proxy_port}", "token": token, "data": data, "claim": read_claim(proc)}
         finally:
             proc.terminate()
             try:
@@ -96,9 +106,11 @@ def page(server):
         errors: list[str] = []
         pg.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         pg.on("pageerror", lambda err: errors.append(str(err)))
-        # The page is opened once with the token in the address; the client
-        # keeps it (module and sessionStorage) and removes it from the address.
-        pg.goto(f"{server['url']}/?token={server['token']}")
+        # The page is opened once with the token in the address and the claim
+        # code in its fragment, as formnet serve prints it; the client keeps the
+        # token (module and sessionStorage), claims the window key with the code
+        # and removes both from the address.
+        pg.goto(f"{server['url']}/?token={server['token']}#claim={server['claim']}")
         pg.wait_for_selector(".cv-titlebar")
         pg.wait_for_selector("body.app-ready")
         yield pg, errors
@@ -226,28 +238,35 @@ def test_proxied_request_appears_with_detail(page: tuple[Page, list[str]], serve
 
 
 def ask_window(server, body: dict, out: dict) -> None:
-    """POST /api/approvals, as formnet mcp does, and keep the answer; it waits until the window answers."""
+    """POST /api/proxy with the outside agents' key, as formnet mcp does; FormNET holds it until the window answers."""
+    with open(os.path.join(server["data"], "agent-token"), encoding="utf-8") as f:
+        agent_key = f.read().strip()
     req = urllib.request.Request(
-        server["url"] + "/api/approvals",
+        server["url"] + "/api/proxy",
         data=json.dumps(body).encode(),
         method="POST",
-        headers={"Authorization": f"Bearer {server['token']}", "Content-Type": "application/json"},
+        headers={"Authorization": f"Bearer {agent_key}", "Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=30) as res:
-        out.update(json.loads(res.read()))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            out.update({"outcome": "approved", "status": res.status})
+    except urllib.error.HTTPError as err:
+        said = json.loads(err.read() or b"{}").get("error", "")
+        out.update({"outcome": "declined" if "declined" in said else said, "status": err.code})
 
 
-@pytest.mark.parametrize("button,outcome", [("Deny", "declined"), ("Allow", "approved")])
+@pytest.mark.parametrize("button,outcome", [("Deny", "declined"), ("Allow once", "approved")])
 def test_agent_request_asks_in_the_window(page: tuple[Page, list[str]], server, button: str, outcome: str) -> None:
     import threading
 
     pg, errors = page
     answer: dict = {}
-    asker = threading.Thread(target=ask_window, args=(server, {"action": "set_interception", "mode": "off", "client": "formnet mcp"}, answer))
+    asker = threading.Thread(target=ask_window, args=(server, {"intercept": "off"}, answer))
     asker.start()
     dlg = pg.locator(".fn-approval-dlg")
     dlg.wait_for(state="visible", timeout=10000)
-    assert "formnet mcp asks to change HTTPS interception" in dlg.inner_text()
+    assert "An outside agent (formnet mcp) asks to change HTTPS interception" in dlg.inner_text()
+    assert dlg.get_by_role("button", name="Always for this tool", exact=True).count() == 1
     assert dlg.locator("dd").first.inner_text() == "off"
     # Deny has the focus, so Return alone never allows.
     assert pg.evaluate("document.activeElement.textContent") == "Deny"

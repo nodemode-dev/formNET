@@ -936,5 +936,8 @@ export const id: Record<string, string> = {
   "Allow": "Izinkan",
   "Deny": "Tolak",
   "An agent": "Sebuah agen",
-  "Not answered, the request is denied after two minutes.": "Jika tidak dijawab, permintaan ditolak setelah dua menit.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Tanpa jawaban, permintaan ditolak setelah 90 detik. Selalu membiarkan alat ini bertindak tanpa bertanya sampai FormNET berhenti.",
+  "Allow once": "Izinkan sekali",
+  "Always for this tool": "Selalu untuk alat ini",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Halaman ini bukan jendela FormNET untuk sesi ini, jadi dapat membaca tetapi tidak dapat menjawab agen, mengubah pengaturan, atau membuka terminal. Gunakan aplikasi FormNET atau alamat yang dicetak formnet serve.",
 };

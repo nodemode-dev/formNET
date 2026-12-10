@@ -13,7 +13,11 @@ export interface ApprovalRequest {
   client?: string;
   asked: string;
   deadline: string;
+  offers?: string[];
 }
+
+/** The window's answers: deny, allow this call once, or allow this action until FormNET stops. */
+export type ApprovalAnswer = "deny" | "once" | "always";
 
 /** approval.asked carries the question; approval.done its outcome (approved, declined, timeout or withdrawn). */
 export interface ApprovalEvent {
@@ -46,5 +50,5 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 
 export const approvalApi = {
   list: () => call<{ pending: ApprovalRequest[] | null; wait_seconds: number }>("GET", "/api/approvals"),
-  answer: (id: string, approve: boolean) => call<{ outcome: string }>("POST", `/api/approvals/${encodeURIComponent(id)}`, { approve }),
+  answer: (id: string, answer: ApprovalAnswer) => call<{ outcome: string }>("POST", `/api/approvals/${encodeURIComponent(id)}`, { answer }),
 };

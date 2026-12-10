@@ -934,5 +934,8 @@ export const ptBR: Record<string, string> = {
   "Allow": "Permitir",
   "Deny": "Negar",
   "An agent": "Um agente",
-  "Not answered, the request is denied after two minutes.": "Sem resposta, a solicitação é negada após dois minutos.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Sem resposta, a solicitação é negada após 90 segundos. Sempre deixa esta ferramenta agir sem perguntar até o FormNET parar.",
+  "Allow once": "Permitir uma vez",
+  "Always for this tool": "Sempre para esta ferramenta",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Esta página não é a janela do FormNET desta execução, então pode ler, mas não pode responder a agentes, alterar configurações nem abrir terminais. Use o app FormNET ou o endereço que o formnet serve mostrou.",
 };

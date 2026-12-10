@@ -17,7 +17,7 @@ import (
 
 const (
 	endpointsFile = "endpoints.json"
-	tokenFile     = "token"
+	tokenFile     = "agent-token" // the outside agents' key, never the window's session token
 	product       = "formnet"
 	maxAnswer     = 32 << 20
 	startHint     = "Start FormNET (open the FormNET app, or run `formnet serve` in a terminal) and call this tool again. This MCP server never starts FormNET itself."
@@ -43,7 +43,7 @@ func failf(format string, a ...any) error { return &toolError{fmt.Sprintf(format
 
 var api = loopbackClient(60 * time.Second)
 
-// asking waits for the person's answer in the window, which FormNET bounds at two minutes.
+// asking waits for the person's answer in the window, which FormNET bounds at 90 seconds.
 var asking = loopbackClient(150 * time.Second)
 
 func loopbackClient(timeout time.Duration) *http.Client {
@@ -75,7 +75,7 @@ func (s *Server) locate() (running, error) {
 	}
 	tok, err := os.ReadFile(filepath.Join(s.Data, tokenFile))
 	if err != nil || strings.TrimSpace(string(tok)) == "" {
-		return running{}, failf("FormNET's session token is not readable in %s; it is written by the running FormNET for the person who started it. %s", s.Data, startHint)
+		return running{}, failf("FormNET's key for outside agents (%s) is not readable in %s; it is written by the running FormNET for the person who started it, and FormNET versions before this MCP server do not write it. %s", tokenFile, s.Data, startHint)
 	}
 	out := r.running
 	out.token = strings.TrimSpace(string(tok))
@@ -88,20 +88,21 @@ func (s *Server) call(ctx context.Context, method, path string, query url.Values
 	if err != nil {
 		return r, err
 	}
-	resp, err := s.sendWith(ctx, api, r, method, path, query, body)
+	resp, err := s.sendWith(ctx, api, r, method, path, query, body, nil)
 	if err != nil {
 		return r, err
 	}
 	return r, readAnswer(resp, path, out)
 }
 
-// ask sends one request that waits for the person, and decodes its answer into out.
-func (s *Server) ask(ctx context.Context, path string, body any, out any) error {
+// change sends one request that FormNET holds until the person answers in
+// its window, and decodes its answer into out.
+func (s *Server) change(ctx context.Context, method, path string, body any, out any) error {
 	r, err := s.locate()
 	if err != nil {
 		return err
 	}
-	resp, err := s.sendWith(ctx, asking, r, "POST", path, nil, body)
+	resp, err := s.sendWith(ctx, asking, r, method, path, nil, body, nil)
 	if err != nil {
 		return err
 	}
@@ -126,10 +127,10 @@ func readAnswer(resp *http.Response, path string, out any) error {
 // send makes the request and turns a refused connection or an error status
 // into a message that says what to do.
 func (s *Server) send(ctx context.Context, r running, method, path string, query url.Values, body any) (*http.Response, error) {
-	return s.sendWith(ctx, api, r, method, path, query, body)
+	return s.sendWith(ctx, api, r, method, path, query, body, nil)
 }
 
-func (s *Server) sendWith(ctx context.Context, client *http.Client, r running, method, path string, query url.Values, body any) (*http.Response, error) {
+func (s *Server) sendWith(ctx context.Context, client *http.Client, r running, method, path string, query url.Values, body any, headers map[string]string) (*http.Response, error) {
 	u := url.URL{Scheme: "http", Host: r.Addr, Path: path}
 	if len(query) > 0 {
 		u.RawQuery = query.Encode()
@@ -152,6 +153,9 @@ func (s *Server) sendWith(ctx context.Context, client *http.Client, r running, m
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		if errors.Is(ctx.Err(), context.Canceled) {
@@ -169,7 +173,7 @@ func (s *Server) sendWith(ctx context.Context, client *http.Client, r running, m
 	_ = json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&e)
 	switch resp.StatusCode {
 	case http.StatusUnauthorized:
-		return nil, failf("FormNET at %s refused the session token in %s. It changes on every start: if FormNET was started with another data folder or FORMNET_TOKEN, start this MCP server with the same FORMNET_DATA.", r.Addr, filepath.Join(s.Data, tokenFile))
+		return nil, failf("FormNET at %s refused the outside agents' key in %s. It changes on every start: if FormNET was started with another data folder, start this MCP server with the same FORMNET_DATA.", r.Addr, filepath.Join(s.Data, tokenFile))
 	case http.StatusNotFound:
 		if e.Error == "" {
 			e.Error = "not found"

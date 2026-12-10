@@ -934,5 +934,8 @@ export const el: Record<string, string> = {
   "Allow": "Αποδοχή",
   "Deny": "Άρνηση",
   "An agent": "Ένας πράκτορας",
-  "Not answered, the request is denied after two minutes.": "Χωρίς απάντηση, το αίτημα απορρίπτεται μετά από δύο λεπτά.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Χωρίς απάντηση, το αίτημα απορρίπτεται μετά από 90 δευτερόλεπτα. Το Πάντα αφήνει αυτό το εργαλείο να ενεργεί χωρίς ερώτηση μέχρι να σταματήσει το FormNET.",
+  "Allow once": "Να επιτρέπεται μία φορά",
+  "Always for this tool": "Πάντα για αυτό το εργαλείο",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Αυτή η σελίδα δεν είναι το παράθυρο FormNET αυτής της εκτέλεσης, οπότε μπορεί να διαβάζει αλλά όχι να απαντά σε πράκτορες, να αλλάζει ρυθμίσεις ή να ανοίγει τερματικά. Χρησιμοποιήστε την εφαρμογή FormNET ή τη διεύθυνση που τύπωσε το formnet serve.",
 };

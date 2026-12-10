@@ -936,5 +936,8 @@ export const tr: Record<string, string> = {
   "Allow": "İzin ver",
   "Deny": "Reddet",
   "An agent": "Bir ajan",
-  "Not answered, the request is denied after two minutes.": "Yanıt verilmezse istek iki dakika sonra reddedilir.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "Yanıtlanmazsa istek 90 saniye sonra reddedilir. Her zaman, FormNET durana kadar bu aracın sormadan çalışmasına izin verir.",
+  "Allow once": "Bir kez izin ver",
+  "Always for this tool": "Bu araç için her zaman",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Bu sayfa bu çalıştırmanın FormNET penceresi değil; okuyabilir ama ajanlara yanıt veremez, ayarları değiştiremez veya terminal açamaz. FormNET uygulamasını ya da formnet serve'ün yazdırdığı adresi kullanın.",
 };

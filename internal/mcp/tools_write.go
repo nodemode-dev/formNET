@@ -12,7 +12,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/nodemode-dev/formnet/internal/approval"
 	"github.com/nodemode-dev/formnet/internal/flow"
 	"github.com/nodemode-dev/formnet/internal/server"
 	"github.com/nodemode-dev/formnet/internal/userfile"
@@ -88,15 +87,9 @@ func exportHAR(ctx context.Context, s *Server, a args) (any, error) {
 	}
 	limit, _ := a.num("limit")
 	q := flowQuery(a, limit)
-	filters := map[string]string{}
-	for k := range q {
-		filters[k] = q.Get(k)
-	}
-	if err := approve(ctx, s, approval.Request{Action: approval.ExportHAR, FileName: name, Filters: filters}); err != nil {
-		return nil, err
-	}
-	// The export is always redacted: this server never asks for secrets=1.
-	resp, err := s.send(ctx, r, "GET", "/api/export/har", q, nil)
+	// FormNET asks the person before it answers; the file name is shown in the question.
+	// The export is always redacted: this server never asks for secrets=1, and FormNET refuses it from agents.
+	resp, err := s.sendWith(ctx, asking, r, "GET", "/api/export/har", q, nil, map[string]string{"X-Formnet-File-Name": name})
 	if err != nil {
 		return nil, err
 	}
@@ -143,10 +136,7 @@ func clearFlows(ctx context.Context, s *Server, _ args) (any, error) {
 	if _, err := s.call(ctx, "GET", "/api/flows", q, nil, &before); err != nil {
 		return nil, err
 	}
-	if err := approve(ctx, s, approval.Request{Action: approval.ClearFlows, Flows: before.Total}); err != nil {
-		return nil, err
-	}
-	if _, err := s.call(ctx, "POST", "/api/flows/clear", nil, map[string]any{}, nil); err != nil {
+	if err := s.change(ctx, "POST", "/api/flows/clear", map[string]any{}, nil); err != nil {
 		return nil, err
 	}
 	return struct {
@@ -156,10 +146,7 @@ func clearFlows(ctx context.Context, s *Server, _ args) (any, error) {
 }
 
 func setInterception(ctx context.Context, s *Server, a args) (any, error) {
-	if err := approve(ctx, s, approval.Request{Action: approval.SetInterception, Mode: a.str("mode")}); err != nil {
-		return nil, err
-	}
-	if _, err := s.call(ctx, "POST", "/api/proxy", nil, map[string]any{"intercept": a.str("mode")}, nil); err != nil {
+	if err := s.change(ctx, "POST", "/api/proxy", map[string]any{"intercept": a.str("mode")}, nil); err != nil {
 		return nil, err
 	}
 	return proxyRead(ctx, s)
@@ -167,10 +154,7 @@ func setInterception(ctx context.Context, s *Server, a args) (any, error) {
 
 func setPassthrough(ctx context.Context, s *Server, a args) (any, error) {
 	patterns, _ := a.list("patterns")
-	if err := approve(ctx, s, approval.Request{Action: approval.SetPassthrough, Patterns: patterns}); err != nil {
-		return nil, err
-	}
-	if _, err := s.call(ctx, "POST", "/api/proxy", nil, map[string]any{"passthrough": patterns}, nil); err != nil {
+	if err := s.change(ctx, "POST", "/api/proxy", map[string]any{"passthrough": patterns}, nil); err != nil {
 		return nil, err
 	}
 	return proxyRead(ctx, s)
@@ -185,8 +169,8 @@ func writeTools() []*Tool {
 			Description: "Writes a file. Saves the matching flows as a HAR 1.2 file under FormNET's data folder, in <data>/exports only, and returns its path; it never writes anywhere else and never replaces an existing file. " +
 				"Use it when the person wants a recording to open in a browser's developer tools or another HAR viewer. file_name is a plain name (letters, digits, dot, dash, underscore; .har is added), never a path. " +
 				"Secrets are always redacted and there is no option to keep them: the values of credential headers (Authorization, Proxy-Authorization, Cookie, Set-Cookie and headers named like a token, key, secret, password or session), every cookie, and query, form and JSON body fields with such names read [redacted]. The file's log comment, each entry's comment and the answer's redacted field name what was redacted. Binary bodies and multipart form data are not inspected. Tunnels and refused flows have no HTTP shape and are left out." + confirmNote,
-			Class:      Confined,
-			Idempotent: false,
+			Class: Confined,
+			Hints: hints(false, true, false, false),
 			Props: append([]prop{
 				{Name: "file_name", Type: "string", Pattern: `^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`, MaxLength: 100, Description: "Plain file name for the export, such as checkout-bug.har. No folders, separators or .."},
 				{Name: "limit", Type: "integer", Min: limitLo, Max: limitHi, Description: "Only the newest this many matching flows; leave out for every match."},
@@ -204,33 +188,30 @@ func writeTools() []*Tool {
 			Title: "Clear the recording",
 			Description: "Needs approval: destructive. Forgets every flow FormNET holds, for every program, in the web client too; it cannot be undone. " +
 				"Use it only when the person asks to start a clean recording. Export first with export_har if anything may be needed later." + confirmNote,
-			Class:       Approval,
-			Destructive: true,
-			Idempotent:  true,
-			Output:      obj(map[string]any{"cleared": typ("boolean", "True once the recording is empty."), "removed": typ("integer", "Flows held just before clearing.")}, "cleared", "removed"),
-			Run:         clearFlows,
+			Class:  Approval,
+			Hints:  hints(false, true, true, false),
+			Output: obj(map[string]any{"cleared": typ("boolean", "True once the recording is empty."), "removed": typ("integer", "Flows held just before clearing.")}, "cleared", "removed"),
+			Run:    clearFlows,
 		},
 		{
 			Name:  "set_interception",
 			Title: "Set HTTPS interception",
 			Description: "Needs approval: changes the proxy for every program using it, and is kept for FormNET's next start. Sets whether HTTPS is opened: auto opens it while this computer trusts the root, on opens it always, off tunnels it and only counts hosts and bytes. " +
 				"Use it when the person wants HTTPS contents recorded or wants interception stopped. With on and an untrusted root, programs that check certificates refuse the proxy. Returns the proxy status read back." + confirmNote,
-			Class:       Approval,
-			Destructive: true,
-			Idempotent:  true,
-			Props:       []prop{{Name: "mode", Type: "string", Enum: []string{"auto", "on", "off"}, Description: "auto, on or off."}},
-			Required:    []string{"mode"},
-			Output:      proxySchema,
-			Run:         setInterception,
+			Class:    Approval,
+			Hints:    hints(false, true, true, false),
+			Props:    []prop{{Name: "mode", Type: "string", Enum: []string{"auto", "on", "off"}, Description: "auto, on or off."}},
+			Required: []string{"mode"},
+			Output:   proxySchema,
+			Run:      setInterception,
 		},
 		{
 			Name:  "set_passthrough",
 			Title: "Set passthrough hosts",
 			Description: "Needs approval: changes the proxy for every program using it, and is kept for FormNET's next start. Replaces the whole list of hosts whose HTTPS is tunnelled without interception. " +
 				"Use it for programs that pin certificates (their flows show kind refused): add their hosts so they work through the proxy again, counted but not opened. Read the current list with proxy_status first and send it back with the change. Returns the proxy status read back." + confirmNote,
-			Class:       Approval,
-			Destructive: true,
-			Idempotent:  true,
+			Class: Approval,
+			Hints: hints(false, true, true, false),
 			Props: []prop{{Name: "patterns", Type: "array", MaxItems: 200, MaxLength: 253, Pattern: `^(\*\.)?[A-Za-z0-9._\[\]:-]+$`,
 				Description: "The complete new list: host names such as api.example.com or *.suffix patterns such as *.apple.com. An empty list turns passthrough off."}},
 			Required: []string{"patterns"},

@@ -1,4 +1,4 @@
-import { approvalApi, type ApprovalEvent, type ApprovalRequest } from '../api-approvals';
+import { approvalApi, type ApprovalAnswer, type ApprovalEvent, type ApprovalRequest } from '../api-approvals';
 import { Dialog } from './dialogs';
 import { el, q, setHidden, setText } from './dom';
 import { t } from './i18n';
@@ -21,8 +21,9 @@ const DETAIL: Record<ApprovalRequest['action'], { label: string; value: (r: Appr
 };
 
 /** FormNET's own question before an agent acts through formnet mcp: one at a time, oldest first. It is built once and
- *  its text patched for each question; Deny has the focus, so Return alone never allows. Closing it denies. A question
- *  answered elsewhere, run out or withdrawn closes it without an answer. */
+ *  its text patched for each question; Deny has the focus, so Return alone never allows. Allow once lets this one call
+ *  act; Always lets this action act without asking until FormNET stops. Closing it denies. A question answered
+ *  elsewhere, run out or withdrawn closes it without an answer. */
 class ApprovalDialog extends Dialog {
   private readonly says = el<HTMLElement>('<p class="cv-note fn-approval-says"></p>');
   private readonly rows = el<HTMLElement>('<dl class="fn-approval-rows"><dt></dt><dd class="mono" translate="no" dir="ltr"></dd><dt></dt><dd class="mono" translate="no" dir="ltr"></dd></dl>');
@@ -36,9 +37,10 @@ class ApprovalDialog extends Dialog {
     super('Allow this agent request?', 460);
     this.addClass();
     this.body.append(this.says, this.rows, this.note);
-    this.deny = this.button('Deny', 'ghost', () => this.answer(false));
-    this.button('Allow', 'danger', () => this.answer(true));
-    this.onClose = () => { if (this.shown && !this.answering) this.answer(false); };
+    this.deny = this.button('Deny', 'ghost', () => this.answer('deny'));
+    this.button('Always for this tool', 'ghost', () => this.answer('always'));
+    this.button('Allow once', 'danger', () => this.answer('once'));
+    this.onClose = () => { if (this.shown && !this.answering) this.answer('deny'); };
   }
 
   private addClass(): void { q<HTMLElement>(this.scrim, '.cv-dialog').classList.add('fn-approval-dlg'); }
@@ -81,7 +83,7 @@ class ApprovalDialog extends Dialog {
     setText(v2, showFilters ? filters || t('none') : '');
     setHidden(l2, !showFilters);
     setHidden(v2, !showFilters);
-    setText(this.note, t('Not answered, the request is denied after two minutes.'));
+    setText(this.note, t('Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.'));
   }
 
   /** Closes the question without answering it; the next one, if any, follows. */
@@ -92,13 +94,13 @@ class ApprovalDialog extends Dialog {
     this.answering = false;
   }
 
-  private answer(approve: boolean): void {
+  private answer(reply: ApprovalAnswer): void {
     const r = this.shown;
     if (!r) return;
     this.queue = this.queue.filter((x) => x.id !== r.id);
     this.dismiss();
     // An answer that arrives after the question was answered elsewhere or ran out changes nothing; the agent was told.
-    approvalApi.answer(r.id, approve).catch(() => undefined).finally(() => this.next());
+    approvalApi.answer(r.id, reply).catch(() => undefined).finally(() => this.next());
   }
 }
 

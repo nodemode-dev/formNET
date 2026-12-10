@@ -1052,5 +1052,8 @@ export const ar: Record<string, string> = {
   "Allow": "السماح",
   "Deny": "الرفض",
   "An agent": "وكيل",
-  "Not answered, the request is denied after two minutes.": "إن لم يُجب، يُرفض الطلب بعد دقيقتين.",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "بدون رد، يُرفض الطلب بعد 90 ثانية. \"دائمًا\" تسمح لهذه الأداة بالعمل دون سؤال حتى يتوقف FormNET.",
+  "Allow once": "السماح مرة واحدة",
+  "Always for this tool": "دائمًا لهذه الأداة",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "هذه الصفحة ليست نافذة FormNET لهذا التشغيل، لذا يمكنها القراءة لكنها لا تستطيع الرد على الوكلاء أو تغيير الإعدادات أو فتح الطرفيات. استخدم تطبيق FormNET أو العنوان الذي طبعه formnet serve.",
 };

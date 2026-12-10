@@ -936,5 +936,8 @@ export const th: Record<string, string> = {
   "Allow": "อนุญาต",
   "Deny": "ปฏิเสธ",
   "An agent": "เอเจนต์",
-  "Not answered, the request is denied after two minutes.": "หากไม่มีการตอบ คำขอจะถูกปฏิเสธหลังสองนาที",
+  "Not answered, the request is denied after 90 seconds. Always lets this tool act without asking until FormNET stops.": "หากไม่มีคำตอบ คำขอจะถูกปฏิเสธหลัง 90 วินาที เสมอ จะให้เครื่องมือนี้ทำงานโดยไม่ถามจนกว่า FormNET จะหยุด",
+  "Allow once": "อนุญาตครั้งเดียว",
+  "Always for this tool": "เสมอสำหรับเครื่องมือนี้",
+  "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "หน้านี้ไม่ใช่หน้าต่าง FormNET ของการทำงานนี้ จึงอ่านได้แต่ตอบเอเจนต์ เปลี่ยนการตั้งค่า หรือเปิดเทอร์มินัลไม่ได้ ใช้แอป FormNET หรือที่อยู่ที่ formnet serve พิมพ์ออกมา",
 };
