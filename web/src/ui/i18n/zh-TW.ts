@@ -943,4 +943,9 @@ export const zhTW: Record<string, string> = {
   "Allow once": "允許一次",
   "Always for this tool": "此工具一律允許",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "此頁面不是本次執行的 FormNET 視窗，因此可以讀取，但不能回應代理、變更設定或開啟終端機。請使用 FormNET 應用程式，或 formnet serve 印出的位址。",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET 已加入你的應用程式選單。你可以現在移除它，也可以隨時在偏好設定中關閉此功能。",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET 已從你的應用程式選單中移除。你可以在偏好設定中重新加入。",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET 無法變更它在應用程式選單中的項目。請在偏好設定中重試。",
+  "Add to the applications menu (AppImage)": "加入應用程式選單（AppImage）",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "FormNET 以 AppImage 執行時，會連同圖示把自己加入你的應用程式選單。關閉此項即可移除。",
 };

@@ -940,4 +940,9 @@ export const nl: Record<string, string> = {
   "Allow once": "Eenmalig toestaan",
   "Always for this tool": "Altijd voor dit hulpmiddel",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Deze pagina is niet het FormNET-venster van deze sessie, dus ze kan lezen maar geen agents beantwoorden, instellingen wijzigen of terminals openen. Gebruik de FormNET-app of het adres dat formnet serve toonde.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET is aan je programmamenu toegevoegd. Je kunt het nu verwijderen of dit op elk moment uitzetten in Voorkeuren.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET is uit je programmamenu verwijderd. Je kunt het opnieuw toevoegen in Voorkeuren.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET kon zijn item in het programmamenu niet wijzigen. Probeer het opnieuw in Voorkeuren.",
+  "Add to the applications menu (AppImage)": "Toevoegen aan het programmamenu (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "Als FormNET als AppImage draait, voegt het zichzelf met zijn pictogram toe aan je programmamenu. Zet dit uit om het te verwijderen.",
 };

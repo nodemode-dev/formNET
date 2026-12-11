@@ -994,4 +994,9 @@ export const uk: Record<string, string> = {
   "Allow once": "Дозволити один раз",
   "Always for this tool": "Завжди для цього інструмента",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Ця сторінка не є вікном FormNET цього запуску, тож може читати, але не може відповідати агентам, змінювати налаштування чи відкривати термінали. Скористайтеся застосунком FormNET або адресою, яку вивів formnet serve.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET додано до меню застосунків. Ви можете вилучити його зараз або вимкнути це будь-коли в Параметрах.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET вилучено з меню застосунків. Ви можете знову додати його в Параметрах.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET не зміг змінити свій пункт у меню застосунків. Спробуйте ще раз у Параметрах.",
+  "Add to the applications menu (AppImage)": "Додати до меню застосунків (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "Коли FormNET працює як AppImage, він додає себе зі своїм значком до меню застосунків. Вимкніть це, щоб його вилучити.",
 };

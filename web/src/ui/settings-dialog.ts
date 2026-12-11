@@ -13,6 +13,7 @@ import { ThrottleSection } from './panels/throttle';
 import { DevicesSection } from './panels/devices';
 import type { RuleActionType } from '../types-traffic';
 import { SystemProxySection } from './panels/system-proxy';
+import { onEntryStatus, setEntry } from './desktop-entry';
 import { UpstreamSection } from './panels/upstream';
 import { MACHINE_SORTS, PREFIX, UI_FONT_SIZES, UI_SCALES, loadPrefs, savePrefs, setUiScale, uiScaleChoice, type MachineSort, type Prefs, type UiFontSize } from './prefs';
 import { STORAGE_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme, themeSwatchesHtml } from './themes';
@@ -58,6 +59,8 @@ export class SettingsDialog extends Dialog {
   private readonly liveRow = checkRow('New flows keep the table following when FormNET starts', (v) => this.change({ liveFollows: v }));
   private readonly rowsRow = sliderRow('Rows drawn in the Flows table', 100, 5000, 100, (v) => this.change({ maxRows: v }), { def: 500 });
   private readonly confirmClearRow = checkRow('Ask before Clear Recording', (v) => this.change({ confirmClear: v }));
+  private readonly menuEntryRow = checkRow('Add to the applications menu (AppImage)', (v) => void setEntry(v));
+  private readonly menuEntry = el('<div hidden></div>');
   private readonly intensityRow = sliderRow('Accent intensity (%)', 0, 150, 5, (v) => setIntensity(v / 100), { def: 100 });
   private readonly themeAutoRow = checkRow('Match System Appearance', (v) => this.change({ themeAuto: v }));
   private readonly themeLightRow = selectRow('Light theme', Object.entries(THEMES).filter(([, th]) => th.light).map(([k, th]) => [k, th.label] as const), (v) => this.change({ themeLight: v }));
@@ -110,6 +113,8 @@ export class SettingsDialog extends Dialog {
     };
     const nt = (text: string): HTMLElement => { const p = el('<p class="cv-note"></p>'); setText(p, t(text)); onLanguage(() => setText(p, t(text))); return p; };
     const cols = (...content: HTMLElement[]): HTMLElement => { const c = el('<div class="cv-prefs-cols"></div>'); c.append(...content); return c; };
+    this.menuEntry.append(this.menuEntryRow.el, nt('When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.'));
+    onEntryStatus((s) => { setHidden(this.menuEntry, !s.appimage); this.menuEntryRow.set(s.enabled); });
     const add = (name: string, ...content: HTMLElement[]): void => {
       const tab = el<HTMLButtonElement>(`<button class="cv-prefs-railtab" type="button" role="tab"><span class="cv-prefs-tabicon">${icon(RAIL_ICONS[name] ?? 'pfGeneral', 18)}</span><span class="cv-prefs-tablabel"></span></button>`);
       tab.dataset.section = name;
@@ -143,7 +148,7 @@ export class SettingsDialog extends Dialog {
       });
     });
     add('General',
-      grp('Startup', this.homeRow.el, this.homeClearRow.el, nt('The Home screen covers the views. At launch it shows while the recording is empty and leaves when the first flow arrives or a view is chosen; with the second choice on it comes back when Clear Recording empties it. The brand mark at the top left opens it at any time, and Home opened that way stays while flows arrive; Esc leaves it.')),
+      grp('Startup', this.homeRow.el, this.homeClearRow.el, nt('The Home screen covers the views. At launch it shows while the recording is empty and leaves when the first flow arrives or a view is chosen; with the second choice on it comes back when Clear Recording empties it. The brand mark at the top left opens it at any time, and Home opened that way stays while flows arrive; Esc leaves it.'), this.menuEntry),
       grp('Behavior', this.liveRow.el, this.rowsRow.el, this.confirmClearRow.el, nt('Live keeps the Flows table following new flows; paused, the rows stay put while flows keep arriving. The table draws the newest rows that match the filter, up to the number chosen; the export always takes every matching flow.')),
       grp('Settings Storage', this.storage.el),
       grp('Reset', reset),

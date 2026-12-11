@@ -942,4 +942,9 @@ export const ko: Record<string, string> = {
   "Allow once": "한 번 허용",
   "Always for this tool": "이 도구는 항상 허용",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "이 페이지는 이번 실행의 FormNET 창이 아니므로 읽을 수는 있지만 에이전트에 응답하거나 설정을 바꾸거나 터미널을 열 수 없습니다. FormNET 앱이나 formnet serve가 출력한 주소를 사용하세요.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET이 응용 프로그램 메뉴에 추가되었습니다. 지금 제거하거나 언제든지 환경 설정에서 이 기능을 끌 수 있습니다.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET이 응용 프로그램 메뉴에서 제거되었습니다. 환경 설정에서 다시 추가할 수 있습니다.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET이 응용 프로그램 메뉴 항목을 변경하지 못했습니다. 환경 설정에서 다시 시도하십시오.",
+  "Add to the applications menu (AppImage)": "응용 프로그램 메뉴에 추가(AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "FormNET이 AppImage로 실행되면 아이콘과 함께 응용 프로그램 메뉴에 자신을 추가합니다. 제거하려면 이 기능을 끄십시오.",
 };

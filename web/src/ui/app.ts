@@ -13,6 +13,7 @@ import { CaptionButtons } from './caption-buttons';
 import { comboOf } from './commands';
 import { anyDialogOpen } from './dialogs';
 import { formnetDock, type OwnKind } from './dock-adapter';
+import { announceEntry } from './desktop-entry';
 import { mountOnce, q, revealApp, setClass, setDisabled, setTitle } from './dom';
 import { HomeScreen } from './home';
 import { icon } from './icons';
@@ -144,6 +145,7 @@ export function startApp(store: Store, onLost: () => void): void {
   window.addEventListener(UI_SCALE_EVENT, applyUiZoom);
   document.title = 'FormNET';
   if ('__TAURI_INTERNALS__' in window) void import('@tauri-apps/api/core').then((m) => m.invoke('set_window_title', { title: 'FormNET' })).catch(() => undefined);
+  void announceEntry();
   connectLive(store, onLost);
   startPageTranslator();
   const fonts = 'fonts' in document ? document.fonts.ready.then(() => undefined) : Promise.resolve();

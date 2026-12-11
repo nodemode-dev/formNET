@@ -939,4 +939,9 @@ export const sv: Record<string, string> = {
   "Allow once": "Tillåt en gång",
   "Always for this tool": "Alltid för det här verktyget",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Den här sidan är inte FormNET-fönstret för den här körningen, så den kan läsa men inte svara agenter, ändra inställningar eller öppna terminaler. Använd FormNET-appen eller adressen som formnet serve skrev ut.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET har lagts till i din programmeny. Du kan ta bort det nu eller stänga av detta när som helst i Inställningar.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET har tagits bort från din programmeny. Du kan lägga till det igen i Inställningar.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET kunde inte ändra sin post i programmenyn. Försök igen i Inställningar.",
+  "Add to the applications menu (AppImage)": "Lägg till i programmenyn (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "När FormNET körs som AppImage lägger det till sig själv med sin ikon i din programmeny. Stäng av detta för att ta bort det.",
 };

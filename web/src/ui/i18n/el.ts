@@ -941,4 +941,9 @@ export const el: Record<string, string> = {
   "Allow once": "Να επιτρέπεται μία φορά",
   "Always for this tool": "Πάντα για αυτό το εργαλείο",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Αυτή η σελίδα δεν είναι το παράθυρο FormNET αυτής της εκτέλεσης, οπότε μπορεί να διαβάζει αλλά όχι να απαντά σε πράκτορες, να αλλάζει ρυθμίσεις ή να ανοίγει τερματικά. Χρησιμοποιήστε την εφαρμογή FormNET ή τη διεύθυνση που τύπωσε το formnet serve.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "Το FormNET προστέθηκε στο μενού εφαρμογών σας. Μπορείτε να το αφαιρέσετε τώρα ή να το απενεργοποιήσετε οποιαδήποτε στιγμή στις Προτιμήσεις.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "Το FormNET αφαιρέθηκε από το μενού εφαρμογών σας. Μπορείτε να το προσθέσετε ξανά στις Προτιμήσεις.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "Το FormNET δεν μπόρεσε να αλλάξει την καταχώρισή του στο μενού εφαρμογών. Δοκιμάστε ξανά στις Προτιμήσεις.",
+  "Add to the applications menu (AppImage)": "Προσθήκη στο μενού εφαρμογών (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "Όταν το FormNET εκτελείται ως AppImage, προστίθεται με το εικονίδιό του στο μενού εφαρμογών σας. Απενεργοποιήστε το για να το αφαιρέσετε.",
 };

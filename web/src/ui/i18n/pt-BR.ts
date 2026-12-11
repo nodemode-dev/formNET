@@ -941,4 +941,9 @@ export const ptBR: Record<string, string> = {
   "Allow once": "Permitir uma vez",
   "Always for this tool": "Sempre para esta ferramenta",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Esta página não é a janela do FormNET desta execução, então pode ler, mas não pode responder a agentes, alterar configurações nem abrir terminais. Use o app FormNET ou o endereço que o formnet serve mostrou.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "O FormNET foi adicionado ao seu menu de aplicativos. Você pode removê-lo agora ou desativar isso a qualquer momento nas Preferências.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "O FormNET foi removido do seu menu de aplicativos. Você pode adicioná-lo de novo nas Preferências.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "O FormNET não conseguiu alterar sua entrada no menu de aplicativos. Tente de novo nas Preferências.",
+  "Add to the applications menu (AppImage)": "Adicionar ao menu de aplicativos (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "Quando o FormNET é executado como AppImage, ele se adiciona com seu ícone ao seu menu de aplicativos. Desative isto para removê-lo.",
 };

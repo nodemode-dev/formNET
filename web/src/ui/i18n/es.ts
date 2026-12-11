@@ -940,4 +940,9 @@ export const es: Record<string, string> = {
   "Allow once": "Permitir una vez",
   "Always for this tool": "Siempre para esta herramienta",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Esta página no es la ventana de FormNET de esta ejecución, así que puede leer pero no responder a agentes, cambiar ajustes ni abrir terminales. Usa la app de FormNET o la dirección que mostró formnet serve.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET se ha añadido a tu menú de aplicaciones. Puedes quitarlo ahora o desactivarlo cuando quieras en Preferencias.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET se ha quitado de tu menú de aplicaciones. Puedes volver a añadirlo en Preferencias.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET no ha podido cambiar su entrada en el menú de aplicaciones. Vuelve a intentarlo en Preferencias.",
+  "Add to the applications menu (AppImage)": "Añadir al menú de aplicaciones (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "Cuando FormNET se ejecuta como AppImage, se añade con su icono a tu menú de aplicaciones. Desactívalo para quitarlo.",
 };

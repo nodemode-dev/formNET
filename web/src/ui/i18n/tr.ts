@@ -943,4 +943,9 @@ export const tr: Record<string, string> = {
   "Allow once": "Bir kez izin ver",
   "Always for this tool": "Bu araç için her zaman",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Bu sayfa bu çalıştırmanın FormNET penceresi değil; okuyabilir ama ajanlara yanıt veremez, ayarları değiştiremez veya terminal açamaz. FormNET uygulamasını ya da formnet serve'ün yazdırdığı adresi kullanın.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET uygulamalar menünüze eklendi. Şimdi kaldırabilir veya bunu istediğiniz zaman Tercihler'den kapatabilirsiniz.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET uygulamalar menünüzden kaldırıldı. Tercihler'den yeniden ekleyebilirsiniz.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET uygulamalar menüsündeki kaydını değiştiremedi. Tercihler'den yeniden deneyin.",
+  "Add to the applications menu (AppImage)": "Uygulamalar menüsüne ekle (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "FormNET AppImage olarak çalıştığında simgesiyle birlikte kendini uygulamalar menünüze ekler. Kaldırmak için bunu kapatın.",
 };

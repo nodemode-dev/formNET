@@ -995,4 +995,9 @@ export const ru: Record<string, string> = {
   "Allow once": "Разрешить один раз",
   "Always for this tool": "Всегда для этого инструмента",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Эта страница не окно FormNET этого запуска, поэтому она может читать, но не может отвечать агентам, менять настройки или открывать терминалы. Используйте приложение FormNET или адрес, который вывел formnet serve.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET добавлен в меню приложений. Вы можете удалить его сейчас или отключить это в любой момент в Установках.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET удалён из меню приложений. Вы можете снова добавить его в Установках.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET не смог изменить свой пункт в меню приложений. Попробуйте ещё раз в Установках.",
+  "Add to the applications menu (AppImage)": "Добавить в меню приложений (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "Когда FormNET запущен как AppImage, он добавляет себя со своим значком в меню приложений. Отключите это, чтобы убрать его.",
 };

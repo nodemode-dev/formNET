@@ -943,4 +943,9 @@ export const th: Record<string, string> = {
   "Allow once": "อนุญาตครั้งเดียว",
   "Always for this tool": "เสมอสำหรับเครื่องมือนี้",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "หน้านี้ไม่ใช่หน้าต่าง FormNET ของการทำงานนี้ จึงอ่านได้แต่ตอบเอเจนต์ เปลี่ยนการตั้งค่า หรือเปิดเทอร์มินัลไม่ได้ ใช้แอป FormNET หรือที่อยู่ที่ formnet serve พิมพ์ออกมา",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "เพิ่ม FormNET ลงในเมนูแอปพลิเคชันของคุณแล้ว คุณลบออกได้ตอนนี้ หรือปิดการทำงานนี้ได้ทุกเมื่อในค่ากำหนด",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "ลบ FormNET ออกจากเมนูแอปพลิเคชันของคุณแล้ว คุณเพิ่มกลับได้ในค่ากำหนด",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET เปลี่ยนรายการของตนในเมนูแอปพลิเคชันไม่ได้ ลองอีกครั้งในค่ากำหนด",
+  "Add to the applications menu (AppImage)": "เพิ่มลงในเมนูแอปพลิเคชัน (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "เมื่อ FormNET ทำงานเป็น AppImage จะเพิ่มตัวเองพร้อมไอคอนลงในเมนูแอปพลิเคชันของคุณ ปิดตัวเลือกนี้เพื่อลบออก",
 };

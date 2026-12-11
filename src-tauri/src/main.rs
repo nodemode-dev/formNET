@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 mod engine_start;
 mod reveal;
 #[cfg(target_os = "linux")]
@@ -46,7 +48,42 @@ const PAGE_PERMISSIONS: &[&str] = &[
     "allow-app-ready",
     "allow-text-edit",
     "allow-ui-zoom",
+    "allow-desktop-entry-status",
+    "allow-desktop-entry-set",
 ];
+
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formnet",
+    name: "FormNET",
+    comment: "FormNET is a network inspector with flows, hosts and every open connection with the process behind it, in one window with no account. Local only.",
+    categories: "Development;Network;",
+};
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status(app: AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> desktop_entry::Status {
+    desktop_entry::status(&app, &state, &DESKTOP)
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set(app: AppHandle, on: bool) -> Result<desktop_entry::Outcome, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> serde_json::Value {
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> serde_json::Value {
+    let _ = on;
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
 
 enum Step {
     Server(CommandEvent),
@@ -426,9 +463,16 @@ fn main() {
             traffic_lights::set_window_title,
             reveal::app_ready,
             text_edit::text_edit,
-            zoom::ui_zoom
+            zoom::ui_zoom,
+            desktop_entry_status,
+            desktop_entry_set
         ])
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            {
+                app.manage(desktop_entry::DesktopEntry::default());
+                desktop_entry::sync(app.handle(), &DESKTOP);
+            }
             let handle = app.handle().clone();
             reveal::round_splash(&handle);
             start(handle);

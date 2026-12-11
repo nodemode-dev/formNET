@@ -939,4 +939,9 @@ export const fi: Record<string, string> = {
   "Allow once": "Salli kerran",
   "Always for this tool": "Aina tälle työkalulle",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Tämä sivu ei ole tämän ajon FormNET-ikkuna, joten se voi lukea mutta ei vastata agenteille, muuttaa asetuksia tai avata päätteitä. Käytä FormNET-sovellusta tai osoitetta, jonka formnet serve tulosti.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET lisättiin sovellusvalikkoosi. Voit poistaa sen nyt tai poistaa tämän käytöstä milloin tahansa Asetuksissa.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET poistettiin sovellusvalikostasi. Voit lisätä sen uudelleen Asetuksissa.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET ei voinut muuttaa kohtaansa sovellusvalikossa. Yritä uudelleen Asetuksissa.",
+  "Add to the applications menu (AppImage)": "Lisää sovellusvalikkoon (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "Kun FormNET toimii AppImagena, se lisää itsensä kuvakkeineen sovellusvalikkoosi. Poista tämä käytöstä poistaaksesi sen.",
 };

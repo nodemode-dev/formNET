@@ -17,6 +17,8 @@ tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
 getrandom = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 # macOS: the splash window's rounded mask, the traffic lights centred in the page's title row, the window shown at alpha 0
 # behind the splash, and the Edit keys sent to the first responder, through the bindings Tauri's window layer already builds

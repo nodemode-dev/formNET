@@ -942,4 +942,9 @@ export const zhCN: Record<string, string> = {
   "Allow once": "允许一次",
   "Always for this tool": "此工具始终允许",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "此页面不是本次运行的 FormNET 窗口，因此可以读取，但不能回答代理、更改设置或打开终端。请使用 FormNET 应用，或 formnet serve 打印的地址。",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET 已添加到你的应用程序菜单。你可以现在移除它，也可以随时在首选项中关闭此功能。",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET 已从你的应用程序菜单中移除。你可以在首选项中重新添加。",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET 无法更改它在应用程序菜单中的条目。请在首选项中重试。",
+  "Add to the applications menu (AppImage)": "添加到应用程序菜单（AppImage）",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "FormNET 以 AppImage 运行时，会连同图标把自己添加到你的应用程序菜单。关闭此项即可移除。",
 };

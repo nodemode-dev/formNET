@@ -969,4 +969,9 @@ export const srLatn: Record<string, string> = {
   "Allow once": "Dozvoli jednom",
   "Always for this tool": "Uvek za ovaj alat",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Ova stranica nije FormNET prozor za ovo pokretanje, pa može da čita, ali ne može da odgovara agentima, menja podešavanja ni otvara terminale. Koristite FormNET aplikaciju ili adresu koju je ispisao formnet serve.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET je dodat u meni aplikacija. Možete ga sada ukloniti ili ovo isključiti u bilo kom trenutku u Postavkama.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET je uklonjen iz menija aplikacija. Možete ga ponovo dodati u Postavkama.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET nije mogao da promeni svoju stavku u meniju aplikacija. Pokušajte ponovo u Postavkama.",
+  "Add to the applications menu (AppImage)": "Dodaj u meni aplikacija (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "Kada FormNET radi kao AppImage, dodaje sebe sa svojom ikonom u meni aplikacija. Isključite ovo da biste ga uklonili.",
 };

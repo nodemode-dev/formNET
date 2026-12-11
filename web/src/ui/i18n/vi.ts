@@ -943,4 +943,9 @@ export const vi: Record<string, string> = {
   "Allow once": "Cho phép một lần",
   "Always for this tool": "Luôn cho công cụ này",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Trang này không phải cửa sổ FormNET của lần chạy này, nên có thể đọc nhưng không thể trả lời tác tử, đổi cài đặt hay mở terminal. Hãy dùng ứng dụng FormNET hoặc địa chỉ mà formnet serve đã in ra.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET đã được thêm vào menu ứng dụng của bạn. Bạn có thể xóa nó ngay bây giờ hoặc tắt tính năng này bất cứ lúc nào trong Tùy chọn.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET đã được xóa khỏi menu ứng dụng của bạn. Bạn có thể thêm lại trong Tùy chọn.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET không thể thay đổi mục của nó trong menu ứng dụng. Hãy thử lại trong Tùy chọn.",
+  "Add to the applications menu (AppImage)": "Thêm vào menu ứng dụng (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "Khi FormNET chạy dưới dạng AppImage, nó tự thêm vào menu ứng dụng của bạn cùng với biểu tượng. Tắt tùy chọn này để xóa nó.",
 };

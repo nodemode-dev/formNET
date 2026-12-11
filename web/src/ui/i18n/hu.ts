@@ -939,4 +939,9 @@ export const hu: Record<string, string> = {
   "Allow once": "Engedélyezés egyszer",
   "Always for this tool": "Mindig ennél az eszköznél",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "Ez az oldal nem a futás FormNET-ablaka, így olvashat, de nem válaszolhat ügynököknek, nem módosíthat beállításokat és nem nyithat terminált. Használja a FormNET alkalmazást vagy a formnet serve által kiírt címet.",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "A FormNET bekerült az alkalmazásmenübe. Most eltávolíthatja, vagy bármikor kikapcsolhatja a Beállításokban.",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "A FormNET kikerült az alkalmazásmenüből. A Beállításokban újra hozzáadhatja.",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "A FormNET nem tudta módosítani a bejegyzését az alkalmazásmenüben. Próbálja újra a Beállításokban.",
+  "Add to the applications menu (AppImage)": "Hozzáadás az alkalmazásmenühöz (AppImage)",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "Ha a FormNET AppImage-ként fut, az ikonjával együtt hozzáadja magát az alkalmazásmenühöz. Kapcsolja ki az eltávolításhoz.",
 };

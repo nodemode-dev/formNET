@@ -942,4 +942,9 @@ export const ja: Record<string, string> = {
   "Allow once": "今回だけ許可",
   "Always for this tool": "このツールは常に許可",
   "This page is not the FormNET window for this run, so it can read but cannot answer agents, change settings or open terminals. Use the FormNET app, or the address formnet serve printed.": "このページはこの実行の FormNET ウィンドウではないため、読み取りはできますが、エージェントへの応答、設定の変更、ターミナルを開くことはできません。FormNET アプリか、formnet serve が表示したアドレスを使ってください。",
+  "FormNET was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormNET をアプリケーションメニューに追加しました。今すぐ削除することも、環境設定でいつでもオフにすることもできます。",
+  "FormNET was removed from your applications menu. You can add it again in Preferences.": "FormNET をアプリケーションメニューから削除しました。環境設定で再び追加できます。",
+  "FormNET could not change its applications menu entry. Try again in Preferences.": "FormNET はアプリケーションメニューの項目を変更できませんでした。環境設定でもう一度お試しください。",
+  "Add to the applications menu (AppImage)": "アプリケーションメニューに追加（AppImage）",
+  "When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.": "FormNET を AppImage として実行すると、アイコン付きでアプリケーションメニューに自分を追加します。削除するにはこれをオフにしてください。",
 };
