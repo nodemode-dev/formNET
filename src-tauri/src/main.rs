@@ -8,6 +8,7 @@ mod reveal;
 mod system_wayland;
 mod text_edit;
 mod traffic_lights;
+mod ui_scale;
 #[cfg(windows)]
 mod win_job;
 mod zoom;
@@ -50,6 +51,9 @@ const PAGE_PERMISSIONS: &[&str] = &[
     "allow-ui-zoom",
     "allow-desktop-entry-status",
     "allow-desktop-entry-set",
+    "allow-ui-scale-get",
+    "allow-ui-scale-set",
+    "core:webview:allow-set-webview-zoom",
 ];
 
 #[cfg(target_os = "linux")]
@@ -445,6 +449,9 @@ fn main() {
         })
         .manage(zoom::Zoom(Mutex::new(1.0)))
         .on_page_load(|webview, payload| {
+            if webview.label() == "main" && matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
+                ui_scale::apply(webview);
+            }
             if webview.label() == "splash" && matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
                 reveal::splash_part(webview.app_handle());
             }
@@ -465,7 +472,9 @@ fn main() {
             text_edit::text_edit,
             zoom::ui_zoom,
             desktop_entry_status,
-            desktop_entry_set
+            desktop_entry_set,
+            ui_scale::ui_scale_get,
+            ui_scale::ui_scale_set
         ])
         .setup(|app| {
             #[cfg(target_os = "linux")]

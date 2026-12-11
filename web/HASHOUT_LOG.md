@@ -293,3 +293,7 @@ The module's sentences go through FormNET's `t()` keyed by the English, so the f
 ## 2026-12-11 · The applications menu notice and its switch
 
 `ui/desktop-entry.ts` asks the shell `desktop_entry_status` once at start (in a browser tab it asks nothing). When the AppImage has just added itself (`added`), one notice from the app's own toasts says so, names Preferences (FormNET's word for the family's "Settings") and carries Remove, which calls `desktop_entry_set(false)`; no new overlay. Preferences, General, Startup holds "Add to the applications menu (AppImage)" with its note, in a box that is hidden unless the status says `appimage`; the status arrives before Preferences can be opened, so nothing appears in an open dialog. A failed change says so in an error notice. The five sentences are in all 27 full tables.
+
+## 2026-12-11 · ui-scale.ts
+
+`ui/ui-scale.ts` is the family's copy, unchanged (key `formai.uiScale`, presets 75 to 150%, custom 50 to 200%, `scaleChord`). `main.ts` calls `bootScale()` before anything else runs, so a browser tab gets its CSS zoom before the first paint; in the desktop app the shell applies the zoom as the page loads and `bootScale` does nothing.
