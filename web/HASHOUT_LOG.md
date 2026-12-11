@@ -315,3 +315,7 @@ Text on the accent: `--accent-ink` already means accent-tinted text here, so the
 ## 2026-12-11 · Home's header and About's version
 
 The family's rule gives every Home FormDeck's side panel header: the app's mark, its name and "by nodemode.ai". FormNET's Home nav already opens with it (`cv-home-brand`: `brandMark`, FormNET, "by nodemode.ai", FormVis's shape of FormDeck's `fd-home-brand`), so it is unchanged. About: Help > About FormNET already names the version in its notice; Preferences, General, About now starts with "FormNET <version>" too, read from the server's status (`internal/app.Version`, which the release build stamps from the Makefile's `VERSION`), in a line whose height is held before the status arrives. A name and a number, so no new table entry.
+
+## 2026-12-11 · The development client moves to 5186
+
+The family's rule: no two Form apps use the same port. FormSurface's window already used 5176, so FormNET's development client (`npm run dev`, `vite.config.ts` `server.port`, still `strictPort` and loopback only) now serves on 5186; the README says so. The 2026-11-22 entry above (vite dev server pinned) names the old port as it was then. The server (8760) and the proxy (8761) keep their ports: FormSocial moved off them. Nothing a person saved holds the development port, so no setting needs rewriting.

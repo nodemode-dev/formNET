@@ -157,7 +157,7 @@ make build          # builds the client and bin/formnet
 ./bin/formnet open  # opens that address in your browser
 ```
 
-For client development, `cd web && npm ci && npm run dev` serves the client on http://localhost:5176, proxied to a running formnet.
+For client development, `cd web && npm ci && npm run dev` serves the client on http://localhost:5186, proxied to a running formnet.
 
 Then point a program at the proxy, for example `curl -x http://127.0.0.1:8761 http://example.com/`. Until the computer trusts the root, HTTPS is tunnelled and counted but not opened; `./bin/formnet ca trust` prints the command that trusts it for your user only.
 
