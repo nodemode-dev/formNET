@@ -94,6 +94,7 @@ type Session struct {
 	created int64
 	argv    []string
 	env     []string
+	after   func()
 
 	mu       sync.Mutex
 	p        proc
@@ -319,8 +320,8 @@ func (s *Session) watch(p proc, gen int, read chan struct{}) {
 	case <-time.After(2 * time.Second):
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if s.gen != gen {
+		s.mu.Unlock()
 		return
 	}
 	code := p.code()
@@ -328,6 +329,10 @@ func (s *Session) watch(p proc, gen int, read chan struct{}) {
 	for x := range s.subs {
 		close(x.ch)
 		delete(s.subs, x)
+	}
+	s.mu.Unlock()
+	if s.after != nil {
+		s.after()
 	}
 }
 

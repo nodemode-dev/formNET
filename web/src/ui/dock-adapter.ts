@@ -141,6 +141,7 @@ export function formnetDock(host: DockHost): DockAdapter<OwnKind> {
       }
       return out;
     },
+    install: async (kind, o) => record(await call<EngineTerminal>('/api/terminal/install', 'POST', { kind, cols: o.cols, rows: o.rows })),
     openSettings: () => host.openSettings(),
   };
 }

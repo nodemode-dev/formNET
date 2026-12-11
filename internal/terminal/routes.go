@@ -28,6 +28,7 @@ func (m *Manager) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/terminal", m.handleList)
 	mux.HandleFunc("POST /api/terminal", m.handleOpen)
 	mux.HandleFunc("GET /api/terminal/agents", m.handleAgents)
+	mux.HandleFunc("POST /api/terminal/install", m.handleInstall)
 	mux.HandleFunc("POST /api/terminal/{id}/resize", m.handleResize)
 	mux.HandleFunc("POST /api/terminal/{id}/restart", m.handleRestart)
 	mux.HandleFunc("DELETE /api/terminal/{id}", m.handleClose)
@@ -171,6 +172,46 @@ func (m *Manager) handleOpen(w http.ResponseWriter, r *http.Request) {
 		if typed != "" {
 			s.typeWhenReady(typed, 30*time.Second)
 		}
+		reply(w, http.StatusCreated, s.snapshot())
+	}
+}
+
+func (m *Manager) handleInstall(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Kind string `json:"kind"`
+		Cols int    `json:"cols"`
+		Rows int    `json:"rows"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 4<<10)).Decode(&in); err != nil {
+		fail(w, http.StatusBadRequest, "bad_request", `body must be JSON: {"kind", "cols", "rows"}`)
+		return
+	}
+	spec, known := agentlookup.Programs[in.Kind]
+	if !known {
+		fail(w, http.StatusNotFound, "unknown_program", "FormNET does not know a program called "+in.Kind)
+		return
+	}
+	argv := agentlookup.InstallArgv(in.Kind, nil, "")
+	if len(argv) == 0 {
+		fail(w, http.StatusBadRequest, "no_install", "FormNET has no install command for "+spec.Title+" on this system")
+		return
+	}
+	if ok, why := supported(); !ok {
+		fail(w, http.StatusServiceUnavailable, "unavailable", why)
+		return
+	}
+	cwd := home()
+	s := &Session{kind: "shell", title: "Install " + spec.Title, cwd: cwd, tip: agentlookup.Short(cwd, ""), argv: argv, env: m.childEnv("", false),
+		cols: clamp(in.Cols, 10, 500, 100), rows: clamp(in.Rows, 4, 200, 30), buf: []byte("$ " + agentlookup.Install(in.Kind, "") + "\r\n"), after: m.forgetPrograms}
+	switch err := m.open(s); {
+	case errors.Is(err, errBusy):
+		fail(w, http.StatusTooManyRequests, "busy", err.Error())
+	case errors.Is(err, errStopped):
+		fail(w, http.StatusServiceUnavailable, "unavailable", err.Error())
+	case err != nil:
+		fail(w, http.StatusInternalServerError, "failed", "the install could not start: "+err.Error())
+	default:
+		m.o.Log.Info("install opened", "id", s.id, "program", in.Kind)
 		reply(w, http.StatusCreated, s.snapshot())
 	}
 }

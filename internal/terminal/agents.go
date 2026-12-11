@@ -75,6 +75,13 @@ func (m *Manager) program(kind string) agentlookup.Found {
 	return found
 }
 
+func (m *Manager) forgetPrograms() {
+	agentlookup.Forget()
+	m.agents.Lock()
+	m.agents.out = nil
+	m.agents.Unlock()
+}
+
 func said(found agentlookup.Found) string {
 	return agentlookup.Sentence(found, agentlookup.Install(found.Program, ""), otherwise)
 }

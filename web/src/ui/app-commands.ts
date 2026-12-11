@@ -25,10 +25,11 @@ export interface CommandDeps {
   home: { show(): void; dismiss(): void };
   focusFilter: () => void;
   captionButtons: { sync(): void };
-  dock: { isOpen(): boolean; toggle(): void; newTerminal(): Promise<void> };
+  dock: { isOpen(): boolean; toggle(on?: boolean, seed?: 'none'): void; newTerminal(): Promise<void>; install(kind: string): Promise<boolean> };
 }
 
 const isTauri = (): boolean => '__TAURI_INTERNALS__' in window;
+const INSTALLS = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']] as const;
 const store = (key: string, value: string): void => { try { localStorage.setItem(key, value); } catch { /* this session only */ } };
 
 function download(href: string, name: string): void {
@@ -122,6 +123,10 @@ export function registerCommands(d: CommandDeps): Commands {
     { id: 'live', label: 'Live', checked: () => st.get().live, run: () => st.update((s) => ({ live: !s.live })) },
     { id: 'terminal', label: 'Terminal', keys: ['Mod+J'], checked: () => d.dock.isOpen(), run: () => d.dock.toggle() },
     { id: 'terminal-new', label: 'New Terminal', run: () => void d.dock.newTerminal() },
+    ...INSTALLS.map(([kind, name]) => ({ id: `install-${kind}`, label: () => t('Install {program}').replace('{program}', name), run: () => {
+      if (!d.dock.isOpen()) d.dock.toggle(true, 'none');
+      void d.dock.install(kind);
+    } })),
     { id: 'zoom-in', label: 'Zoom In', keys: ['Mod+='], enabled: () => uiZoom() < SCALES[SCALES.length - 1], run: () => stepZoom(1) },
     { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], enabled: () => uiZoom() > SCALES[0], run: () => stepZoom(-1) },
     { id: 'zoom-reset', label: 'Actual Size', keys: ['Mod+0'], enabled: () => uiZoom() !== 1, run: () => setUiScale('1') },
