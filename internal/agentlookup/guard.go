@@ -12,7 +12,7 @@ import (
 const StandInsVar = "FORMNET_AGENT_STAND_INS"
 
 // Guarded are the program names a test binary never starts from anywhere else.
-var Guarded = []string{"claude", "codex", "cursor-agent", "agent", "agy"}
+var Guarded = []string{"claude", "codex", "cursor-agent", "agent", "agy", "grok"}
 
 // Guard refuses, inside a test binary only, to start a guarded program that
 // does not live under the folder StandInsVar names. Every start of a found

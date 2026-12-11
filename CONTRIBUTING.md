@@ -59,7 +59,7 @@ refuses an em dash in Markdown.
   `feat(web): ...`, `fix(ca): ...`, `docs: ...`. Leave the version alone; a
   maintainer bumps it when releasing.
 - Tests use temporary folders and the loopback interface only, and never start a
-  real agent program (`claude`, `codex`, `cursor-agent`, `agy`).
+  real agent program (`claude`, `codex`, `cursor-agent`, `agy`, `grok`).
 - After changing an MCP tool, run `formnet agents sync`; never edit the generated
   files by hand.
 - Nothing in the window may flash, jump or be rebuilt to change one thing: build

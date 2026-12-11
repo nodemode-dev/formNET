@@ -12,7 +12,7 @@ import { Dock } from '../dock/dock';
 import { CaptionButtons } from './caption-buttons';
 import { comboOf } from './commands';
 import { anyDialogOpen } from './dialogs';
-import { formnetDock } from './dock-adapter';
+import { formnetDock, type OwnKind } from './dock-adapter';
 import { mountOnce, q, revealApp, setClass, setDisabled, setTitle } from './dom';
 import { HomeScreen } from './home';
 import { icon } from './icons';
@@ -75,7 +75,7 @@ export function startApp(store: Store, onLost: () => void): void {
   const onPrefs = (p: Prefs): void => { applyUiPrefs(p); store.update({ maxRows: p.maxRows, machineSort: p.machineSort }); home.sync(); };
   const settings = new SettingsDialog({ store, onPrefs });
   // The family's terminal dock: built once, hidden, its row in the grid above the status bar (styles/terminal.css).
-  const dock: Dock<'antigravity'> = new Dock(formnetDock({ openSettings: () => settings.show('Agents and Scripts'), layerOpen: anyDialogOpen, changed: () => dock.refresh() }));
+  const dock: Dock<OwnKind> = new Dock(formnetDock({ openSettings: () => settings.show('Agents and Scripts'), layerOpen: anyDialogOpen, changed: () => dock.refresh() }));
   dock.mount(root, q(root, '.cv-status'));
   const commands = registerCommands({ store, settings, home, focusFilter: () => options.focus(), captionButtons, dock });
   const titleTools = new TitleTools(q(root, '.cv-titlebar'), commands, () => void dock.toggleKind('shell'));

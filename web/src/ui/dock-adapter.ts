@@ -7,10 +7,10 @@ import { terminalCapture } from './prefs';
 /** FormNET's side of the family's terminal dock (src/dock, module 2.3.0, copied unchanged from formvis): the adapter
  *  turns the module's calls into FormNET's /api/terminal routes and socket. Every route carries the run's token as a
  *  bearer header and the socket as ?token=, as the event stream does; the window key goes with both (session.ts). */
-export type OwnKind = 'antigravity';
+export type OwnKind = 'antigravity' | 'grok';
 type Kind = Exclude<PtyKind, 'agent'> | OwnKind;
-const KINDS: readonly Kind[] = ['shell', 'claude', 'codex', 'cursor', 'antigravity'];
-const PROGRAMS = ['claude', 'codex', 'cursor', 'antigravity'] as const;
+const KINDS: readonly Kind[] = ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+const PROGRAMS = ['claude', 'codex', 'cursor', 'antigravity', 'grok'] as const;
 const WORDS = { app: 'FormNET', noun: 'recording' } as const;
 
 export const DOCK_KEY = 'formnet.agentDock';

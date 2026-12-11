@@ -10,7 +10,7 @@ import (
 	"github.com/nodemode-dev/formnet/internal/agentlookup"
 )
 
-var overrides = map[string][]string{"claude": {"FORMNET_CLAUDE_BIN"}, "codex": {"FORMNET_CODEX_BIN"}, "cursor": {"FORMNET_CURSOR_BIN"}, "antigravity": {"FORMNET_ANTIGRAVITY_BIN"}}
+var overrides = map[string][]string{"claude": {"FORMNET_CLAUDE_BIN"}, "codex": {"FORMNET_CODEX_BIN"}, "cursor": {"FORMNET_CURSOR_BIN"}, "antigravity": {"FORMNET_ANTIGRAVITY_BIN"}, "grok": {"FORMNET_GROK_BIN"}}
 
 const otherwise = ""
 

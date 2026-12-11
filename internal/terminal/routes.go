@@ -16,10 +16,10 @@ import (
 	"github.com/nodemode-dev/formnet/internal/agentlookup"
 )
 
-var titles = map[string]string{"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
+var titles = map[string]string{"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
 
 // Kinds are the tabs this engine opens.
-var Kinds = []string{"shell", "claude", "codex", "cursor", "antigravity"}
+var Kinds = []string{"shell", "claude", "codex", "cursor", "antigravity", "grok"}
 
 // Register adds the dock's routes. The server's guard has already checked the
 // Host, the run's token (bearer header, or ?token= on the stream) and, for
@@ -87,7 +87,7 @@ func (m *Manager) handleOpen(w http.ResponseWriter, r *http.Request) {
 	_, program := titles[in.Kind]
 	switch {
 	case in.Kind != "shell" && !program:
-		fail(w, http.StatusBadRequest, "bad_request", "kind must be one of shell, claude, codex, cursor, antigravity")
+		fail(w, http.StatusBadRequest, "bad_request", "kind must be one of shell, claude, codex, cursor, antigravity, grok")
 		return
 	case len([]rune(in.Title)) > 60, len([]rune(in.Prompt)) > 100000, len(in.Resume) > 200:
 		fail(w, http.StatusBadRequest, "bad_request", "title is at most 60 characters, prompt at most 100000, resume at most 200")
