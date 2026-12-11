@@ -152,3 +152,7 @@ Seen on Linux on 2026-11-22 (`xvfb-run`, 1600 by 1000, frames at 10 per second):
 ## 2026-12-09 · The window key from stdout
 
 The server prints `formnet window key <hex>` on stdout before its ready line when FORMNET_DESKTOP=1. `engine_start::window_key` reads it (64 hex characters expected, at least 32 accepted), the tail of start-up lines never keeps it, and `open_main` writes it to sessionStorage `formnet.window` in the same initialization script as the token. The key is never written to disk; stdout is this app's private pipe.
+
+## 2026-12-11 · The Windows installer stops the server first
+
+The desktop app ships the server as a sidecar (`bundle.externalBin` `binaries/formnet-server`, installed as `formnet-server.exe`). A running server held its file open, so an update or uninstall while FormNET (or a leftover server) ran stopped with an error about a file in use. `windows/hooks.nsh`, as formpdf's, runs `"$SYSDIR\taskkill.exe" /F /T /IM formnet-server.exe` in `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL`, discards the exit code (`Pop $0`, none running is fine) and waits 800 ms for the file to be let go; `bundle.windows.nsis.installerHooks` points at it. Not run: a Windows install.
