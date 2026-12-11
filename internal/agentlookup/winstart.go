@@ -11,7 +11,7 @@ import (
 
 // SpecSHA256 names the shared finder these Windows rules follow: FormVis
 // backend/app/services/agent_lookup.py at Version, with this SHA-256.
-const SpecSHA256 = "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e"
+const SpecSHA256 = "83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b"
 
 // CommandLineRefused is a word the Windows command interpreter would not pass
 // through to the program as it is. errors.Is matches it to ErrUnsafeArg.
@@ -50,15 +50,31 @@ var (
 // windowsArgv starts a .cmd or .bat program on Windows. An npm, pnpm or bun
 // shim is started as the script or program it names, with the words as an
 // argv list; any other batch file goes through cmd.exe, only with words it
-// passes through unchanged.
+// passes through unchanged, spaced paths first given by their short names.
 func windowsArgv(cmd []string, env []string) ([]string, error) {
 	if direct := ShimTarget(cmd[0], env); direct != nil && !BatchFile(direct[0]) {
 		return append(direct, cmd[1:]...), nil
 	}
-	if err := CmdSafe(cmd); err != nil {
-		return nil, err
+	words := cmd
+	if err := CmdSafe(words); err != nil {
+		shorter := make([]string, len(words))
+		changed := false
+		for i, w := range words {
+			shorter[i] = w
+			if strings.ContainsAny(w, " \t") {
+				shorter[i] = ShortName(w)
+				changed = changed || shorter[i] != w
+			}
+		}
+		if !changed {
+			return nil, err
+		}
+		if err := CmdSafe(shorter); err != nil {
+			return nil, err
+		}
+		words = shorter
 	}
-	return append([]string{or(get(env, "COMSPEC"), "cmd.exe"), "/c"}, cmd...), nil
+	return append([]string{or(get(env, "COMSPEC"), "cmd.exe"), "/c"}, words...), nil
 }
 
 // PlainName is the file name as Windows opens it: lower case, without

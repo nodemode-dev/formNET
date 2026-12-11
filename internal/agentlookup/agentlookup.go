@@ -1,7 +1,7 @@
 // Package agentlookup finds the family's agent programs (Claude Code, Codex,
-// Cursor's agent and Antigravity) the way every Form engine does: a port of
-// form.md's internal/agentlookup (Apache-2.0), itself a port of FormVis's
-// agent_lookup.py, version 1.1.0, whose Windows starter winstart.go follows
+// Cursor's agent, Antigravity and Grok) the way every Form engine does: a port
+// of form.md's internal/agentlookup (Apache-2.0), itself a port of FormVis's
+// agent_lookup.py, version 1.2.0, whose Windows starter winstart.go follows
 // (SpecSHA256 there names that file's hash). It starts nothing but the
 // person's login shell (to read its PATH) and a found program's --version,
 // and in a test binary it refuses to start a real agent program at all
@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const Version = "1.1.0"
+const Version = "1.2.0"
 
 type Program struct {
 	Title          string
@@ -38,7 +38,7 @@ type Program struct {
 	Real           map[string]string
 }
 
-var Order = []string{"claude", "codex", "cursor", "antigravity"}
+var Order = []string{"claude", "codex", "cursor", "antigravity", "grok"}
 
 var Programs = map[string]Program{
 	"claude": {Title: "Claude Code", Names: []string{"claude"}, Setting: "claudeBin",
@@ -47,10 +47,14 @@ var Programs = map[string]Program{
 	"codex": {Title: "Codex", Names: []string{"codex"}, Setting: "codexBin", Install: "npm install -g @openai/codex",
 		Windows: []string{"local:Programs/OpenAI/Codex/bin"}, MacFiles: []string{"Codex.app/Contents/Resources/codex", "Codex.app/Contents/Resources/bin/codex"}},
 	"cursor": {Title: "Cursor", Names: []string{"cursor-agent", "agent"}, Setting: "cursorBin", Install: "curl https://cursor.com/install -fsS | bash",
-		Home: []string{".local/share/cursor-agent/versions/*"}, Windows: []string{"local:cursor-agent"}, Real: map[string]string{"agent": "cursor"}},
+		InstallWindows: "irm 'https://cursor.com/install?win32=true' | iex",
+		Home:           []string{".local/share/cursor-agent/versions/*"}, Windows: []string{"local:cursor-agent"}, Real: map[string]string{"agent": "cursor"}},
 	"antigravity": {Title: "Antigravity", Names: []string{"agy"}, Setting: "antigravityBin",
 		Install: "curl -fsSL https://antigravity.google/cli/install.sh | bash", InstallWindows: "irm https://antigravity.google/cli/install.ps1 | iex",
 		WindowsSearch: []string{"antigravity", "agy"}},
+	"grok": {Title: "Grok", Names: []string{"grok"}, Setting: "grokBin",
+		Install: "curl -fsSL https://x.ai/cli/install.sh | bash", InstallWindows: "irm https://x.ai/cli/install.ps1 | iex",
+		Home: []string{".grok/bin"}, Windows: []string{"home:.grok/bin", "local:Programs/grok"}},
 }
 
 var KeepEnv = map[string]bool{"CLAUDE_CODE_OAUTH_TOKEN": true, "CLAUDE_CODE_USE_BEDROCK": true, "CLAUDE_CODE_USE_VERTEX": true, "CLAUDE_CONFIG_DIR": true}
@@ -141,6 +145,17 @@ func Install(program, platform string) string {
 		return spec.InstallWindows
 	}
 	return spec.Install
+}
+
+func InstallArgv(program string, env []string, platform string) []string {
+	line := Install(program, platform)
+	if line == "" {
+		return nil
+	}
+	if Windows(platform) {
+		return []string{"powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", line}
+	}
+	return []string{LoginShell(env, platform), "-l", "-c", line}
 }
 
 func Forget() {
