@@ -231,3 +231,7 @@ The family's rule: every program start in the dock must not fail or be changed b
 - The shell tab: see the next entry.
 
 macOS and Linux are unchanged: `StartArgv` there goes through the login shell with every word quoted and never refuses. Not run: Windows itself.
+
+## 2026-12-11 · The shell tab on Windows
+
+Read through for the suite: a shell tab is the person's shell started alone as one argv word (`ComposeCommandLine` of a one-word list, through ConPTY's `CreateProcess`), with its folder given as the process's working folder (`lpCurrentDirectory`), so a folder with spaces is never a word cmd.exe reads and no app-made word reaches cmd.exe; on macOS and Linux it is the login shell with `-l` and `cmd.Dir`. Fixed: a `COMSPEC` that is quoted, empty or names no file used to be started as it was and fail; now `loginShell` falls back to `cmd.exe` on PATH, then PowerShell. Ran: `go vet` for Linux and `GOOS=windows`. Not run: Windows itself.
