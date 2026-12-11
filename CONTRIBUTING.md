@@ -59,7 +59,7 @@ refuses an em dash in Markdown.
   `feat(web): ...`, `fix(ca): ...`, `docs: ...`. Leave the version alone; a
   maintainer bumps it when releasing.
 - Tests use temporary folders and the loopback interface only, and never start a
-  real agent program (`claude`, `codex`, `cursor-agent`, `agy`).
+  real agent program (`claude`, `codex`, `cursor-agent`, `agy`, `grok`).
 - After changing an MCP tool, run `formnet agents sync`; never edit the generated
   files by hand.
 - Nothing in the window may flash, jump or be rebuilt to change one thing: build
@@ -103,6 +103,12 @@ A release is a version, and only a maintainer makes one: after the version is bu
 on `main`, a maintainer cuts a `compile_vX.Y.Z` branch, and formcompiler
 (`nodemode-dev/formcompiler`) builds every platform and publishes them together. No
 push from a contributor starts a release.
+
+The version is written in the `Makefile` (`VERSION`, which the release build stamps
+into the binary), `web/package.json` and `web/package-lock.json`,
+`src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` and `src-tauri/tauri.conf.json`, the
+status badge at the top of the README (`Live - vX.Y.Z`) and the CHANGELOG; a release
+bumps all of them in one commit.
 
 ## Licensing
 

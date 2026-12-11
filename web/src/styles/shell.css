@@ -36,8 +36,8 @@ body { font-size: var(--fs-12); line-height: 1.35; }
 .cv-btn { height: var(--ctl-md); padding: 0 var(--space-3); border-radius: var(--radius); border: 1px solid var(--border-light); background: var(--bg-tertiary); color: var(--text-secondary); font-size: var(--fs-12); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); cursor: pointer; white-space: nowrap; }
 .cv-btn:hover { background: var(--border-light); color: var(--text-primary); }
 .cv-btn:disabled { opacity: 0.45; cursor: default; }
-.cv-btn-primary { background: var(--accent-color); border-color: transparent; color: var(--text-on-accent); }
-.cv-btn-primary:hover { background: var(--accent-color-hover); color: var(--text-on-accent); }
+.cv-btn-primary { background: var(--accent-color); border-color: transparent; color: var(--accent-contrast); }
+.cv-btn-primary:hover { background: var(--accent-color-hover); color: var(--accent-contrast); }
 .cv-btn-danger { background: transparent; border-color: var(--danger-fill); color: var(--danger-soft); }
 .cv-icon-btn { width: var(--ctl-md); height: var(--ctl-md); display: inline-flex; align-items: center; justify-content: center; flex: none; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-muted); cursor: pointer; }
 .cv-icon-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
@@ -204,8 +204,8 @@ body { font-size: var(--fs-12); line-height: 1.35; }
 
 /* ── popup menus and toasts (panels.css) ── */
 .cv-menu { position: fixed; min-width: 232px; max-height: calc(100vh - 8px); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-1); background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: var(--radius-md); box-shadow: var(--shadow-window); }
-.cv-menu-sub.is-open:not(:disabled) { background: var(--accent-color); color: var(--text-on-accent); }
-.cv-menu-sub.is-open .cv-menu-keys, .cv-menu-sub:hover .cv-menu-keys { color: var(--text-on-accent); }
+.cv-menu-sub.is-open:not(:disabled) { background: var(--accent-color); color: var(--accent-contrast); }
+.cv-menu-sub.is-open .cv-menu-keys, .cv-menu-sub:hover .cv-menu-keys { color: var(--accent-contrast); }
 .cv-menu-sub .cv-menu-keys { display: inline-flex; margin-inline-end: -4px; }
 .cv-menu[hidden] { display: none; }
 @property --menu-more { syntax: '<number>'; inherits: false; initial-value: 0; }
@@ -218,12 +218,12 @@ body { font-size: var(--fs-12); line-height: 1.35; }
 .cv-menu.no-fade > .cv-menu-list, .cv-menu.no-fade > .cv-menu-more { transition: none; }
 @media (prefers-reduced-motion: reduce) { .cv-menu-list, .cv-menu-more { transition: none; } }
 .cv-menu-item { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); width: 100%; height: var(--ctl-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: var(--fs-12); text-align: start; cursor: default; }
-.cv-menu-item:hover:not(:disabled), .cv-menu-item.is-focus:not(:disabled) { background: var(--accent-color); color: var(--text-on-accent); }
+.cv-menu-item:hover:not(:disabled), .cv-menu-item.is-focus:not(:disabled) { background: var(--accent-color); color: var(--accent-contrast); }
 .cv-menu-item:disabled { color: var(--text-muted); opacity: 0.55; }
 .cv-menu-check { visibility: hidden; display: inline-flex; }
 .cv-menu-item.is-checked .cv-menu-check { visibility: visible; }
 .cv-menu-keys { color: var(--text-muted); font-size: var(--fs-11); font-variant-numeric: tabular-nums; }
-.cv-menu-item:hover:not(:disabled) .cv-menu-keys { color: var(--text-on-accent); }
+.cv-menu-item:hover:not(:disabled) .cv-menu-keys { color: var(--accent-contrast); }
 .cv-menu-sep { height: 1px; margin: var(--space-1) var(--space-2); background: var(--border-color); }
 .cv-menu { padding: 6px; border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent); border-radius: 12px; background: var(--glass-bg); backdrop-filter: var(--glass-filter); -webkit-backdrop-filter: var(--glass-filter); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); }
 .cv-menu-item { grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 8px; height: 30px; padding: 0 10px 0 8px; border-radius: 7px; font-size: 14px; color: var(--text-primary); }

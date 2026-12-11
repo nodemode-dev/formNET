@@ -11,12 +11,11 @@
 </p>
 
 <p align="center">
-  <img alt="version v0.11.0" src="https://img.shields.io/badge/version-v0.11.0-eef0f4?style=flat-square">
+  <img alt="Status: Live - v0.12.0" src="https://img.shields.io/badge/status-Live%20--%20v0.12.0-2ea043?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: early" src="https://img.shields.io/badge/status-early-d69e2e?style=flat-square">
 </p>
 
 <p align="center">
@@ -132,6 +131,7 @@ Also `/api/flows/{id}`, `/api/hosts`, `/api/machine`, `/api/export/har` and `/ap
 - **One binary:** a Go server with the web client embedded, plus a Tauri 2 window around the same binary for the desktop app.
 - **Loopback by default:** the API and the page answer on loopback only, always; the proxy also listens on the network only while "capture from other devices" is on, for the addresses you allow. The proxy never connects to loopback through a host name.
 - **Local root:** the certificate is made on first run, its private key never leaves `~/formnet`, and HTTPS is opened only once you trust it.
+- **Terminal panel:** View > Terminal holds shells and the agent programs this computer has: Claude Code, Codex, Cursor, Antigravity and Grok. One that is missing has an Install button that runs its maker's installer in a tab, with the command shown.
 - **Updates:** through FormPortal only. FormNET has no updater of its own and never checks for one.
 - **Tested:** 82 Go tests and a Playwright window smoke in CI.
 
@@ -157,14 +157,14 @@ make build          # builds the client and bin/formnet
 ./bin/formnet open  # opens that address in your browser
 ```
 
-For client development, `cd web && npm ci && npm run dev` serves the client on http://localhost:5176, proxied to a running formnet.
+For client development, `cd web && npm ci && npm run dev` serves the client on http://localhost:5186, proxied to a running formnet.
 
 Then point a program at the proxy, for example `curl -x http://127.0.0.1:8761 http://example.com/`. Until the computer trusts the root, HTTPS is tunnelled and counted but not opened; `./bin/formnet ca trust` prints the command that trusts it for your user only.
 
 The client and API listen on 127.0.0.1:8760 and the proxy on 127.0.0.1:8761 (loopback only, unless capture from other devices is on, which adds the proxy alone on the addresses you allow; the client needs this run's session token). Settings are `FORMNET_*` environment variables, such as `FORMNET_DATA`, `FORMNET_PASSTHROUGH` and `FORMNET_INTERCEPT`; `./bin/formnet help` lists them all.
 
-> [!IMPORTANT]
-> **Status:** early (v0.1). The desktop window source has not been compiled yet, and the process column in Flows is filled only where the platform reports it.
+> [!NOTE]
+> FormNET is built and released for macOS, Windows and Linux. The process column in Flows is filled only where the platform reports it.
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to formcompiler. See [`CONTRIBUTING.md`](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md) and [`AGENTS.md`](AGENTS.md); security problems go through [`SECURITY.md`](SECURITY.md).
 

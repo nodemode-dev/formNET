@@ -2,15 +2,28 @@
 
 Versions follow `v*.*.*` with dots. Dates are US Eastern.
 
-## Unreleased
+## 0.12.0 · 2026-12-10
 
-Only the FormNET window answers an agent.
+Grok in the terminal panel, one-click installs, 26 themes, an interface size, and only the FormNET window answers an agent.
 
 - `formnet mcp` now uses its own key, `agent-token` in the data folder, instead of the window's session token. That key reaches only what the MCP tools need, and FormNET itself holds every change made with it until you answer in the window; the agent can no longer answer or skip the question.
 - The question offers Deny, Allow once, and Always for this tool (until FormNET stops). An unanswered question is denied after 90 seconds.
 - Only the window can answer a question, change a setting or open a terminal. It holds a key that is never written to disk. In a browser, only the page opened from the address `formnet serve` prints becomes the window; a page opened with `formnet open`, or a second page, can read but says it cannot change anything. Scripts that used the session token to change settings now need the window.
 - A change sent without the page's Origin is refused.
 - Every MCP tool declares all four hints; `export_har` is marked destructive, since it writes a file.
+- Added: Grok (xAI's `grok` program, Grok Build) is the fifth agent program in the terminal panel, beside Claude Code, Codex, Cursor and Antigravity. FormNET looks for it on the PATH and in `~/.grok/bin` (on Windows `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`); `FORMNET_GROK_BIN` points at another copy.
+- Added: a program that is not on this computer has an Install button in the terminal panel's More agents menu, and Claude Code's note has one too. One click runs the maker's installer in a new terminal tab with the command shown at the top; when it ends, FormNET looks again and opens the program. Install Claude Code, Codex, Cursor, Antigravity and Grok are also commands in the title bar's search.
+- Changed: the terminal panel opens on Claude Code when it is installed (the shared dock 2.3.0).
+- Added: 26 themes. FORM-DARK, Paper, Mist, Sage and Blossom are new, and new users start in FORM-DARK with FormNET's accent `#8681dd`. If you chose a theme or an accent, you keep it, and you can switch at any time. Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green and High Contrast leave the theme picker but stay as they were for anyone who chose one. AMOLED Black is now true black. Text on the accent colour turns black or white, whichever reads better.
+- Changed: Interface size replaces Interface Scale: 75, 90, 100, 110, 125 or 150%, or a custom size from 50 to 200%, in Preferences > Interface; View > Zoom In, Zoom Out and Actual Size and Ctrl or Cmd with +, - and 0 change it too. A size you chose before carries over, and Auto becomes the size it picked for your display. In the desktop app the size is the window's own zoom, kept between starts and applied before the page shows.
+- Added: the Linux AppImage adds itself to your applications menu with its icon the first time it starts. A notice says so and offers Remove, and Preferences > General has "Add to the applications menu (AppImage)" to turn it off at any time.
+- Fixed: Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMNET_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- Fixed: the Windows installer stops a running FormNET server before it replaces or removes the files, so an update or uninstall no longer stops on a file in use.
+- Fixed: on Windows, a first prompt the command interpreter would refuse reaches Claude Code typed into its tab once the tab is ready, instead of an error; a program under a folder with a space starts by its short name; a terminal tab whose COMSPEC is unusable starts cmd.exe or PowerShell instead of failing.
+- Fixed: a prompt sent to the Claude Code tab already running arrives as one paste, line breaks included, instead of being sent at its first line break.
+- Fixed: the dock's Install buttons have the full button shape.
+- Changed: the development client (`npm run dev`) serves on 5186, was 5176, so FormNET and FormSurface can run at the same time. The server (8760) and the proxy (8761) keep their ports.
+- Changed: Help > FormNET Website opens formai.tools. Preferences > General > About shows FormNET's version. View > Light or Dark and the title bar's theme button switch between the light and dark themes chosen in Preferences.
 
 ## 0.11.0 · 2026-11-30
 

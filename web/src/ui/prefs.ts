@@ -1,4 +1,4 @@
-import { readChoice, setTheme } from './themes';
+import { THEMES, readChoice, setTheme } from './themes';
 import { isLang, type Lang } from './i18n/langs';
 
 /** Preferences that change how FormNET works, kept on this device under one key. Every one acts on something real:
@@ -41,7 +41,7 @@ export type UiFontSize = 'small' | 'default' | 'large' | 'larger';
 export const UI_FONT_SIZES: ReadonlyArray<readonly [UiFontSize, string]> = [['small', 'Small'], ['default', 'Default'], ['large', 'Large'], ['larger', 'Larger']];
 const UI_FONT_SCALE: Record<UiFontSize, number> = { small: 0.92, default: 1, large: 1.1, larger: 1.2 };
 
-export const DEFAULT_PREFS: Prefs = { language: 'en', autoShowHome: true, homeOnClear: false, liveFollows: true, maxRows: 500, confirmClear: true, showTooltips: true, animations: true, noticeSeconds: 0, uiFontSize: 'default', themeAuto: false, themeLight: 'light', themeDark: 'studio', favouriteThemes: [], machineSort: 'connections', dialogValues: {} };
+export const DEFAULT_PREFS: Prefs = { language: 'en', autoShowHome: true, homeOnClear: false, liveFollows: true, maxRows: 500, confirmClear: true, showTooltips: true, animations: true, noticeSeconds: 0, uiFontSize: 'default', themeAuto: false, themeLight: 'light', themeDark: 'form-dark', favouriteThemes: [], machineSort: 'connections', dialogValues: {} };
 
 /** Every key FormNET writes to localStorage starts with this, so Reset All Preferences can find them. */
 export const PREFIX = 'formnet.';
@@ -130,26 +130,10 @@ export function applyUiFontSize(p: Prefs): void {
   if (k !== sizedK) { const first = sizedK === 0; sizedK = k; if (!first) document.dispatchEvent(new CustomEvent('nm:ui-settings-changed', { detail: { key: 'fontSize' } })); }
 }
 
-/** Interface scale: the whole window zoomed (CSS zoom on the root in the browser, the web view's own zoom in the
- *  desktop app), kept on this device; View > Zoom In and Zoom Out step through the same list. */
-export const UI_SCALES: ReadonlyArray<readonly [string, string]> = [['auto', 'Auto (follow the display)'], ['0.8', '80%'], ['0.9', '90%'], ['1', '100%'], ['1.1', '110%'], ['1.25', '125%'], ['1.5', '150%'], ['1.75', '175%'], ['2', '200%']];
-export const UI_SCALE_KEY = `${PREFIX}uiZoom`;
-export const UI_SCALE_EVENT = 'formnet:ui-zoom';
-export function uiScaleChoice(): string {
-  try { const v = localStorage.getItem(UI_SCALE_KEY) ?? '1'; return UI_SCALES.some(([k]) => k === v) ? v : '1'; } catch { return '1'; }
-}
-let shellZoom = 1;
-/** The zoom the desktop window already holds (its shell reports it): a zoomed web view reports a larger pixel ratio, which Auto divides out. */
-export function setShellZoom(zoom: number): void { shellZoom = zoom > 0 ? zoom : 1; }
-/** What Auto means: a display the system already scales is left at 100%; one reported at 1 that is 3000 pixels wide or more gets 150%, and from 3800 pixels 200%. */
-export function autoUiScale(): number {
-  const ratio = (window.devicePixelRatio || 1) / shellZoom, wide = screen.width || 0;
-  if (ratio > 1.01) return 1;
-  return wide >= 3800 ? 2 : wide >= 3000 ? 1.5 : 1;
-}
-export function setUiScale(v: string): void {
-  try { localStorage.setItem(UI_SCALE_KEY, v); } catch { /* kept for this session only */ }
-  window.dispatchEvent(new Event(UI_SCALE_EVENT));
+/** View > Light or Dark: the other theme of the pair chosen in Preferences (Match System Appearance's light and dark). */
+export function lightOrDark(): string {
+  const p = loadPrefs();
+  return THEMES[readChoice().theme]?.light ? p.themeDark : p.themeLight;
 }
 
 /** Preferences > Agents and Scripts: new terminal tabs get this run's proxy and root certificate in their environment,

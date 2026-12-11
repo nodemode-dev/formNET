@@ -205,3 +205,43 @@ The audit of the form family's MCP servers found that `formnet mcp` used the win
 - Consent on the server, per call and per tool. The gate asks the desk before the handler runs, with the details read from the request itself and the asker named by the server ("An outside agent (formnet mcp)"), never by the caller. The window answers deny, once or always; always holds for that action only, in memory, until FormNET stops. The wait is 90 s. `POST /api/approvals` (the MCP asking) is gone; `POST /api/approvals/{id}` takes `{"answer"}` and still reads the older `{"approve": bool}` as once or deny.
 - `formnet mcp` reads `<data>/agent-token`, sends its changes on the 150 s client and passes the export's file name in `X-Formnet-File-Name` for the question. Its client-side `approve` is gone.
 - Hints (`mcp/tools.go`). `hints(readOnly, destructive, idempotent, openWorld)` is the only way to give a tool its annotations; `verify` refuses at load a tool without them, without a human title, read-only and destructive at once, or whose read-only hint disagrees with its class. Every tool now lists all four. `export_har` is destructive (it writes a file), as the family's table says.
+
+## 2026-12-11 · The shared finder 1.2.0
+
+`internal/agentlookup` follows the family's `agent_lookup.py` 1.2.0 (SHA-256 `83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b`, `SpecSHA256` in `winstart.go`); `Version` is 1.2.0. The older hashes stay in this log (1.1.0 `313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e`). Go cannot share the Python file, so the rules are ported, as form.md's port does:
+
+- Grok (xAI's `grok` program, Grok Build) is the fifth program in `Order`: found on PATH, in `~/.grok/bin` and, on Windows, in `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`; installed with `curl -fsSL https://x.ai/cli/install.sh | bash`, or `irm https://x.ai/cli/install.ps1 | iex` on Windows.
+- Cursor has its Windows line, `irm 'https://cursor.com/install?win32=true' | iex`.
+- `InstallArgv(program, env, platform)` gives the words that run a program's install line in a terminal tab: PowerShell (`-NoLogo -NoProfile -ExecutionPolicy Bypass -Command <line>`) on Windows, an .exe, so no cmd.exe reads the line; the login shell with `-l -c` elsewhere; nil when there is no line.
+- Through cmd.exe (`windowsArgv`): when `CmdSafe` refuses, every word with a space or tab is given by its short (8.3) name (`ShortName`, `GetShortPathNameW`; the path unchanged when it does not exist, the volume keeps no short names or the short name still has a space) and the words are checked again. A program at `C:\Users\Jane Doe\...` followed by a spaced file path now starts; operators and control characters stay refused. `ShortName` is the path itself outside Windows.
+- The quoted-path tests (`windows_shims_test.go`, `winstart_test.go`) expect the started words with the short name when Windows gives one, and the refusal only when the name cannot be shortened; a tab in a word stays refused. Ran both with a stand-in `ShortName` that shortens existing spaced paths, as a Windows runner does, and with the real one.
+
+## 2026-12-11 · Grok, the fifth agent program
+
+`internal/terminal` registers `grok` wherever Codex, Cursor and Antigravity are: `titles` ("Grok"), `Kinds` (so `GET /api/terminal` lists it and `POST /api/terminal` opens a tab of kind `grok`), the override variable `FORMNET_GROK_BIN`, and the status `GET /api/terminal/agents` answers (it walks `agentlookup.Order`, which holds Grok since the finder 1.2.0). `agentlookup.Guarded` has `grok`, so a test binary never starts a real one. The adapter lists it in `tabs().builtin`, its kind union (`OwnKind`) and `agentStatus()`.
+
+Grok Build reads a project's `.mcp.json` in Claude Code's format. The family's rule gives the Grok tab the app's tab MCP entry the way the app does for Antigravity; FormNET gives no agent tab an entry (its MCP server, `formnet mcp`, is stdio and registered by the person, and no tab token exists), so a Grok tab starts in the chosen folder like the Antigravity, Codex and Cursor tabs, and nothing is written there.
+
+## 2026-12-11 · A Windows route for every program the dock starts
+
+The family's rule: every program start in the dock must not fail or be changed by cmd.exe on Windows, and a refusal is never just shown when another route exists (formpdf `claude_code.py` `launch` and `type_when_ready` are the reference). What FormNET passes, per program:
+
+- Claude Code: its path, then `--resume <id>` or the first prompt. No system note and no connection settings are passed (FormNET has none), so neither needs a file. A first prompt that `StartArgv` refuses (a .cmd or .bat start through cmd.exe and a prompt with `&`, `%`, quotes, a line break and so on) is no longer an error: the tab starts with the path alone and the prompt is typed into it as one bracketed paste (`ESC[200~ ... ESC[201~`, then Enter) once its output has been still for 1.5 s, within 30 s (`typed.go`, `typeWhenReady`, counting output bytes in `Session.total`). A resume id stays refused: it has no other route, and the dock's ids hold no such characters.
+- Codex, Cursor, Antigravity and Grok: the path alone; a path with a space beside another spaced word is what the finder 1.2.0's short-name retry covers, and a path with `&` or `%` has no other route and stays refused with the finder's sentence.
+- The shell tab: see the next entry.
+
+macOS and Linux are unchanged: `StartArgv` there goes through the login shell with every word quoted and never refuses. Not run: Windows itself.
+
+## 2026-12-11 · The shell tab on Windows
+
+Read through for the suite: a shell tab is the person's shell started alone as one argv word (`ComposeCommandLine` of a one-word list, through ConPTY's `CreateProcess`), with its folder given as the process's working folder (`lpCurrentDirectory`), so a folder with spaces is never a word cmd.exe reads and no app-made word reaches cmd.exe; on macOS and Linux it is the login shell with `-l` and `cmd.Dir`. Fixed: a `COMSPEC` that is quoted, empty or names no file used to be started as it was and fail; now `loginShell` falls back to `cmd.exe` on PATH, then PowerShell. Ran: `go vet` for Linux and `GOOS=windows`. Not run: Windows itself.
+
+## 2026-12-11 · Install buttons
+
+`POST /api/terminal/install {kind, cols, rows}` (behind the token and the window key, like every terminal route) opens a terminal tab of kind `shell` titled "Install <Program>" in the home folder that runs `agentlookup.InstallArgv(kind)`: PowerShell with the maker's line on Windows, the login shell with `-l -c` elsewhere, so no cmd.exe reads it. The tab's screen starts with `$ <the line>`, so the command shows. A kind the finder does not know is a 404 `unknown_program`; one with no line for this system is a 400 `no_install`. When the program ends, the session's `after` hook (`forgetPrograms`) clears the finder's cache and the status cache, so the dock's next `agentStatus()` sees a fresh install and the module opens it. formpdf's `agent_programs.py install_tab` is the reference; form.md's port is the shape. The adapter's `install(kind, {cols, rows})` calls the route and returns the tab's record; the command catalogue has "Install Claude Code", "Install Codex", "Install Cursor", "Install Antigravity" and "Install Grok", which open the dock and start the same tab, their labels built from the module's translated "Install {program}".
+
+Not run: an install itself (it fetches and runs the maker's script); the route was built and vetted for Linux and Windows.
+
+## 2026-12-11 · A prompt to a running Claude Code tab arrives as one paste
+
+A prompt sent to the Claude Code tab already running (the dock's ask line reuses it) was written as its text and a carriage return, so a prompt with a line break was sent at its first line and the rest typed after it. It is now written as one bracketed paste (`paste`, `ESC[200~ ... ESC[201~`, then Enter), trimmed, as the first prompt of a new tab is when cmd.exe would refuse it.

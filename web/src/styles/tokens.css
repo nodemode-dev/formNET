@@ -110,6 +110,7 @@
   --bg-scrim: rgba(0, 0, 0, 0.6);
   --bg-scrim-blur: rgba(8, 6, 14, 0.45);   /* the dialog scrim under its backdrop blur */
   --text-on-accent: #111111;
+  --accent-contrast: #000000;
   --text-on-cta: #000;          /* the homepage New Flow button: black on accent */
   --border-soft: rgba(255, 255, 255, 0.08);
   --accent-tint: color-mix(in srgb, var(--accent-color) 6%, transparent);

@@ -7,7 +7,7 @@ export default defineConfig({
   // assetsInlineLimit 0: the server's CSP allows fonts from itself only, never data: URIs, so every font stays a file.
   build: { outDir: "dist", emptyOutDir: false, sourcemap: false, target: "es2022", assetsInlineLimit: 0 },
   server: {
-    port: 5176,
+    port: 5186,
     host: false,
     strictPort: true,
     proxy: {

@@ -1,5 +1,5 @@
 // Package terminal is the engine side of the Form family's shared terminal
-// dock (module 2.2.1): a PTY per tab (ConPTY on Windows), started only when
+// dock (module 2.3.0): a PTY per tab (ConPTY on Windows), started only when
 // the page asks, attached over a WebSocket, and ended when its tab closes,
 // when no page has been attached to it for the reload window, and when the
 // server stops. It also answers the dock's agent program status through
@@ -21,7 +21,7 @@ import (
 )
 
 // Contract is the dock module version this engine implements.
-const Contract = "2.2.1"
+const Contract = "2.3.0"
 
 const (
 	scrollback = 256 * 1024
@@ -94,6 +94,7 @@ type Session struct {
 	created int64
 	argv    []string
 	env     []string
+	after   func()
 
 	mu       sync.Mutex
 	p        proc
@@ -101,6 +102,7 @@ type Session struct {
 	exit     *int
 	gen      int
 	buf      []byte
+	total    int
 	subs     map[*sub]struct{}
 	cols     uint16
 	rows     uint16
@@ -292,6 +294,7 @@ func (s *Session) pump(p proc, gen int, read chan struct{}) {
 }
 
 func (s *Session) keep(data []byte) {
+	s.total += len(data)
 	s.buf = append(s.buf, data...)
 	if over := len(s.buf) - scrollback; over > 0 {
 		s.buf = append([]byte(nil), s.buf[over:]...)
@@ -317,8 +320,8 @@ func (s *Session) watch(p proc, gen int, read chan struct{}) {
 	case <-time.After(2 * time.Second):
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if s.gen != gen {
+		s.mu.Unlock()
 		return
 	}
 	code := p.code()
@@ -326,6 +329,10 @@ func (s *Session) watch(p proc, gen int, read chan struct{}) {
 	for x := range s.subs {
 		close(x.ch)
 		delete(s.subs, x)
+	}
+	s.mu.Unlock()
+	if s.after != nil {
+		s.after()
 	}
 }
 

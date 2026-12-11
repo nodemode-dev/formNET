@@ -11,7 +11,7 @@ import (
 	"github.com/nodemode-dev/formnet/internal/agentlookup"
 )
 
-// The 1.1.0 Windows starter, run on any system: every case passes platform
+// The 1.2.0 Windows starter, run on any system: every case passes platform
 // "windows" and a made-up environment, and the shims are plain files in a
 // temporary folder, so nothing is started.
 
@@ -138,10 +138,21 @@ func TestAQuotedProgramPathMayNotBeFollowedByAQuotedWordOrHoldAnAtSign(t *testin
 	if want := []string{`C:\Windows\cmd.exe`, "/c", spaced, "--version"}; err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("argv = %q, %v", got, err)
 	}
-	for _, words := range [][]string{{spaced, "two words"}, {spaced, ""}, {spaced, "tab\there"}, {`C:\Users\a@b c\tool.cmd`}} {
-		if _, err := agentlookup.StartArgv(words, winCmd, "windows"); !errors.Is(err, agentlookup.ErrUnsafeArg) {
-			t.Fatalf("%q: err = %v", words, err)
+	for _, words := range [][]string{{spaced, "two words"}, {spaced, ""}, {`C:\Users\a@b c\tool.cmd`}} {
+		got, err := agentlookup.StartArgv(words, winCmd, "windows")
+		short := agentlookup.ShortName(words[0])
+		if short == words[0] {
+			if !errors.Is(err, agentlookup.ErrUnsafeArg) {
+				t.Fatalf("%q: err = %v", words, err)
+			}
+			continue
 		}
+		if want := append([]string{`C:\Windows\cmd.exe`, "/c", short}, words[1:]...); err != nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("%q: argv = %q, %v", words, got, err)
+		}
+	}
+	if _, err := agentlookup.StartArgv([]string{spaced, "tab\there"}, winCmd, "windows"); !errors.Is(err, agentlookup.ErrUnsafeArg) {
+		t.Fatalf("a tab in a word: err = %v", err)
 	}
 	got, err = agentlookup.StartArgv([]string{`C:\npm\tool.cmd`, "two words", ""}, winCmd, "windows")
 	if err != nil || !reflect.DeepEqual(got[len(got)-2:], []string{"two words", ""}) {
@@ -186,7 +197,7 @@ func TestARefusalMakesACheckReportBroken(t *testing.T) {
 }
 
 func TestTheStarterFollowsTheSharedFinderVersion(t *testing.T) {
-	if agentlookup.Version != "1.1.0" || agentlookup.SpecSHA256 != "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e" {
+	if agentlookup.Version != "1.2.0" || agentlookup.SpecSHA256 != "83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b" {
 		t.Fatalf("version %s, hash %s", agentlookup.Version, agentlookup.SpecSHA256)
 	}
 }

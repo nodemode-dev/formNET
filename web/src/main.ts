@@ -5,6 +5,9 @@ import { startApp } from './ui/app.ts';
 import { revealApp } from './ui/dom';
 import { startLanguage, t } from './ui/i18n';
 import { applyTheme } from './ui/themes';
+import { bootScale } from './ui/ui-scale';
+
+bootScale();
 
 /** No session: the page was opened without this run's token. The views never mount; the note says where the address is. */
 function lostSession(): void {

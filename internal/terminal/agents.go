@@ -2,6 +2,7 @@ package terminal
 
 import (
 	"os"
+	"os/exec"
 	"runtime"
 	"strings"
 	"sync"
@@ -10,7 +11,7 @@ import (
 	"github.com/nodemode-dev/formnet/internal/agentlookup"
 )
 
-var overrides = map[string][]string{"claude": {"FORMNET_CLAUDE_BIN"}, "codex": {"FORMNET_CODEX_BIN"}, "cursor": {"FORMNET_CURSOR_BIN"}, "antigravity": {"FORMNET_ANTIGRAVITY_BIN"}}
+var overrides = map[string][]string{"claude": {"FORMNET_CLAUDE_BIN"}, "codex": {"FORMNET_CODEX_BIN"}, "cursor": {"FORMNET_CURSOR_BIN"}, "antigravity": {"FORMNET_ANTIGRAVITY_BIN"}, "grok": {"FORMNET_GROK_BIN"}}
 
 const otherwise = ""
 
@@ -74,6 +75,13 @@ func (m *Manager) program(kind string) agentlookup.Found {
 	return found
 }
 
+func (m *Manager) forgetPrograms() {
+	agentlookup.Forget()
+	m.agents.Lock()
+	m.agents.out = nil
+	m.agents.Unlock()
+}
+
 func said(found agentlookup.Found) string {
 	return agentlookup.Sentence(found, agentlookup.Install(found.Program, ""), otherwise)
 }
@@ -100,8 +108,15 @@ func (m *Manager) status(fresh bool) map[string]Info {
 
 func loginShell() []string {
 	if runtime.GOOS == "windows" {
-		if c := os.Getenv("COMSPEC"); c != "" {
-			return []string{c}
+		if c := strings.Trim(strings.TrimSpace(os.Getenv("COMSPEC")), `"`); c != "" {
+			if st, err := os.Stat(c); err == nil && st.Mode().IsRegular() {
+				return []string{c}
+			}
+		}
+		for _, name := range []string{"cmd.exe", "powershell.exe"} {
+			if p, err := exec.LookPath(name); err == nil {
+				return []string{p}
+			}
 		}
 		return []string{"cmd.exe"}
 	}

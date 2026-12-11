@@ -10,7 +10,7 @@ FormNET shows what programs on a computer actually send and receive. Go 1.26 ser
 
 - `make build` builds the client and the binary into `bin/formnet`; `./bin/formnet` serves the client at `http://127.0.0.1:8760` and the proxy at `127.0.0.1:8761`.
 - `make check` (gofmt, go vet, `formnet agents check`, TypeScript) and `make test` (`go test ./...`) before handing work back.
-- Tests live beside the code in `_test.go` files, use temporary folders and never reach the network. No test may start a real agent program (`claude`, `codex`, `cursor-agent`, `agy`); inside a test binary `agentlookup.Guard` refuses one that does not live under `FORMNET_AGENT_STAND_INS`.
+- Tests live beside the code in `_test.go` files, use temporary folders and never reach the network. No test may start a real agent program (`claude`, `codex`, `cursor-agent`, `agy`, `grok`); inside a test binary `agentlookup.Guard` refuses one that does not live under `FORMNET_AGENT_STAND_INS`.
 
 ## Rules for changes
 

@@ -16,3 +16,5 @@ func ownSession(cmd *exec.Cmd) {
 }
 
 func registryPath() []string { return nil }
+
+func ShortName(path string) string { return path }

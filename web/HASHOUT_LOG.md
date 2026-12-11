@@ -283,3 +283,47 @@ Now `openAt` sets the menu's floor to `barFloor()` (the `.cv-menubar`'s bottom e
 ## 2026-12-09 · The window key and the three answers
 
 `session.ts` keeps the window key beside the token (sessionStorage `formnet.window`): the desktop app writes it before the page runs; a browser page claims it once (`claimWindow`, before the app starts) with the claim code read from the address fragment (`#claim=`), which `boot` removes from the address bar and keeps in the module only. `authHeaders` sends it as `X-Formnet-Window` on every fetch; `withWindow` adds it to the event stream and the terminal socket only, never to download links. A page that cannot claim it shows one notice and stays read-only for changes. The approval dialog offers Deny (focused), Always for this tool and Allow once; its note says 90 seconds. Four new strings, in every table.
+
+## 2026-12-11 · The shared dock 2.3.0
+
+`src/dock/` is the family's module 2.3.0, copied whole from the sprint's reference copy of FormVis's folder (`diff -r` reports nothing; every file matches its SHA-256 in `MANIFEST.json`, version 2.3.0, 15 files, none extra). Nothing in it is edited. What 2.3.0 adds: Grok in `agents.ts` with its picture, the optional `install(kind, { cols, rows })` behind an Install button in a missing program's More agents row and in Claude Code's not-installed note, and Claude Code as the tab the dock opens on when it is installed. An adapter written for 2.2.x compiles unchanged; FormNET's adapter takes up Grok and `install` in their own changes. The engine's `Contract` (`internal/terminal`) is 2.3.0.
+
+The module's sentences go through FormNET's `t()` keyed by the English, so the four changed sentences (`programMissing`, `notInstalled`, `tourInstalledBody`; `tourReadyBody` had no entry) replace their old keys in every table and the three new ones (`install`, `installing`, `installed`) sit after `programMissing`, translated in all 27 full tables; the regional variants fall back to their parents. "Grok" is a name and gets no entry, like Codex and Cursor.
+
+## 2026-12-11 · The applications menu notice and its switch
+
+`ui/desktop-entry.ts` asks the shell `desktop_entry_status` once at start (in a browser tab it asks nothing). When the AppImage has just added itself (`added`), one notice from the app's own toasts says so, names Preferences (FormNET's word for the family's "Settings") and carries Remove, which calls `desktop_entry_set(false)`; no new overlay. Preferences, General, Startup holds "Add to the applications menu (AppImage)" with its note, in a box that is hidden unless the status says `appimage`; the status arrives before Preferences can be opened, so nothing appears in an open dialog. A failed change says so in an error notice. The five sentences are in all 27 full tables.
+
+## 2026-12-11 · ui-scale.ts
+
+`ui/ui-scale.ts` is the family's copy, unchanged (key `formai.uiScale`, presets 75 to 150%, custom 50 to 200%, `scaleChord`). `main.ts` calls `bootScale()` before anything else runs, so a browser tab gets its CSS zoom before the first paint; in the desktop app the shell applies the zoom as the page loads and `bootScale` does nothing.
+
+## 2026-12-11 · Interface size replaces Interface Scale
+
+The family's interface size (`ui-scale.ts`, the shell's `ui_scale.rs`) replaces FormNET's own Interface Scale (`formnet.uiZoom`: Auto or 80 to 200%, CSS zoom in a browser and the shell's `ui_zoom` in the app), which is retired with `zoom.rs`. A size chosen there carries over once (`startScale` in `app-commands.ts`): a number as it was, Auto as the size Auto picked for this display (100% on a display the system already scales, 150% from 3000 pixels wide, 200% from 3800); the old key is removed and the shell's saved size and the page's copy are brought in step. Auto itself is gone: the web view's zoom now sits on top of the system's own per-monitor scaling, which is what Auto stood in for.
+
+Preferences, Interface, Language, Text and Scale: Interface Text Size on its own row, then "Interface size" (75, 90, 100, 110, 125 and 150%, and Custom) beside "Custom size (%)" (50 to 200, applied on change, not on each keystroke, so typing 150 never zooms to 50% on the way). Both read the size back on every change (`formai:ui-scale`), so the View menu, the keys and Preferences agree. View keeps Zoom In, Zoom Out and Actual Size with their keys shown; the keys themselves go through the family's `scaleChord` (Ctrl or Cmd with `=` or `+`, `-`, `0`) in the window's key handler before the command table, so a chord zooms once; FormNET has no canvas zoom that uses them. In a browser tab a size change sends `resize`, as the old CSS zoom did, so the tables measure again. Reset All Preferences sets the size back to 100% too. The two new labels are in all 27 full tables.
+
+## 2026-12-11 · 26 themes, FORM-DARK and text on the accent
+
+The family's rule: exactly 26 themes offered, the app's own extras kept and the rest from the family set (`family-themes.ts`), always FORM-DARK, AMOLED Black and at least five light themes, family dark themes dropped from the end of its list to make room. FormNET's own extras are 13 (90s, Duck, Pro Dark, Pro Medium Gray, Pro Light Gray, Pro Light, Classic, Solarized Dark, Adwaita Light, Adwaita Dark, Breeze Dark, Soft Light, Soft Dark), so 13 come from the family: FORM-DARK, Studio Dark, NodeMode Dark, Light, GitHub Dark, Midnight Blue, Forest, Sand, AMOLED Black, Paper, Mist, Sage and Blossom (13 light themes in all). Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green and High Contrast leave the swatches and the Light and Dark theme lists (`UNOFFERED`, `offeredThemes()`) but stay in `THEMES` and in `theme-boot.js`, so anyone who saved one keeps it exactly. User skins are listed as before.
+
+FORM-DARK is FormNET's former AMOLED Black values under the family's name (FormPortal's AMOLED); AMOLED Black takes the family's values, true black on the page, the panels, the node surfaces and the pasteboard. New users get FORM-DARK and FormNET's hue `#8681dd` (already the default accent), and Match System Appearance's dark theme defaults to FORM-DARK. A saved choice is read as before: `APPEARANCE` stays 4, so nobody's theme, accent or intensity changes; only an empty record gets the new default. User skins still start from Studio Dark's values (`registerSkins`), so a skin looks as it did. View > Light or Dark and the title bar's theme button now switch to the other theme of the pair chosen in Preferences instead of always Studio Dark and Light.
+
+Text on the accent: `--accent-ink` already means accent-tinted text here, so the readable colour is `--accent-contrast`, black or white by contrast (`accentInk`, the family's formula), set by `applyTheme` and by `theme-boot.js` before the first paint, `#000000` in the tokens as a fallback. Primary buttons, the open menu row and its keys, the active Preferences rail tab, the filter count badge and the chosen rules segment use it; the close button's red hover keeps `--text-on-accent`. `theme-boot.js` holds the same 34 profiles as `themes.ts` (checked value for value). The four new theme names are in all 27 full tables; FORM-DARK is a name.
+
+## 2026-12-11 · Home's header and About's version
+
+The family's rule gives every Home FormDeck's side panel header: the app's mark, its name and "by nodemode.ai". FormNET's Home nav already opens with it (`cv-home-brand`: `brandMark`, FormNET, "by nodemode.ai", FormVis's shape of FormDeck's `fd-home-brand`), so it is unchanged. About: Help > About FormNET already names the version in its notice; Preferences, General, About now starts with "FormNET <version>" too, read from the server's status (`internal/app.Version`, which the release build stamps from the Makefile's `VERSION`), in a line whose height is held before the status arrives. A name and a number, so no new table entry.
+
+## 2026-12-11 · The development client moves to 5186
+
+The family's rule: no two Form apps use the same port. FormSurface's window already used 5176, so FormNET's development client (`npm run dev`, `vite.config.ts` `server.port`, still `strictPort` and loopback only) now serves on 5186; the README says so. The 2026-11-22 entry above (vite dev server pinned) names the old port as it was then. The server (8760) and the proxy (8761) keep their ports: FormSocial moved off them. Nothing a person saved holds the development port, so no setting needs rewriting.
+
+## 2026-12-11 · Help > FormNET Website on formai.tools
+
+The README's links moved to formai.tools on 2026-12-05; Help > FormNET Website still opened formai.studio. It opens https://formai.tools/apps/formnet/ now.
+
+## 2026-12-11 · The dock's Install buttons take the full button style
+
+The module's older buttons are given `classes.button` and `classes.primaryButton` together; 2.3.0's Install buttons (a missing program's More agents row, Claude Code's note) are given `primaryButton` alone. FormNET's `cv-btn-primary` only colours a `cv-btn`, so the Install buttons were drawn as bare text on the accent. The adapter's `primaryButton` is now `cv-btn cv-btn-primary`; the older buttons get `cv-btn` twice, which changes nothing. Seen in headless Chromium at 75, 100 and 150%.

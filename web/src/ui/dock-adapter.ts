@@ -4,13 +4,13 @@ import { isMac } from './dom';
 import { t } from './i18n';
 import { terminalCapture } from './prefs';
 
-/** FormNET's side of the family's terminal dock (src/dock, module 2.2.1, copied unchanged from formvis): the adapter
+/** FormNET's side of the family's terminal dock (src/dock, module 2.3.0, copied unchanged from formvis): the adapter
  *  turns the module's calls into FormNET's /api/terminal routes and socket. Every route carries the run's token as a
  *  bearer header and the socket as ?token=, as the event stream does; the window key goes with both (session.ts). */
-export type OwnKind = 'antigravity';
+export type OwnKind = 'antigravity' | 'grok';
 type Kind = Exclude<PtyKind, 'agent'> | OwnKind;
-const KINDS: readonly Kind[] = ['shell', 'claude', 'codex', 'cursor', 'antigravity'];
-const PROGRAMS = ['claude', 'codex', 'cursor', 'antigravity'] as const;
+const KINDS: readonly Kind[] = ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+const PROGRAMS = ['claude', 'codex', 'cursor', 'antigravity', 'grok'] as const;
 const WORDS = { app: 'FormNET', noun: 'recording' } as const;
 
 export const DOCK_KEY = 'formnet.agentDock';
@@ -97,7 +97,7 @@ export function formnetDock(host: DockHost): DockAdapter<OwnKind> {
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
     passKey: (e) => e.key === 'F1' || (mod(e) && !e.altKey && e.key === ','),
     tabs: () => ({ builtin: offered }),
-    classes: { iconButton: 'cv-tt-btn', button: 'cv-btn', primaryButton: 'cv-btn-primary', input: 'cv-input', select: 'cv-input', note: 'cv-note' },
+    classes: { iconButton: 'cv-tt-btn', button: 'cv-btn', primaryButton: 'cv-btn cv-btn-primary', input: 'cv-input', select: 'cv-input', note: 'cv-note' },
     t: (_key, english) => t(english.replace(/\{(app|noun)\}/g, (_m, name: 'app' | 'noun') => WORDS[name])),
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },
     keyHeaders: authHeaders,
@@ -141,6 +141,7 @@ export function formnetDock(host: DockHost): DockAdapter<OwnKind> {
       }
       return out;
     },
+    install: async (kind, o) => record(await call<EngineTerminal>('/api/terminal/install', 'POST', { kind, cols: o.cols, rows: o.rows })),
     openSettings: () => host.openSettings(),
   };
 }
