@@ -327,3 +327,15 @@ The README's links moved to formai.tools on 2026-12-05; Help > FormNET Website s
 ## 2026-12-11 · The dock's Install buttons take the full button style
 
 The module's older buttons are given `classes.button` and `classes.primaryButton` together; 2.3.0's Install buttons (a missing program's More agents row, Claude Code's note) are given `primaryButton` alone. FormNET's `cv-btn-primary` only colours a `cv-btn`, so the Install buttons were drawn as bare text on the accent. The adapter's `primaryButton` is now `cv-btn cv-btn-primary`; the older buttons get `cv-btn` twice, which changes nothing. Seen in headless Chromium at 75, 100 and 150%.
+
+## 2026-12-11 · The smoke runs the same with proxy variables set
+
+`test_proxied_request_appears_with_detail` failed whenever the shell that ran the smoke had NO_PROXY naming 127.0.0.1 (most proxied setups do): the proxy answered 200 but no flow appeared. The server was not at fault. It never reads HTTP_PROXY, HTTPS_PROXY or NO_PROXY (its upstream is `FORMNET_UPSTREAM_PROXY` or Preferences), `upstreamActive.applies` keeps loopback and localhost off any upstream, and a server started with all three set records a request sent to its proxy port. The cause was `send_through_proxy`: urllib's `ProxyHandler` checks `proxy_bypass(host)` even for a proxy given to it, so a destination NO_PROXY names went straight to the target, around FormNET. It now sends the absolute-form GET on an `http.client` connection to the proxy port. With HTTP_PROXY set and NO_PROXY unset the smoke's own `urlopen` calls to 127.0.0.1 went to that outside proxy instead, so the `server` fixture installs an opener with no proxy for the module and restores the default after. The fixture also starts the server without HTTP_PROXY, HTTPS_PROXY, ALL_PROXY, NO_PROXY and FORMNET_UPSTREAM_PROXY (either case), so a caller's upstream setting cannot change what the smoke sees.
+
+Removed from `send_through_proxy`:
+
+```python
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy}))
+with opener.open(url, timeout=5) as res:
+    return int(res.status)
+```

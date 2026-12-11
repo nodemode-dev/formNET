@@ -26,6 +26,7 @@ from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 BINARY = ROOT / ("bin/formnet.exe" if os.name == "nt" else "bin/formnet")
+PROXY_VARS = {"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "FORMNET_UPSTREAM_PROXY"}
 
 
 def free_port() -> int:
@@ -67,7 +68,7 @@ def server():
     token = secrets.token_hex(16)
     with tempfile.TemporaryDirectory(prefix="formnet-window-") as data:
         env = {
-            **os.environ,
+            **{k: v for k, v in os.environ.items() if k.upper() not in PROXY_VARS},
             "FORMNET_DATA": data,
             "FORMNET_ADDR": f"127.0.0.1:{port}",
             "FORMNET_PROXY_ADDR": f"127.0.0.1:{proxy_port}",
@@ -80,6 +81,7 @@ def server():
             stderr=subprocess.PIPE,
             text=True,
         )
+        urllib.request.install_opener(urllib.request.build_opener(urllib.request.ProxyHandler({})))
         try:
             try:
                 wait_for(f"http://127.0.0.1:{port}/healthz")
@@ -90,6 +92,7 @@ def server():
                 raise
             yield {"url": f"http://127.0.0.1:{port}", "proxy": f"http://127.0.0.1:{proxy_port}", "token": token, "data": data, "claim": read_claim(proc)}
         finally:
+            urllib.request.install_opener(None)
             proc.terminate()
             try:
                 proc.wait(timeout=5)
@@ -118,9 +121,21 @@ def page(server):
 
 
 def send_through_proxy(proxy: str, url: str) -> int:
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy}))
-    with opener.open(url, timeout=5) as res:
+    """GET url as an absolute-form request on a connection to the proxy itself.
+
+    urllib's ProxyHandler skips a proxy given to it for any host NO_PROXY names
+    (127.0.0.1 among them in most setups), which sent the request around FormNET.
+    """
+    import http.client
+
+    conn = http.client.HTTPConnection(proxy.removeprefix("http://"), timeout=5)
+    try:
+        conn.request("GET", url)
+        res = conn.getresponse()
+        res.read()
         return int(res.status)
+    finally:
+        conn.close()
 
 
 @pytest.fixture(scope="session")
