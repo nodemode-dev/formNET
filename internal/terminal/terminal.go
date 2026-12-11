@@ -1,5 +1,5 @@
 // Package terminal is the engine side of the Form family's shared terminal
-// dock (module 2.3.0): a PTY per tab (ConPTY on Windows), started only when
+// dock (module 2.3.1): a PTY per tab (ConPTY on Windows), started only when
 // the page asks, attached over a WebSocket, and ended when its tab closes,
 // when no page has been attached to it for the reload window, and when the
 // server stops. It also answers the dock's agent program status through
@@ -21,7 +21,7 @@ import (
 )
 
 // Contract is the dock module version this engine implements.
-const Contract = "2.3.0"
+const Contract = "2.3.1"
 
 const (
 	scrollback = 256 * 1024

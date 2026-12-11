@@ -4,7 +4,7 @@ import { isMac } from './dom';
 import { t } from './i18n';
 import { terminalCapture } from './prefs';
 
-/** FormNET's side of the family's terminal dock (src/dock, module 2.3.0, copied unchanged from formvis): the adapter
+/** FormNET's side of the family's terminal dock (src/dock, module 2.3.1, copied unchanged from formvis): the adapter
  *  turns the module's calls into FormNET's /api/terminal routes and socket. Every route carries the run's token as a
  *  bearer header and the socket as ?token=, as the event stream does; the window key goes with both (session.ts). */
 export type OwnKind = 'antigravity' | 'grok';
