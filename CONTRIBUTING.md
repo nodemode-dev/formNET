@@ -104,6 +104,12 @@ on `main`, a maintainer cuts a `compile_vX.Y.Z` branch, and formcompiler
 (`nodemode-dev/formcompiler`) builds every platform and publishes them together. No
 push from a contributor starts a release.
 
+The version is written in the `Makefile` (`VERSION`, which the release build stamps
+into the binary), `web/package.json` and `web/package-lock.json`,
+`src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` and `src-tauri/tauri.conf.json`, the
+status badge at the top of the README (`Live - vX.Y.Z`) and the CHANGELOG; a release
+bumps all of them in one commit.
+
 ## Licensing
 
 FormNET is licensed under the Apache License, Version 2.0 ([LICENSE](LICENSE), SPDX
