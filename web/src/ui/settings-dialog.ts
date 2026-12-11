@@ -272,6 +272,7 @@ export class SettingsDialog extends Dialog {
   private refreshPanels(): void {
     const status = this.deps.store.get().status;
     this.storage.refresh(status);
+    this.about.refresh(status);
     this.https.refresh(status);
     this.root.refresh(status);
     this.passthrough.refresh(status);
