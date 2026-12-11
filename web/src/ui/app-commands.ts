@@ -10,13 +10,13 @@ import { dataApi } from '../api-data.ts';
 import { dataOf } from '../types-data.ts';
 import { copyAllAsCurl } from './curl-dialog';
 import { closeSession, importHar, openSession, saveSession } from './session-dialog';
-import { loadPrefs } from './prefs';
+import { lightOrDark, loadPrefs } from './prefs';
 import { UI_SCALE_MAX, UI_SCALE_MIN, readScale, setScale, syncScale, zoomIn, zoomOut, zoomReset } from './ui-scale';
 import { PREF_PAGES, type SettingsDialog } from './settings-dialog';
 import { showBreakpoints } from './breakpoint-dialog';
 import { trafficApi } from '../api-traffic.ts';
 import { trafficOf } from '../types-traffic.ts';
-import { readChoice, setTheme } from './themes';
+import { setTheme } from './themes';
 import { t } from './i18n';
 import { toast } from './toast';
 
@@ -119,7 +119,7 @@ export function registerCommands(d: CommandDeps): Commands {
     { id: 'zoom-in', label: 'Zoom In', keys: ['Mod+='], enabled: () => readScale() < UI_SCALE_MAX, run: () => void zoomIn() },
     { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], enabled: () => readScale() > UI_SCALE_MIN, run: () => void zoomOut() },
     { id: 'zoom-reset', label: 'Actual Size', keys: ['Mod+0'], enabled: () => readScale() !== 1, run: () => void zoomReset() },
-    { id: 'theme-toggle', label: 'Light or Dark', keys: ['Shift+Mod+L'], run: () => setTheme(readChoice().theme === 'light' ? 'studio' : 'light') },
+    { id: 'theme-toggle', label: 'Light or Dark', keys: ['Shift+Mod+L'], run: () => setTheme(lightOrDark()) },
     { id: 'menus-in-window', label: 'Menus in Window', enabled: () => isTauri() && isMac, checked: menusInWindow, run: () => {
       const on = !menusInWindow();
       store(MENUS_IN_WINDOW_KEY, on ? '1' : '0');

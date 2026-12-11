@@ -26,7 +26,7 @@
 .fn-chip:disabled { opacity: 0.45; cursor: default; }
 .cv-options .cv-btn.fn-flt-more { width: 132px; gap: var(--space-1); padding: 0 var(--space-2); }
 .fn-flt-more-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; }
-.fn-flt-count { flex: none; width: 18px; height: 16px; border-radius: var(--radius-pill); background: var(--accent-color); color: var(--text-on-accent); font-size: var(--fs-10); line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; visibility: hidden; }
+.fn-flt-count { flex: none; width: 18px; height: 16px; border-radius: var(--radius-pill); background: var(--accent-color); color: var(--accent-contrast); font-size: var(--fs-10); line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; visibility: hidden; }
 .fn-flt-pop { position: fixed; top: 0; left: 0; z-index: var(--z-menu); width: 340px; box-sizing: border-box; padding: var(--space-3); border: 1px solid var(--line-2); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-lg); color: var(--text-secondary); font-size: var(--fs-12); }
 .fn-flt-pop[hidden] { display: none; }
 .fn-flt-head { margin: 0 0 var(--space-2); color: var(--text-primary); font-weight: 600; }

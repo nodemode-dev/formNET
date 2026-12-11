@@ -17,7 +17,7 @@ import { SystemProxySection } from './panels/system-proxy';
 import { onEntryStatus, setEntry } from './desktop-entry';
 import { UpstreamSection } from './panels/upstream';
 import { MACHINE_SORTS, PREFIX, UI_FONT_SIZES, loadPrefs, savePrefs, type MachineSort, type Prefs, type UiFontSize } from './prefs';
-import { STORAGE_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme, themeSwatchesHtml } from './themes';
+import { STORAGE_KEY, THEMES, offeredThemes, readChoice, setAccent, setIntensity, setTheme, themeSwatchesHtml } from './themes';
 
 /** Edit > Preferences (Mod+,): the app builds one at start and shows it from the settings command. */
 export interface SettingsDeps { store: Store; onPrefs: (p: Prefs) => void }
@@ -64,8 +64,8 @@ export class SettingsDialog extends Dialog {
   private readonly menuEntry = el('<div hidden></div>');
   private readonly intensityRow = sliderRow('Accent intensity (%)', 0, 150, 5, (v) => setIntensity(v / 100), { def: 100 });
   private readonly themeAutoRow = checkRow('Match System Appearance', (v) => this.change({ themeAuto: v }));
-  private readonly themeLightRow = selectRow('Light theme', Object.entries(THEMES).filter(([, th]) => th.light).map(([k, th]) => [k, th.label] as const), (v) => this.change({ themeLight: v }));
-  private readonly themeDarkRow = selectRow('Dark theme', Object.entries(THEMES).filter(([, th]) => !th.light).map(([k, th]) => [k, th.label] as const), (v) => this.change({ themeDark: v }));
+  private readonly themeLightRow = selectRow('Light theme', offeredThemes().filter(([, th]) => th.light).map(([k, th]) => [k, th.label] as const), (v) => this.change({ themeLight: v }));
+  private readonly themeDarkRow = selectRow('Dark theme', offeredThemes().filter(([, th]) => !th.light).map(([k, th]) => [k, th.label] as const), (v) => this.change({ themeDark: v }));
   private readonly languageRow = selectRow('Language', languages(), (v) => { this.change({ language: v as Lang }); void setLanguage(v as Lang); });
   private readonly fontSizeRow = selectRow('Interface Text Size', UI_FONT_SIZES, (v) => this.change({ uiFontSize: v as UiFontSize }));
   private readonly sizeRow = selectRow('Interface size', [...UI_SCALE_PRESETS.map((p) => [String(p), `${Math.round(p * 100)}%`] as const), ['custom', 'Custom']], (v) => { if (v === 'custom') this.sizeCustom.input.focus(); else void setScale(Number(v)); });

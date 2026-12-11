@@ -1,4 +1,4 @@
-import { readChoice, setTheme } from './themes';
+import { THEMES, readChoice, setTheme } from './themes';
 import { isLang, type Lang } from './i18n/langs';
 
 /** Preferences that change how FormNET works, kept on this device under one key. Every one acts on something real:
@@ -41,7 +41,7 @@ export type UiFontSize = 'small' | 'default' | 'large' | 'larger';
 export const UI_FONT_SIZES: ReadonlyArray<readonly [UiFontSize, string]> = [['small', 'Small'], ['default', 'Default'], ['large', 'Large'], ['larger', 'Larger']];
 const UI_FONT_SCALE: Record<UiFontSize, number> = { small: 0.92, default: 1, large: 1.1, larger: 1.2 };
 
-export const DEFAULT_PREFS: Prefs = { language: 'en', autoShowHome: true, homeOnClear: false, liveFollows: true, maxRows: 500, confirmClear: true, showTooltips: true, animations: true, noticeSeconds: 0, uiFontSize: 'default', themeAuto: false, themeLight: 'light', themeDark: 'studio', favouriteThemes: [], machineSort: 'connections', dialogValues: {} };
+export const DEFAULT_PREFS: Prefs = { language: 'en', autoShowHome: true, homeOnClear: false, liveFollows: true, maxRows: 500, confirmClear: true, showTooltips: true, animations: true, noticeSeconds: 0, uiFontSize: 'default', themeAuto: false, themeLight: 'light', themeDark: 'form-dark', favouriteThemes: [], machineSort: 'connections', dialogValues: {} };
 
 /** Every key FormNET writes to localStorage starts with this, so Reset All Preferences can find them. */
 export const PREFIX = 'formnet.';
@@ -128,6 +128,12 @@ export function applyUiFontSize(p: Prefs): void {
   const k = UI_FONT_SCALE[p.uiFontSize], s = document.documentElement.style;
   for (const n of [9, 10, 11, 12, 13, 14, 16, 18]) { if (k === 1) s.removeProperty(`--fs-${n}`); else s.setProperty(`--fs-${n}`, `${Math.round(n * k * 10) / 10}px`); }
   if (k !== sizedK) { const first = sizedK === 0; sizedK = k; if (!first) document.dispatchEvent(new CustomEvent('nm:ui-settings-changed', { detail: { key: 'fontSize' } })); }
+}
+
+/** View > Light or Dark: the other theme of the pair chosen in Preferences (Match System Appearance's light and dark). */
+export function lightOrDark(): string {
+  const p = loadPrefs();
+  return THEMES[readChoice().theme]?.light ? p.themeDark : p.themeLight;
 }
 
 /** Preferences > Agents and Scripts: new terminal tabs get this run's proxy and root certificate in their environment,

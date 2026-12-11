@@ -11,7 +11,7 @@
 .fn-rules-seg { display: flex; flex-wrap: nowrap; gap: 2px; padding: 2px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--bg-primary); overflow: hidden; }
 .fn-rules-segbtn { flex: 1 1 0; min-width: 0; height: 26px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: var(--fs-12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .fn-rules-segbtn:hover { background: var(--bg-hover); color: var(--text-primary); }
-.fn-rules-segbtn.is-on { background: var(--accent-color); color: var(--text-on-accent); }
+.fn-rules-segbtn.is-on { background: var(--accent-color); color: var(--accent-contrast); }
 .fn-rules-box { position: relative; height: 300px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-primary); }
 .fn-rules-list { display: flex; flex-direction: column; padding: var(--space-1); }
 .fn-rules-list.is-off .fn-rule-text { opacity: 0.55; }
