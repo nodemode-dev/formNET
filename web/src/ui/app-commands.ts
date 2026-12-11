@@ -10,7 +10,8 @@ import { dataApi } from '../api-data.ts';
 import { dataOf } from '../types-data.ts';
 import { copyAllAsCurl } from './curl-dialog';
 import { closeSession, importHar, openSession, saveSession } from './session-dialog';
-import { UI_SCALES, autoUiScale, loadPrefs, setShellZoom, setUiScale, uiScaleChoice } from './prefs';
+import { loadPrefs } from './prefs';
+import { UI_SCALE_MAX, UI_SCALE_MIN, readScale, setScale, syncScale, zoomIn, zoomOut, zoomReset } from './ui-scale';
 import { PREF_PAGES, type SettingsDialog } from './settings-dialog';
 import { showBreakpoints } from './breakpoint-dialog';
 import { trafficApi } from '../api-traffic.ts';
@@ -44,28 +45,16 @@ function download(href: string, name: string): void {
 /** A text edit through the browser's own command; the macOS menu routes these to the shell's text_edit instead. */
 const edit = (name: string) => (): void => { document.execCommand(name); };
 
-const SCALES = UI_SCALES.map(([k]) => k).filter((k) => k !== 'auto').map(Number);
-const uiZoom = (): number => { const v = uiScaleChoice(); return v === 'auto' ? autoUiScale() : Number(v); };
-const cssZoom = (zoom: number): void => { const z = zoom === 1 ? '' : String(zoom); if (document.documentElement.style.zoom !== z) { document.documentElement.style.zoom = z; window.dispatchEvent(new Event('resize')); } };
-let shellZoomed: Promise<void> = Promise.resolve();
-/** Interface scale: CSS zoom in a browser; in the desktop app the web view's own zoom (the shell's ui_zoom). */
-export function applyUiZoom(): void {
-  if (!isTauri()) { cssZoom(uiZoom()); return; }
-  shellZoomed = shellZoomed.then(async () => {
-    try {
-      const { invoke } = await import('@tauri-apps/api/core');
-      const held = Number(await invoke('ui_zoom', { factor: null })) || 1;
-      setShellZoom(held);
-      const want = uiZoom();
-      if (want !== held) setShellZoom(Number(await invoke('ui_zoom', { factor: want })) || want);
-      cssZoom(1);
-    } catch { setShellZoom(1); cssZoom(uiZoom()); }
-  });
+const OLD_SCALE_KEY = 'formnet.uiZoom';
+/** The older Interface Scale (formnet.uiZoom, Auto or 80 to 200%) carries over once into the family's interface size; Auto
+ *  becomes the size it picked for this display. Then the shell's saved size and the page's copy agree. */
+export async function startScale(): Promise<void> {
+  let old: string | null = null;
+  try { old = localStorage.getItem(OLD_SCALE_KEY); localStorage.removeItem(OLD_SCALE_KEY); } catch { old = null; }
+  const auto = (): number => ((window.devicePixelRatio || 1) > 1.01 ? 1 : (screen.width || 0) >= 3800 ? 2 : (screen.width || 0) >= 3000 ? 1.5 : 1);
+  const carried = old === null ? Number.NaN : old === 'auto' ? auto() : Number(old);
+  try { await (Number.isFinite(carried) && carried !== 1 ? setScale(carried) : syncScale()); } catch { /* the size stays as the shell applied it */ }
 }
-const stepZoom = (by: number): void => {
-  const at = SCALES.indexOf(uiZoom()), next = SCALES[Math.max(0, Math.min(SCALES.length - 1, (at < 0 ? SCALES.indexOf(1) : at) + by))];
-  setUiScale(String(next));
-};
 
 /** Every command the menus, the keys, the title bar and Home run, by id. */
 export function registerCommands(d: CommandDeps): Commands {
@@ -127,9 +116,9 @@ export function registerCommands(d: CommandDeps): Commands {
       if (!d.dock.isOpen()) d.dock.toggle(true, 'none');
       void d.dock.install(kind);
     } })),
-    { id: 'zoom-in', label: 'Zoom In', keys: ['Mod+='], enabled: () => uiZoom() < SCALES[SCALES.length - 1], run: () => stepZoom(1) },
-    { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], enabled: () => uiZoom() > SCALES[0], run: () => stepZoom(-1) },
-    { id: 'zoom-reset', label: 'Actual Size', keys: ['Mod+0'], enabled: () => uiZoom() !== 1, run: () => setUiScale('1') },
+    { id: 'zoom-in', label: 'Zoom In', keys: ['Mod+='], enabled: () => readScale() < UI_SCALE_MAX, run: () => void zoomIn() },
+    { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], enabled: () => readScale() > UI_SCALE_MIN, run: () => void zoomOut() },
+    { id: 'zoom-reset', label: 'Actual Size', keys: ['Mod+0'], enabled: () => readScale() !== 1, run: () => void zoomReset() },
     { id: 'theme-toggle', label: 'Light or Dark', keys: ['Shift+Mod+L'], run: () => setTheme(readChoice().theme === 'light' ? 'studio' : 'light') },
     { id: 'menus-in-window', label: 'Menus in Window', enabled: () => isTauri() && isMac, checked: menusInWindow, run: () => {
       const on = !menusInWindow();

@@ -171,6 +171,8 @@ export const nb: Record<string, string> = {
   "Hosts view": "Vertsvisning",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Intensiteten bestemmer hvor sterkt aksenten farger det den markerer; 100 % er designets.",
   "Interface Scale": "Grensesnittskala",
+  "Interface size": "Grensesnittstørrelse",
+  "Custom size (%)": "Egendefinert størrelse (%)",
   "Interface Text Size": "Tekststørrelse i grensesnittet",
   "Label": "Etikett",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Etiketter kommer fra en kort liste over bredt dokumenterte tredjeparter og er lesehjelp, ikke vurderinger. En vert uten etikett står rett og slett ikke på listen.",

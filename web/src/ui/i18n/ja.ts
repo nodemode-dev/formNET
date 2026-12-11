@@ -172,6 +172,8 @@ export const ja: Record<string, string> = {
   "Hosts view": "ホストビュー",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "強さは、アクセントが示す部分をどれだけ強く色付けするかを決めます。100% がデザイン本来の値です。",
   "Interface Scale": "インターフェイスの拡大率",
+  "Interface size": "インターフェイスのサイズ",
+  "Custom size (%)": "カスタムサイズ (%)",
   "Interface Text Size": "インターフェイスの文字サイズ",
   "Label": "ラベル",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "ラベルは広く知られたサードパーティの短いリストに基づくもので、読むための目安であり判定ではありません。ラベルのないホストは単にリストに載っていないだけです。",

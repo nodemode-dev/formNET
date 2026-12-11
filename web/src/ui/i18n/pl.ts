@@ -171,6 +171,8 @@ export const pl: Record<string, string> = {
   "Hosts view": "Widok hostów",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Intensywność określa, jak mocno akcent barwi to, co oznacza; 100% to wartość projektu.",
   "Interface Scale": "Skala interfejsu",
+  "Interface size": "Rozmiar interfejsu",
+  "Custom size (%)": "Własny rozmiar (%)",
   "Interface Text Size": "Rozmiar tekstu interfejsu",
   "Label": "Etykieta",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Etykiety pochodzą z krótkiej listy szeroko udokumentowanych podmiotów trzecich i są pomocą w czytaniu, a nie oceną. Host bez etykiety po prostu nie znajduje się na liście.",

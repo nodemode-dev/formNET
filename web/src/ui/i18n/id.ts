@@ -172,6 +172,8 @@ export const id: Record<string, string> = {
   "Hosts view": "Tampilan Host",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Intensitas menentukan seberapa kuat aksen mewarnai apa yang ditandainya; 100% adalah bawaan desain.",
   "Interface Scale": "Skala Antarmuka",
+  "Interface size": "Ukuran Antarmuka",
+  "Custom size (%)": "Ukuran kustom (%)",
   "Interface Text Size": "Ukuran Teks Antarmuka",
   "Label": "Label",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Label berasal dari daftar singkat pihak ketiga yang terdokumentasi luas dan hanya alat bantu baca, bukan penilaian. Host tanpa label berarti tidak ada di daftar.",

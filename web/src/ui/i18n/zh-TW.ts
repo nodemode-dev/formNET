@@ -172,6 +172,8 @@ export const zhTW: Record<string, string> = {
   "Hosts view": "主機檢視",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "強度決定強調色為其所標記內容上色的程度；100% 為設計預設值。",
   "Interface Scale": "介面縮放比例",
+  "Interface size": "介面大小",
+  "Custom size (%)": "自訂大小 (%)",
   "Interface Text Size": "介面文字大小",
   "Label": "標籤",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "標籤來自一份簡短的清單，內容皆為廣泛有文件記載的第三方，僅供輔助閱讀，並非評斷。沒有標籤的主機只是不在清單中。",

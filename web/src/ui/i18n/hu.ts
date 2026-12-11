@@ -171,6 +171,8 @@ export const hu: Record<string, string> = {
   "Hosts view": "Gazdagépek nézet",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Az erősség azt szabályozza, mennyire színezi át a kiemelés azt, amit megjelöl; a 100% a terv szerinti érték.",
   "Interface Scale": "Felület méretezése",
+  "Interface size": "Felület mérete",
+  "Custom size (%)": "Egyéni méret (%)",
   "Interface Text Size": "Felület szövegmérete",
   "Label": "Címke",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "A címkék a széles körben dokumentált harmadik felek rövid listájából származnak, és olvasási segédletek, nem ítéletek. A címke nélküli gazdagép egyszerűen nincs rajta a listán.",

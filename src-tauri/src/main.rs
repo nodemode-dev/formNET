@@ -11,7 +11,6 @@ mod traffic_lights;
 mod ui_scale;
 #[cfg(windows)]
 mod win_job;
-mod zoom;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -48,7 +47,6 @@ const PAGE_PERMISSIONS: &[&str] = &[
     "allow-set-window-title",
     "allow-app-ready",
     "allow-text-edit",
-    "allow-ui-zoom",
     "allow-desktop-entry-status",
     "allow-desktop-entry-set",
     "allow-ui-scale-get",
@@ -447,7 +445,6 @@ fn main() {
             stopped: Arc::new(AtomicBool::new(false)),
             quitting: AtomicBool::new(false),
         })
-        .manage(zoom::Zoom(Mutex::new(1.0)))
         .on_page_load(|webview, payload| {
             if webview.label() == "main" && matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
                 ui_scale::apply(webview);
@@ -470,7 +467,6 @@ fn main() {
             traffic_lights::set_window_title,
             reveal::app_ready,
             text_edit::text_edit,
-            zoom::ui_zoom,
             desktop_entry_status,
             desktop_entry_set,
             ui_scale::ui_scale_get,

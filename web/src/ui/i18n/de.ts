@@ -171,6 +171,8 @@ export const de: Record<string, string> = {
   "Hosts view": "Hosts-Ansicht",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Die Intensität legt fest, wie stark der Akzent einfärbt, was er markiert; 100 % entspricht dem Design.",
   "Interface Scale": "Skalierung der Oberfläche",
+  "Interface size": "Größe der Oberfläche",
+  "Custom size (%)": "Eigene Größe (%)",
   "Interface Text Size": "Textgröße der Oberfläche",
   "Label": "Kennzeichnung",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Kennzeichnungen stammen aus einer kurzen Liste breit dokumentierter Drittanbieter und sind Lesehilfen, keine Urteile. Ein Host ohne Kennzeichnung steht einfach nicht auf der Liste.",

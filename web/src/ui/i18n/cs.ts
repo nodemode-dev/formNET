@@ -171,6 +171,8 @@ export const cs: Record<string, string> = {
   "Hosts view": "Zobrazení hostitelů",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Intenzita určuje, jak silně akcent zbarvuje to, co označuje; 100 % odpovídá návrhu.",
   "Interface Scale": "Měřítko rozhraní",
+  "Interface size": "Velikost rozhraní",
+  "Custom size (%)": "Vlastní velikost (%)",
   "Interface Text Size": "Velikost textu rozhraní",
   "Label": "Štítek",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Štítky pocházejí z krátkého seznamu široce zdokumentovaných třetích stran a jsou pomůckou při čtení, nikoli soudem. Hostitel bez štítku prostě na seznamu není.",

@@ -171,6 +171,8 @@ export const uk: Record<string, string> = {
   "Hosts view": "Перегляд хостів",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Інтенсивність задає, наскільки сильно акцент підфарбовує те, що позначає; 100% відповідає задуму дизайну.",
   "Interface Scale": "Масштаб інтерфейсу",
+  "Interface size": "Розмір інтерфейсу",
+  "Custom size (%)": "Власний розмір (%)",
   "Interface Text Size": "Розмір тексту інтерфейсу",
   "Label": "Мітка",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Мітки беруться з короткого списку широко задокументованих сторонніх сервісів і допомагають читати, а не виносять оцінок. Хост без мітки просто не входить до списку.",

@@ -172,6 +172,8 @@ export const hi: Record<string, string> = {
   "Hosts view": "होस्ट दृश्य",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "तीव्रता तय करती है कि एक्सेंट जिसे चिह्नित करता है उसे कितना गहरा रंगे; 100% डिज़ाइन का मूल मान है।",
   "Interface Scale": "इंटरफ़ेस का पैमाना",
+  "Interface size": "इंटरफ़ेस का आकार",
+  "Custom size (%)": "कस्टम आकार (%)",
   "Interface Text Size": "इंटरफ़ेस टेक्स्ट का आकार",
   "Label": "लेबल",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "लेबल व्यापक रूप से प्रलेखित तृतीय पक्षों की एक छोटी सूची से आते हैं और पढ़ने में मदद के लिए हैं, निर्णय नहीं। बिना लेबल वाला होस्ट बस सूची में नहीं है।",

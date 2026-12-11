@@ -171,6 +171,8 @@ export const es: Record<string, string> = {
   "Hosts view": "Vista Hosts",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "La intensidad define con cuánta fuerza el acento tiñe lo que marca; 100 % es la del diseño.",
   "Interface Scale": "Escala de la interfaz",
+  "Interface size": "Tamaño de la interfaz",
+  "Custom size (%)": "Tamaño personalizado (%)",
   "Interface Text Size": "Tamaño del texto de la interfaz",
   "Label": "Etiqueta",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Las etiquetas vienen de una lista breve de terceros ampliamente documentados y ayudan a leer, no son juicios. Un host sin etiqueta simplemente no está en la lista.",

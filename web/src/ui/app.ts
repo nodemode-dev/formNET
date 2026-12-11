@@ -6,7 +6,8 @@ import { flowsView } from './flows-view.ts';
 import { hostsView } from './hosts-view.ts';
 import { machineView } from './machine-view.ts';
 import { setupView } from './setup-view.ts';
-import { applyUiZoom, registerCommands } from './app-commands';
+import { registerCommands, startScale } from './app-commands';
+import { UI_SCALE_EVENT, scaleChord } from './ui-scale';
 import { menus } from './app-menus';
 import { Dock } from '../dock/dock';
 import { CaptionButtons } from './caption-buttons';
@@ -22,7 +23,7 @@ import { MenuBar } from './menu';
 import { NativeMenus, wantsNativeMenus } from './native-menu';
 import { installNumberFields } from './number-fields';
 import { OptionsBar, viewTab } from './options-bar';
-import { UI_SCALE_EVENT, applyUiPrefs, loadPrefs, type Prefs } from './prefs';
+import { applyUiPrefs, loadPrefs, type Prefs } from './prefs';
 import { SettingsDialog } from './settings-dialog';
 import { StatusBar } from './status';
 import { TitleTools } from './titlebar-tools';
@@ -131,6 +132,7 @@ export function startApp(store: Store, onLost: () => void): void {
     const inField = !!target?.closest('input, textarea, select, [contenteditable="true"]');
     if (e.key === '/' && !inField && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); commands.run('find'); return; }
     if (inField) return;
+    if (scaleChord(e)) { e.preventDefault(); return; }
     const cmd = commands.forEvent(e);
     if (!cmd || /^(undo|redo|cut|copy|paste|select-all)$/.test(cmd.id)) return;
     e.preventDefault();
@@ -141,8 +143,8 @@ export function startApp(store: Store, onLost: () => void): void {
   const prefs = loadPrefs();
   store.update({ maxRows: prefs.maxRows, machineSort: prefs.machineSort, live: prefs.liveFollows });
   applyUiPrefs(prefs);
-  applyUiZoom();
-  window.addEventListener(UI_SCALE_EVENT, applyUiZoom);
+  void startScale();
+  document.addEventListener(UI_SCALE_EVENT, () => { if (!('__TAURI_INTERNALS__' in window)) window.dispatchEvent(new Event('resize')); native?.refresh(); syncChrome(); });
   document.title = 'FormNET';
   if ('__TAURI_INTERNALS__' in window) void import('@tauri-apps/api/core').then((m) => m.invoke('set_window_title', { title: 'FormNET' })).catch(() => undefined);
   void announceEntry();

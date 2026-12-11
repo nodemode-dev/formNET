@@ -172,6 +172,8 @@ export const ko: Record<string, string> = {
   "Hosts view": "호스트 보기",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "강도는 강조 색상이 표시하는 부분을 얼마나 진하게 물들일지 정합니다. 100%가 디자인 기본값입니다.",
   "Interface Scale": "인터페이스 배율",
+  "Interface size": "인터페이스 크기",
+  "Custom size (%)": "사용자 지정 크기(%)",
   "Interface Text Size": "인터페이스 글자 크기",
   "Label": "레이블",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "레이블은 널리 문서화된 제3자의 짧은 목록에서 가져온 것으로, 읽기 도우미일 뿐 판단이 아닙니다. 레이블이 없는 호스트는 단지 목록에 없을 뿐입니다.",

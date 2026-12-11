@@ -172,6 +172,8 @@ export const vi: Record<string, string> = {
   "Hosts view": "Chế độ xem host",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Cường độ đặt mức màu nhấn tô lên những gì nó đánh dấu; 100% là mặc định của thiết kế.",
   "Interface Scale": "Tỷ lệ giao diện",
+  "Interface size": "Kích thước giao diện",
+  "Custom size (%)": "Kích thước tùy chỉnh (%)",
   "Interface Text Size": "Cỡ chữ giao diện",
   "Label": "Nhãn",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Nhãn đến từ một danh sách ngắn các bên thứ ba được ghi chép rộng rãi và chỉ là gợi ý đọc, không phải đánh giá. Host không có nhãn đơn giản là không có trong danh sách.",

@@ -172,6 +172,8 @@ export const el: Record<string, string> = {
   "Hosts view": "Προβολή hosts",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Η ένταση ορίζει πόσο έντονα η έμφαση χρωματίζει ό,τι επισημαίνει. Το 100% είναι αυτό του σχεδιασμού.",
   "Interface Scale": "Κλίμακα περιβάλλοντος",
+  "Interface size": "Μέγεθος περιβάλλοντος",
+  "Custom size (%)": "Προσαρμοσμένο μέγεθος (%)",
   "Interface Text Size": "Μέγεθος κειμένου περιβάλλοντος",
   "Label": "Ετικέτα",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Οι ετικέτες προέρχονται από μια σύντομη λίστα ευρέως τεκμηριωμένων τρίτων και είναι βοηθήματα ανάγνωσης, όχι κρίσεις. Ένα host χωρίς ετικέτα απλώς δεν βρίσκεται στη λίστα.",

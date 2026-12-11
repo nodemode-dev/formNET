@@ -172,6 +172,8 @@ export const srLatn: Record<string, string> = {
   "Hosts view": "Prikaz hostova",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Intenzitet određuje koliko jako akcent boji ono što označava; 100% je vrednost dizajna.",
   "Interface Scale": "Razmera interfejsa",
+  "Interface size": "Veličina interfejsa",
+  "Custom size (%)": "Prilagođena veličina (%)",
   "Interface Text Size": "Veličina teksta interfejsa",
   "Label": "Oznaka",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Oznake potiču sa kratke liste dobro dokumentovanih trećih strana i pomoć su pri čitanju, a ne procene. Host bez oznake jednostavno nije na listi.",

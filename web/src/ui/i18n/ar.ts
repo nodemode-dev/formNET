@@ -172,6 +172,8 @@ export const ar: Record<string, string> = {
   "Hosts view": "عرض المضيفات",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "تحدد الشدة مدى تلوين اللون المميز لما يشير إليه؛ و100% هي قيمة التصميم.",
   "Interface Scale": "مقياس الواجهة",
+  "Interface size": "حجم الواجهة",
+  "Custom size (%)": "حجم مخصص (%)",
   "Interface Text Size": "حجم نص الواجهة",
   "Label": "التسمية",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "تأتي التسميات من قائمة قصيرة لجهات خارجية موثقة على نطاق واسع، وهي للمساعدة على القراءة وليست أحكامًا. المضيف بلا تسمية ببساطة ليس في القائمة.",

@@ -3,7 +3,8 @@ import { Dialog, confirmAction } from './dialogs';
 import { el, q, setClass, setHidden, setText, setValue } from './dom';
 import { icon } from './icons';
 import { languages, onLanguage, setLanguage, t, type Lang } from './i18n';
-import { checkRow, labelText, selectRow, sliderRow, tf } from './panels/controls';
+import { checkRow, labelText, numberRow, selectRow, sliderRow, tf } from './panels/controls';
+import { UI_SCALE_EVENT, UI_SCALE_PRESETS, readScale, setScale } from './ui-scale';
 import { AgentsSection } from './panels/agents';
 import { HttpsSection, PassthroughSection, ProxySection, RootSection } from './panels/capture';
 import { StorageSection } from './panels/storage';
@@ -15,7 +16,7 @@ import type { RuleActionType } from '../types-traffic';
 import { SystemProxySection } from './panels/system-proxy';
 import { onEntryStatus, setEntry } from './desktop-entry';
 import { UpstreamSection } from './panels/upstream';
-import { MACHINE_SORTS, PREFIX, UI_FONT_SIZES, UI_SCALES, loadPrefs, savePrefs, setUiScale, uiScaleChoice, type MachineSort, type Prefs, type UiFontSize } from './prefs';
+import { MACHINE_SORTS, PREFIX, UI_FONT_SIZES, loadPrefs, savePrefs, type MachineSort, type Prefs, type UiFontSize } from './prefs';
 import { STORAGE_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme, themeSwatchesHtml } from './themes';
 
 /** Edit > Preferences (Mod+,): the app builds one at start and shows it from the settings command. */
@@ -67,7 +68,8 @@ export class SettingsDialog extends Dialog {
   private readonly themeDarkRow = selectRow('Dark theme', Object.entries(THEMES).filter(([, th]) => !th.light).map(([k, th]) => [k, th.label] as const), (v) => this.change({ themeDark: v }));
   private readonly languageRow = selectRow('Language', languages(), (v) => { this.change({ language: v as Lang }); void setLanguage(v as Lang); });
   private readonly fontSizeRow = selectRow('Interface Text Size', UI_FONT_SIZES, (v) => this.change({ uiFontSize: v as UiFontSize }));
-  private readonly scaleRow = selectRow('Interface Scale', UI_SCALES, (v) => setUiScale(v));
+  private readonly sizeRow = selectRow('Interface size', [...UI_SCALE_PRESETS.map((p) => [String(p), `${Math.round(p * 100)}%`] as const), ['custom', 'Custom']], (v) => { if (v === 'custom') this.sizeCustom.input.focus(); else void setScale(Number(v)); });
+  private readonly sizeCustom = numberRow('Custom size (%)', 50, 200, 1, () => undefined);
   private readonly animationsRow = checkRow('Enable animations', (v) => this.change({ animations: v }));
   private readonly noticeSecondsRow = sliderRow('Notice stays (seconds, 0 is automatic)', 0, 30, 1, (v) => this.change({ noticeSeconds: v }), { def: 0 });
   private readonly tooltipsRow = checkRow('Show Tool Tips', (v) => this.change({ showTooltips: v }));
@@ -113,6 +115,8 @@ export class SettingsDialog extends Dialog {
     };
     const nt = (text: string): HTMLElement => { const p = el('<p class="cv-note"></p>'); setText(p, t(text)); onLanguage(() => setText(p, t(text))); return p; };
     const cols = (...content: HTMLElement[]): HTMLElement => { const c = el('<div class="cv-prefs-cols"></div>'); c.append(...content); return c; };
+    this.sizeCustom.input.addEventListener('change', () => { const v = this.sizeCustom.input.valueAsNumber; if (Number.isFinite(v)) void setScale(v / 100); });
+    document.addEventListener(UI_SCALE_EVENT, () => this.paintSize());
     this.menuEntry.append(this.menuEntryRow.el, nt('When FormNET runs as an AppImage, it adds itself to your applications menu with its icon. Turn this off to remove it.'));
     onEntryStatus((s) => { setHidden(this.menuEntry, !s.appimage); this.menuEntryRow.set(s.enabled); });
     const add = (name: string, ...content: HTMLElement[]): void => {
@@ -144,7 +148,7 @@ export class SettingsDialog extends Dialog {
       void confirmAction('Reset all preferences?', 'Every preference of this window goes back to how FormNET comes; the recording, the root certificate and the server\'s settings are kept. FormNET reloads.', 'Reset', true).then((ok) => {
         if (!ok) return;
         for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX) || k === STORAGE_KEY) localStorage.removeItem(k);
-        location.reload();
+        void setScale(1).catch(() => 1).then(() => location.reload());
       });
     });
     add('General',
@@ -155,7 +159,7 @@ export class SettingsDialog extends Dialog {
       grp('About', this.about.el));
     add('Interface',
       grp('Theme', themes, nt('Right-click a theme to favorite it. Theme and accent are shared with NodeMode on this device.'), this.themeAutoRow.el, cols(this.themeLightRow.el, this.themeDarkRow.el), nt('Match System Appearance switches between the light and dark theme chosen here when the appearance of the computer changes; a theme picked by hand stays until the next change of a preference or of the appearance.'), accentRow, this.intensityRow.el, nt('Intensity sets how strongly the accent tints what it marks; 100% is the design\'s.')),
-      grp('Language, Text and Scale', this.languageRow.el, nt('The language of the whole interface. Host names, paths, headers and bodies stay as the programs sent them.'), cols(this.fontSizeRow.el, this.scaleRow.el), nt('Text size scales the interface\'s text; scale zooms the whole window.')),
+      grp('Language, Text and Scale', this.languageRow.el, nt('The language of the whole interface. Host names, paths, headers and bodies stay as the programs sent them.'), this.fontSizeRow.el, cols(this.sizeRow.el, this.sizeCustom.el), nt('Text size scales the interface\'s text; scale zooms the whole window.')),
       grp('Motion and Notices', this.animationsRow.el, this.noticeSecondsRow.el, this.tooltipsRow.el));
     add('Capture',
       grp('System Proxy', this.sysproxy.el),
@@ -244,7 +248,7 @@ export class SettingsDialog extends Dialog {
     this.themeDarkRow.set(this.prefs.themeDark);
     this.languageRow.set(this.prefs.language);
     this.fontSizeRow.set(this.prefs.uiFontSize);
-    this.scaleRow.set(uiScaleChoice());
+    this.paintSize();
     this.animationsRow.set(this.prefs.animations);
     this.noticeSecondsRow.set(this.prefs.noticeSeconds);
     this.tooltipsRow.set(this.prefs.showTooltips);
@@ -257,6 +261,12 @@ export class SettingsDialog extends Dialog {
     this.open();
     if (section && this.sections.has(section)) this.scrollToSection(section, 'auto');
     this.queueWire();
+  }
+
+  private paintSize(): void {
+    const s = readScale();
+    this.sizeRow.set((UI_SCALE_PRESETS as readonly number[]).includes(s) ? String(s) : 'custom');
+    this.sizeCustom.set(Math.round(s * 100));
   }
 
   private refreshPanels(): void {

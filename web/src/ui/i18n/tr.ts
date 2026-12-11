@@ -172,6 +172,8 @@ export const tr: Record<string, string> = {
   "Hosts view": "Host görünümü",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Yoğunluk, vurgunun işaretlediği şeyi ne kadar güçlü renklendireceğini belirler; %100 tasarımın kendi değeridir.",
   "Interface Scale": "Arayüz Ölçeği",
+  "Interface size": "Arayüz Boyutu",
+  "Custom size (%)": "Özel boyut (%)",
   "Interface Text Size": "Arayüz Metin Boyutu",
   "Label": "Etiket",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Etiketler, geniş biçimde belgelenmiş üçüncü tarafların kısa bir listesinden gelir ve okuma yardımcılarıdır, yargı değildir. Etiketsiz bir host yalnızca listede yoktur.",

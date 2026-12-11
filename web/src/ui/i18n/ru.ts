@@ -172,6 +172,8 @@ export const ru: Record<string, string> = {
   "Hosts view": "Вид «Хосты»",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Интенсивность задаёт, насколько сильно акцент окрашивает то, что выделяет; 100 % соответствует дизайну.",
   "Interface Scale": "Масштаб интерфейса",
+  "Interface size": "Размер интерфейса",
+  "Custom size (%)": "Свой размер (%)",
   "Interface Text Size": "Размер текста интерфейса",
   "Label": "Метка",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Метки берутся из короткого списка широко описанных сторонних сервисов и помогают читать, а не выносят оценку. Хоста без метки просто нет в списке.",

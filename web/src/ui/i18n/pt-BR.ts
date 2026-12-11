@@ -172,6 +172,8 @@ export const ptBR: Record<string, string> = {
   "Hosts view": "Visualização Hosts",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "A intensidade define o quanto o destaque tinge o que marca; 100% é a do design.",
   "Interface Scale": "Escala da interface",
+  "Interface size": "Tamanho da interface",
+  "Custom size (%)": "Tamanho personalizado (%)",
   "Interface Text Size": "Tamanho do texto da interface",
   "Label": "Rótulo",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Os rótulos vêm de uma lista curta de terceiros amplamente documentados e ajudam na leitura, não são julgamentos. Um host sem rótulo simplesmente não está na lista.",

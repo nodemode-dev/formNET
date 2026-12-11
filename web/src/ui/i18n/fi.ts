@@ -171,6 +171,8 @@ export const fi: Record<string, string> = {
   "Hosts view": "Isäntänäkymä",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Voimakkuus määrää, kuinka vahvasti korostus sävyttää merkitsemäänsä; 100 % on suunnittelun mukainen.",
   "Interface Scale": "Käyttöliittymän mittakaava",
+  "Interface size": "Käyttöliittymän koko",
+  "Custom size (%)": "Mukautettu koko (%)",
   "Interface Text Size": "Käyttöliittymän tekstikoko",
   "Label": "Tunniste",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Tunnisteet tulevat lyhyestä luettelosta laajasti dokumentoituja kolmansia osapuolia, ja ne ovat lukuapua, eivät arvioita. Isäntä, jolla ei ole tunnistetta, ei yksinkertaisesti ole luettelossa.",

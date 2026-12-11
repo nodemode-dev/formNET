@@ -172,6 +172,8 @@ export const th: Record<string, string> = {
   "Hosts view": "มุมมองโฮสต์",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "ความเข้มกำหนดว่าสีเน้นจะแต่งสีสิ่งที่มันทำเครื่องหมายไว้มากเพียงใด 100% คือค่าของดีไซน์",
   "Interface Scale": "มาตราส่วนอินเทอร์เฟซ",
+  "Interface size": "ขนาดอินเทอร์เฟซ",
+  "Custom size (%)": "ขนาดกำหนดเอง (%)",
   "Interface Text Size": "ขนาดข้อความอินเทอร์เฟซ",
   "Label": "ป้ายกำกับ",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "ป้ายกำกับมาจากรายการสั้น ๆ ของบุคคลที่สามที่มีเอกสารเผยแพร่กว้างขวาง และเป็นเพียงตัวช่วยอ่าน ไม่ใช่การตัดสิน โฮสต์ที่ไม่มีป้ายกำกับเพียงแต่ไม่อยู่ในรายการ",

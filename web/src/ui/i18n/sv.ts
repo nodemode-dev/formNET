@@ -171,6 +171,8 @@ export const sv: Record<string, string> = {
   "Hosts view": "Värdvy",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "Intensiteten styr hur starkt accenten färgar det den markerar; 100 % är designens.",
   "Interface Scale": "Gränssnittsskala",
+  "Interface size": "Gränssnittets storlek",
+  "Custom size (%)": "Anpassad storlek (%)",
   "Interface Text Size": "Textstorlek i gränssnittet",
   "Label": "Etikett",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "Etiketter kommer från en kort lista över allmänt dokumenterade tredje parter och är läshjälp, inte bedömningar. En värd utan etikett finns helt enkelt inte på listan.",

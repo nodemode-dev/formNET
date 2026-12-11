@@ -172,6 +172,8 @@ export const zhCN: Record<string, string> = {
   "Hosts view": "主机视图",
   "Intensity sets how strongly the accent tints what it marks; 100% is the design's.": "强度决定强调色对所标记内容的着色深浅；100% 为设计默认值。",
   "Interface Scale": "界面缩放",
+  "Interface size": "界面大小",
+  "Custom size (%)": "自定义大小 (%)",
   "Interface Text Size": "界面文字大小",
   "Label": "标签",
   "Labels come from a short list of widely documented third parties and are reading aids, not judgements. An unlabelled host is simply not on the list.": "标签来自一份广为人知的第三方简短列表，仅供阅读参考，并非评判。没有标签的主机只是不在列表中。",
