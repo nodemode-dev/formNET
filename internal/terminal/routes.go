@@ -112,8 +112,8 @@ func (m *Manager) handleOpen(w http.ResponseWriter, r *http.Request) {
 	cols, rows := clamp(in.Cols, 10, 500, 100), clamp(in.Rows, 4, 200, 30)
 	if in.Kind == "claude" && in.Resume == "" && !in.Fresh {
 		if s := m.runningClaude(in.Capture); s != nil {
-			if in.Prompt != "" {
-				s.write([]byte(in.Prompt + "\r"))
+			if p := strings.TrimSpace(in.Prompt); p != "" {
+				s.write(paste(p))
 			}
 			reply(w, http.StatusOK, s.snapshot())
 			return

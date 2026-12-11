@@ -319,3 +319,7 @@ The family's rule gives every Home FormDeck's side panel header: the app's mark,
 ## 2026-12-11 · The development client moves to 5186
 
 The family's rule: no two Form apps use the same port. FormSurface's window already used 5176, so FormNET's development client (`npm run dev`, `vite.config.ts` `server.port`, still `strictPort` and loopback only) now serves on 5186; the README says so. The 2026-11-22 entry above (vite dev server pinned) names the old port as it was then. The server (8760) and the proxy (8761) keep their ports: FormSocial moved off them. Nothing a person saved holds the development port, so no setting needs rewriting.
+
+## 2026-12-11 · Help > FormNET Website on formai.tools
+
+The README's links moved to formai.tools on 2026-12-05; Help > FormNET Website still opened formai.studio. It opens https://formai.tools/apps/formnet/ now.
