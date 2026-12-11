@@ -97,7 +97,7 @@ export function formnetDock(host: DockHost): DockAdapter<OwnKind> {
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
     passKey: (e) => e.key === 'F1' || (mod(e) && !e.altKey && e.key === ','),
     tabs: () => ({ builtin: offered }),
-    classes: { iconButton: 'cv-tt-btn', button: 'cv-btn', primaryButton: 'cv-btn-primary', input: 'cv-input', select: 'cv-input', note: 'cv-note' },
+    classes: { iconButton: 'cv-tt-btn', button: 'cv-btn', primaryButton: 'cv-btn cv-btn-primary', input: 'cv-input', select: 'cv-input', note: 'cv-note' },
     t: (_key, english) => t(english.replace(/\{(app|noun)\}/g, (_m, name: 'app' | 'noun') => WORDS[name])),
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },
     keyHeaders: authHeaders,

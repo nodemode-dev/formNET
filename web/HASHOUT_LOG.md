@@ -323,3 +323,7 @@ The family's rule: no two Form apps use the same port. FormSurface's window alre
 ## 2026-12-11 · Help > FormNET Website on formai.tools
 
 The README's links moved to formai.tools on 2026-12-05; Help > FormNET Website still opened formai.studio. It opens https://formai.tools/apps/formnet/ now.
+
+## 2026-12-11 · The dock's Install buttons take the full button style
+
+The module's older buttons are given `classes.button` and `classes.primaryButton` together; 2.3.0's Install buttons (a missing program's More agents row, Claude Code's note) are given `primaryButton` alone. FormNET's `cv-btn-primary` only colours a `cv-btn`, so the Install buttons were drawn as bare text on the accent. The adapter's `primaryButton` is now `cv-btn cv-btn-primary`; the older buttons get `cv-btn` twice, which changes nothing. Seen in headless Chromium at 75, 100 and 150%.
