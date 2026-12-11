@@ -221,3 +221,13 @@ The audit of the form family's MCP servers found that `formnet mcp` used the win
 `internal/terminal` registers `grok` wherever Codex, Cursor and Antigravity are: `titles` ("Grok"), `Kinds` (so `GET /api/terminal` lists it and `POST /api/terminal` opens a tab of kind `grok`), the override variable `FORMNET_GROK_BIN`, and the status `GET /api/terminal/agents` answers (it walks `agentlookup.Order`, which holds Grok since the finder 1.2.0). `agentlookup.Guarded` has `grok`, so a test binary never starts a real one. The adapter lists it in `tabs().builtin`, its kind union (`OwnKind`) and `agentStatus()`.
 
 Grok Build reads a project's `.mcp.json` in Claude Code's format. The family's rule gives the Grok tab the app's tab MCP entry the way the app does for Antigravity; FormNET gives no agent tab an entry (its MCP server, `formnet mcp`, is stdio and registered by the person, and no tab token exists), so a Grok tab starts in the chosen folder like the Antigravity, Codex and Cursor tabs, and nothing is written there.
+
+## 2026-12-11 · A Windows route for every program the dock starts
+
+The family's rule: every program start in the dock must not fail or be changed by cmd.exe on Windows, and a refusal is never just shown when another route exists (formpdf `claude_code.py` `launch` and `type_when_ready` are the reference). What FormNET passes, per program:
+
+- Claude Code: its path, then `--resume <id>` or the first prompt. No system note and no connection settings are passed (FormNET has none), so neither needs a file. A first prompt that `StartArgv` refuses (a .cmd or .bat start through cmd.exe and a prompt with `&`, `%`, quotes, a line break and so on) is no longer an error: the tab starts with the path alone and the prompt is typed into it as one bracketed paste (`ESC[200~ ... ESC[201~`, then Enter) once its output has been still for 1.5 s, within 30 s (`typed.go`, `typeWhenReady`, counting output bytes in `Session.total`). A resume id stays refused: it has no other route, and the dock's ids hold no such characters.
+- Codex, Cursor, Antigravity and Grok: the path alone; a path with a space beside another spaced word is what the finder 1.2.0's short-name retry covers, and a path with `&` or `%` has no other route and stays refused with the finder's sentence.
+- The shell tab: see the next entry.
+
+macOS and Linux are unchanged: `StartArgv` there goes through the login shell with every word quoted and never refuses. Not run: Windows itself.

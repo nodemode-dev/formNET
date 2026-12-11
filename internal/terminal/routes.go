@@ -119,6 +119,7 @@ func (m *Manager) handleOpen(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s := &Session{kind: in.Kind, title: strings.TrimSpace(in.Title), cwd: cwd, capture: in.Capture, cols: cols, rows: rows}
+	typed := ""
 	if program {
 		found := m.program(in.Kind)
 		if found.State != "runs" {
@@ -137,6 +138,10 @@ func (m *Manager) handleOpen(w http.ResponseWriter, r *http.Request) {
 		}
 		s.env = m.childEnv(found.Path, in.Capture)
 		argv, err := agentlookup.StartArgv(args, s.env, "")
+		if p := strings.TrimSpace(in.Prompt); err != nil && errors.Is(err, agentlookup.ErrUnsafeArg) && in.Resume == "" && p != "" {
+			typed = p
+			argv, err = agentlookup.StartArgv([]string{found.Path}, s.env, "")
+		}
 		if err != nil {
 			fail(w, http.StatusBadRequest, "bad_request", err.Error())
 			return
@@ -163,6 +168,9 @@ func (m *Manager) handleOpen(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusInternalServerError, "failed", "the terminal could not start: "+err.Error())
 	default:
 		m.o.Log.Info("terminal opened", "id", s.id, "kind", s.kind, "capture", s.capture)
+		if typed != "" {
+			s.typeWhenReady(typed, 30*time.Second)
+		}
 		reply(w, http.StatusCreated, s.snapshot())
 	}
 }

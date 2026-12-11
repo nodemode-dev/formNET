@@ -101,6 +101,7 @@ type Session struct {
 	exit     *int
 	gen      int
 	buf      []byte
+	total    int
 	subs     map[*sub]struct{}
 	cols     uint16
 	rows     uint16
@@ -292,6 +293,7 @@ func (s *Session) pump(p proc, gen int, read chan struct{}) {
 }
 
 func (s *Session) keep(data []byte) {
+	s.total += len(data)
 	s.buf = append(s.buf, data...)
 	if over := len(s.buf) - scrollback; over > 0 {
 		s.buf = append([]byte(nil), s.buf[over:]...)
