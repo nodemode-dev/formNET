@@ -2,6 +2,10 @@
 
 Versions follow `v*.*.*` with dots. Dates are US Eastern.
 
+## 0.12.1 · 2026-12-11
+
+- Fixed: the window smoke (`web/tests/window`) passes when HTTP_PROXY, HTTPS_PROXY or NO_PROXY are set in the shell that runs it. Its request through FormNET's proxy had gone straight to the test server whenever NO_PROXY named 127.0.0.1, so no flow appeared; it now always goes to the proxy port, and the smoke starts FormNET without the caller's proxy variables. FormNET itself was not changed: it reads none of those variables, never sends loopback or localhost to an upstream proxy, and records flows whether or not it chains to one.
+
 ## 0.12.0 · 2026-12-10
 
 Grok in the terminal panel, one-click installs, 26 themes, an interface size, and only the FormNET window answers an agent.
