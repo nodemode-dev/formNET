@@ -1,0 +1,75 @@
+#!/bin/bash
+# Builds FormNET for Android, from the repository root:
+#
+#   setup/build_android [VERSION]    ->  release-dist/formNET-VERSION-android-arm64.apk
+#
+# The app is the same server and the same window as the desktop app: the Go server, cross-compiled for Android
+# (GOOS=android GOARCH=arm64, with cgo against the NDK so names resolve through Android's own resolver), ships inside the
+# APK as lib/arm64-v8a/libformnet_server.so and runs as its own process on 127.0.0.1, and an Android WebView shows its
+# window. The proxy listens on 127.0.0.1:8761 (or a free port, which the window shows), so apps on the device that follow
+# the Wi-Fi proxy setting can be pointed at it. VERSION defaults to the one in the Makefile.
+#
+# The caller provides: Java 17, the Android SDK (ANDROID_SDK_ROOT or ANDROID_HOME, with sdkmanager on PATH or under
+# cmdline-tools/latest/bin), Go (go.mod's version), Node 22 with npm. The NDK is installed here unless NDK_HOME already
+# names one. FormNET carries no formai-binaries program, so FORMAI_ANDROID_ALLOW_MISSING_BINARIES changes nothing here.
+#
+# The APK is signed with the family's release key when FORMAI_ANDROID_KEYSTORE (a path), FORMAI_ANDROID_KEYSTORE_PASSWORD,
+# FORMAI_ANDROID_KEY_ALIAS and FORMAI_ANDROID_KEY_PASSWORD are set (FormPDF's FORMPDF_ANDROID_* names still work when a
+# FORMAI_ one is unset), and with Android's debug key otherwise. It installs on Android 14 (API 34) and newer.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+VERSION="${1:-$(sed -n 's/^VERSION := v//p' Makefile)}"
+NDK_VERSION="28.2.13676358"
+API=34
+STAGE="$ROOT/android/staged"
+LIBS="$STAGE/jniLibs/arm64-v8a"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+
+say() { printf '== %s\n' "$*"; }
+fail() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+
+[ -n "$SDK" ] && [ -d "$SDK" ] || fail "set ANDROID_SDK_ROOT (or ANDROID_HOME) to the Android SDK"
+command -v go >/dev/null || fail "go is not on PATH"
+command -v npm >/dev/null || fail "npm is not on PATH"
+
+if [ -z "${NDK_HOME:-}" ]; then
+  manager="$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")"
+  [ -x "$manager" ] || fail "no sdkmanager to install the NDK with; set NDK_HOME to an NDK instead"
+  if [ ! -d "$SDK/ndk/$NDK_VERSION" ]; then
+    (yes || true) | "$manager" --sdk_root="$SDK" --install "ndk;$NDK_VERSION" | grep -v '^\[' || true
+  fi
+  NDK_HOME="$SDK/ndk/$NDK_VERSION"
+  [ -d "$NDK_HOME/toolchains/llvm/prebuilt" ] || fail "NDK $NDK_VERSION did not install into $NDK_HOME (sdkmanager's lines above say why)"
+fi
+TOOLS="$(echo "$NDK_HOME"/toolchains/llvm/prebuilt/*/bin)"
+
+rm -rf "$STAGE/jniLibs" "$STAGE/assets"
+mkdir -p "$LIBS" "$STAGE/assets"
+
+say "1 of 4: the window (web)"
+( cd web && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm run build )
+
+say "2 of 4: the server, for android/arm64"
+GOOS=android GOARCH=arm64 CGO_ENABLED=1 CC="$TOOLS/aarch64-linux-android$API-clang" go build -trimpath \
+  -ldflags "-s -w -X github.com/nodemode-dev/formnet/internal/app.Version=v$VERSION" \
+  -o "$LIBS/libformnet_server.so" ./cmd/formnet
+
+say "3 of 4: the notices for what the APK carries"
+{
+  printf 'FormNET for Android %s\n\n' "$VERSION"
+  printf 'FormNET is licensed under Apache-2.0 (LICENSE). The server and the window carry the notices in NOTICES.md and THIRD-PARTY-NOTICES.txt, which the app also shows in Preferences, General, About.\n\n'
+  printf 'The server ships as lib/arm64-v8a/libformnet_server.so, its own program that the app starts; it links the Android NDK C library (bionic, part of the platform).\n\n'
+  printf 'The app shell uses AndroidX (appcompat, activity, webkit) and the Kotlin standard library, Apache-2.0.\n'
+} > "$STAGE/assets/THIRD-PARTY-NOTICES-ANDROID.txt"
+cp LICENSE NOTICES.md THIRD-PARTY-NOTICES.txt "$STAGE/assets/"
+
+say "4 of 4: the APK"
+export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
+( cd android && ./gradlew --no-daemon -q -PformnetVersion="$VERSION" assembleRelease )
+apk="android/app/build/outputs/apk/release/app-release.apk"
+[ -f "$apk" ] || fail "no APK was built"
+mkdir -p release-dist
+cp "$apk" "release-dist/formNET-$VERSION-android-arm64.apk"
+say "release-dist/formNET-$VERSION-android-arm64.apk ($(du -h "$apk" | cut -f1))"
