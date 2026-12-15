@@ -2,9 +2,8 @@ import { api } from '../api.ts';
 import type { Store, View } from '../state.ts';
 import { Commands } from './commands';
 import { confirmAction } from './dialogs';
-import { isMac } from './dom';
-import { MENUS_IN_WINDOW_KEY, menusInWindow, wantsNativeMenus } from './native-menu';
-import { wantsCustomTitleBar } from './caption-buttons';
+import { offersDesktopTitleBar, setDesktopTitleBar, titlebarMode } from './caption-buttons';
+import { openOwnTab } from './dock-tabs';
 import { exportParams } from './options-bar';
 import { dataApi } from '../api-data.ts';
 import { dataOf } from '../types-data.ts';
@@ -27,11 +26,11 @@ export interface CommandDeps {
   focusFilter: () => void;
   captionButtons: { sync(): void };
   dock: { isOpen(): boolean; toggle(on?: boolean, seed?: 'none'): void; newTerminal(): Promise<void>; install(kind: string): Promise<boolean> };
+  /** Android: no terminal runs there, so New Terminal and the installs are left out. */
+  android: boolean;
 }
 
-const isTauri = (): boolean => '__TAURI_INTERNALS__' in window;
-const INSTALLS = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']] as const;
-const store = (key: string, value: string): void => { try { localStorage.setItem(key, value); } catch { /* this session only */ } };
+const INSTALLS = [['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['grok', 'Grok Build'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['ollama', 'Ollama']] as const;
 
 function download(href: string, name: string): void {
   const a = document.createElement('a');
@@ -111,8 +110,11 @@ export function registerCommands(d: CommandDeps): Commands {
     { id: 'home', label: 'Home', run: () => d.home.show() },
     { id: 'live', label: 'Live', checked: () => st.get().live, run: () => st.update((s) => ({ live: !s.live })) },
     { id: 'terminal', label: 'Terminal', keys: ['Mod+J'], checked: () => d.dock.isOpen(), run: () => d.dock.toggle() },
-    { id: 'terminal-new', label: 'New Terminal', run: () => void d.dock.newTerminal() },
-    ...INSTALLS.map(([kind, name]) => ({ id: `install-${kind}`, label: () => t('Install {program}').replace('{program}', name), run: () => {
+    { id: 'terminal-new', label: 'New Terminal', enabled: () => !d.android, run: () => void d.dock.newTerminal() },
+    { id: 'window-minimize', label: 'Minimize', keys: ['Mod+M'], enabled: () => '__TAURI_INTERNALS__' in window, run: () => void import('@tauri-apps/api/window').then((m) => m.getCurrentWindow().minimize()).catch(() => undefined) },
+    { id: 'window-maximize', label: 'Maximize', enabled: () => '__TAURI_INTERNALS__' in window, run: () => void import('@tauri-apps/api/window').then((m) => m.getCurrentWindow().toggleMaximize()).catch(() => undefined) },
+    { id: 'assistant', label: 'Assistant', run: () => { if (!d.dock.isOpen()) d.dock.toggle(true, 'none'); openOwnTab('providers'); } },
+    ...INSTALLS.map(([kind, name]) => ({ id: `install-${kind}`, label: () => t('Install {program}').replace('{program}', name), enabled: () => !d.android, run: () => {
       if (!d.dock.isOpen()) d.dock.toggle(true, 'none');
       void d.dock.install(kind);
     } })),
@@ -120,22 +122,13 @@ export function registerCommands(d: CommandDeps): Commands {
     { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], enabled: () => readScale() > UI_SCALE_MIN, run: () => void zoomOut() },
     { id: 'zoom-reset', label: 'Actual Size', keys: ['Mod+0'], enabled: () => readScale() !== 1, run: () => void zoomReset() },
     { id: 'theme-toggle', label: 'Light or Dark', keys: ['Shift+Mod+L'], run: () => setTheme(lightOrDark()) },
-    { id: 'menus-in-window', label: 'Menus in Window', enabled: () => isTauri() && isMac, checked: menusInWindow, run: () => {
-      const on = !menusInWindow();
-      store(MENUS_IN_WINDOW_KEY, on ? '1' : '0');
-      toast(t(on ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.'));
-    } },
-    { id: 'custom-title-bar', label: 'Custom Title Bar', enabled: wantsCustomTitleBar, checked: () => { try { return localStorage.getItem('formnet.customTitleBar') === '1'; } catch { return false; } }, run: () => {
-      let on = false;
-      try { on = localStorage.getItem('formnet.customTitleBar') !== '1'; } catch { on = true; }
-      store('formnet.customTitleBar', on ? '1' : '0');
-      d.captionButtons.sync();
+    { id: 'desktop-title-bar', label: 'Use the desktop\'s titlebar', enabled: offersDesktopTitleBar, checked: () => titlebarMode() === 'desktop', run: () => {
+      void setDesktopTitleBar(titlebarMode() !== 'desktop').then(() => d.captionButtons.sync());
     } },
     { id: 'help', label: 'Proxy Setup...', keys: ['F1'], run: setup('proxy-card') },
     { id: 'help-trust-root', label: 'Trust the Root Certificate...', run: () => d.settings.show('Capture') },
     { id: 'website', label: 'FormNET Website', run: () => { window.open('https://formai.tools/apps/formnet/', '_blank', 'noopener'); } },
     { id: 'about', label: 'About FormNET', run: () => { const s = st.get().status; toast(t('FormNET {version} by NodeAgentc, Inc.: what a website, an app or the whole machine actually does on the network.').replace('{version}', s?.version ?? '').replace('  ', ' ')); } },
   );
-  void wantsNativeMenus;
   return c;
 }

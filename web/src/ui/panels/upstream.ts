@@ -55,7 +55,7 @@ export class UpstreamSection {
       labelled('User name', this.user),
       labelled('Password', passRow),
       bar, this.say.el, this.env,
-      trNote('Loopback addresses and localhost always go directly, and the host each connection is for is still checked here. The password is kept in the data folder\'s settings file, readable only by you, like the root certificate\'s key.'));
+      trNote('Loopback addresses and localhost always go directly, and the host each connection is for is still checked here. The password is kept in the system keychain, or where there is none in an encrypted file only you can read.'));
     const words = (): void => {
       this.url.placeholder = t('http://proxy.example.com:3128');
       this.url.setAttribute('aria-label', t('Upstream proxy address'));

@@ -6,6 +6,8 @@ import { languages, onLanguage, setLanguage, t, type Lang } from './i18n';
 import { checkRow, labelText, numberRow, selectRow, sliderRow, tf } from './panels/controls';
 import { UI_SCALE_EVENT, UI_SCALE_PRESETS, readScale, setScale } from './ui-scale';
 import { AgentsSection } from './panels/agents';
+import { ProvidersSection } from './panels/providers';
+import { offersDesktopTitleBar, titlebarMode } from './caption-buttons';
 import { HttpsSection, PassthroughSection, ProxySection, RootSection } from './panels/capture';
 import { StorageSection } from './panels/storage';
 import { AboutSection } from './panels/about';
@@ -32,10 +34,11 @@ export const PREF_PAGES: ReadonlyArray<readonly [string, string, string]> = [
   ['throttle', 'Throttle...', 'Throttle'],
   ['devices', 'Other Devices...', 'Other Devices'],
   ['agents', 'Agents and Scripts...', 'Agents and Scripts'],
+  ['assistant', 'Assistant...', 'Assistant'],
 ];
 
 const ORDER = PREF_PAGES.map(([, , name]) => name);
-const RAIL_ICONS: Record<string, string> = { General: 'pfGeneral', Interface: 'pfInterface', Capture: 'pfPerformance', Machine: 'pfScratch', Rules: 'rules', Throttle: 'throttle', 'Other Devices': 'devices', 'Agents and Scripts': 'pfPlugins' };
+const RAIL_ICONS: Record<string, string> = { General: 'pfGeneral', Interface: 'pfInterface', Capture: 'pfPerformance', Machine: 'pfScratch', Rules: 'rules', Throttle: 'throttle', 'Other Devices': 'devices', 'Agents and Scripts': 'pfPlugins', Assistant: 'assistant' };
 const RAIL_KEY = `${PREFIX}prefsRailCollapsed`;
 
 /** Preferences: a floating rail of section tabs beside one scrolling pane of foldable section cards, a wire from the
@@ -73,6 +76,8 @@ export class SettingsDialog extends Dialog {
   private readonly animationsRow = checkRow('Enable animations', (v) => this.change({ animations: v }));
   private readonly noticeSecondsRow = sliderRow('Notice stays (seconds, 0 is automatic)', 0, 30, 1, (v) => this.change({ noticeSeconds: v }), { def: 0 });
   private readonly tooltipsRow = checkRow('Show Tool Tips', (v) => this.change({ showTooltips: v }));
+  private readonly titlebarRow = checkRow('Use the desktop\'s titlebar', (v) => { if (v !== (titlebarMode() === 'desktop')) document.dispatchEvent(new CustomEvent('formnet:run', { detail: 'desktop-title-bar' })); });
+  private readonly titlebarBox = el('<div hidden></div>');
   private readonly machineSortRow = selectRow('Process list order', MACHINE_SORTS, (v) => this.change({ machineSort: v as MachineSort }));
   private readonly storage = new StorageSection();
   private readonly about = new AboutSection();
@@ -83,6 +88,7 @@ export class SettingsDialog extends Dialog {
   private readonly sysproxy: SystemProxySection;
   private readonly upstream: UpstreamSection;
   private readonly agents = new AgentsSection();
+  private readonly providers = new ProvidersSection();
   private readonly rules: RulesSection;
   private readonly bpSettings = new BreakpointSettingsSection();
   private readonly throttle: ThrottleSection;
@@ -160,7 +166,10 @@ export class SettingsDialog extends Dialog {
     add('Interface',
       grp('Theme', themes, nt('Right-click a theme to favorite it. Theme and accent are shared with NodeMode on this device.'), this.themeAutoRow.el, cols(this.themeLightRow.el, this.themeDarkRow.el), nt('Match System Appearance switches between the light and dark theme chosen here when the appearance of the computer changes; a theme picked by hand stays until the next change of a preference or of the appearance.'), accentRow, this.intensityRow.el, nt('Intensity sets how strongly the accent tints what it marks; 100% is the design\'s.')),
       grp('Language, Text and Scale', this.languageRow.el, nt('The language of the whole interface. Host names, paths, headers and bodies stay as the programs sent them.'), this.fontSizeRow.el, cols(this.sizeRow.el, this.sizeCustom.el), nt('Text size scales the interface\'s text; scale zooms the whole window.')),
-      grp('Motion and Notices', this.animationsRow.el, this.noticeSecondsRow.el, this.tooltipsRow.el));
+      grp('Motion and Notices', this.animationsRow.el, this.noticeSecondsRow.el, this.tooltipsRow.el),
+      this.titlebarBox);
+    this.titlebarBox.append(grp('Titlebar', this.titlebarRow.el, nt('FormNET draws its own titlebar with the menus in it. On, the desktop draws the window\'s titlebar and the menus sit in a row under it.')));
+    setHidden(this.titlebarBox, !offersDesktopTitleBar());
     add('Capture',
       grp('System Proxy', this.sysproxy.el),
       grp('HTTPS', this.https.el),
@@ -175,6 +184,7 @@ export class SettingsDialog extends Dialog {
     add('Throttle', grp('Throttle', this.throttle.el));
     add('Other Devices', grp('Capture from Other Devices', this.devices.el));
     add('Agents and Scripts', grp('API', this.agents.el));
+    add('Assistant', grp('Providers', this.providers.el));
     for (const name of ORDER) {
       const tab = this.nav.querySelector<HTMLElement>(`[data-section="${name}"]`), card = this.sections.get(name);
       if (tab?.parentElement) tab.parentElement.appendChild(tab);
@@ -252,9 +262,11 @@ export class SettingsDialog extends Dialog {
     this.animationsRow.set(this.prefs.animations);
     this.noticeSecondsRow.set(this.prefs.noticeSeconds);
     this.tooltipsRow.set(this.prefs.showTooltips);
+    this.titlebarRow.set(titlebarMode() === 'desktop');
     this.machineSortRow.set(this.prefs.machineSort);
     this.intensityRow.set(Math.round((readChoice().intensity ?? 1) * 100));
     if (!this.isOpen) this.agents.mask();
+    this.providers.refresh();
     this.refreshPanels();
     if (section && this.sections.has(section)) this.showSection(section);
     this.sync();
