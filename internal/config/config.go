@@ -17,6 +17,7 @@
 //	FORMNET_REMOTE_ALLOW   comma-separated addresses or CIDR ranges allowed to use that listener; when set, wins over <data>/settings.json
 //	FORMNET_UPSTREAM_PROXY http://host:port, https://host:port or socks5://host:port (user:password@ allowed) that FormNET's own outgoing connections go through, or off; when set, wins over <data>/settings.json for this run and is never written
 //	FORMNET_DESKTOP      set by the desktop app; the server stops when its stdin closes
+//	FORMNET_KEY_PIPE     1, with FORMNET_DESKTOP, from the Android app: the first line of stdin is the key store's data key (hex), never in a file or the environment
 package config
 
 import (
@@ -54,6 +55,7 @@ type Config struct {
 	PassthroughSet  bool   // FORMNET_PASSTHROUGH was set: it wins over <data>/settings.json for this run
 	Token           string // empty means make one
 	Desktop         bool
+	KeyPipe         bool // FORMNET_KEY_PIPE=1: the Android app writes the key store's data key as the first line of stdin
 	SystemProxy     bool // FORMNET_SYSTEM_PROXY's value
 	SystemProxySet  bool // FORMNET_SYSTEM_PROXY was set: it wins over <data>/settings.json for this run
 
@@ -168,6 +170,7 @@ func load(getenv func(string) string, home func() (string, error)) (Config, erro
 		Passthrough:     splitList(getenv("FORMNET_PASSTHROUGH")),
 		MachineInterval: time.Duration(intervalSeconds) * time.Second,
 		Desktop:         getenv("FORMNET_DESKTOP") != "",
+		KeyPipe:         getenv("FORMNET_KEY_PIPE") == "1",
 	}, nil
 }
 
