@@ -16,10 +16,10 @@ import (
 	"github.com/nodemode-dev/formnet/internal/agentlookup"
 )
 
-var titles = map[string]string{"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
+var titles = map[string]string{"claude": "Claude Code", "codex": "Codex", "opencode": "OpenCode", "grok": "Grok Build", "cursor": "Cursor", "antigravity": "Antigravity", "ollama": "Ollama"}
 
 // Kinds are the tabs this engine opens.
-var Kinds = []string{"shell", "claude", "codex", "cursor", "antigravity", "grok"}
+var Kinds = []string{"shell", "claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"}
 
 // Register adds the dock's routes. The server's guard has already checked the
 // Host, the run's token (bearer header, or ?token= on the stream) and, for
@@ -88,7 +88,7 @@ func (m *Manager) handleOpen(w http.ResponseWriter, r *http.Request) {
 	_, program := titles[in.Kind]
 	switch {
 	case in.Kind != "shell" && !program:
-		fail(w, http.StatusBadRequest, "bad_request", "kind must be one of shell, claude, codex, cursor, antigravity, grok")
+		fail(w, http.StatusBadRequest, "bad_request", "kind must be one of shell, claude, codex, opencode, grok, cursor, antigravity, ollama")
 		return
 	case len([]rune(in.Title)) > 60, len([]rune(in.Prompt)) > 100000, len(in.Resume) > 200:
 		fail(w, http.StatusBadRequest, "bad_request", "title is at most 60 characters, prompt at most 100000, resume at most 200")
@@ -131,7 +131,7 @@ func (m *Manager) handleOpen(w http.ResponseWriter, r *http.Request) {
 			fail(w, http.StatusInternalServerError, "failed", err.Error())
 			return
 		}
-		args := []string{found.Path}
+		args := append([]string{found.Path}, programArgs(in.Kind, found.Path)...)
 		if in.Resume != "" {
 			args = append(args, "--resume", in.Resume)
 		} else if p := strings.TrimSpace(in.Prompt); p != "" {

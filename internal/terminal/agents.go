@@ -11,7 +11,8 @@ import (
 	"github.com/nodemode-dev/formnet/internal/agentlookup"
 )
 
-var overrides = map[string][]string{"claude": {"FORMNET_CLAUDE_BIN"}, "codex": {"FORMNET_CODEX_BIN"}, "cursor": {"FORMNET_CURSOR_BIN"}, "antigravity": {"FORMNET_ANTIGRAVITY_BIN"}, "grok": {"FORMNET_GROK_BIN"}}
+var overrides = map[string][]string{"claude": {"FORMNET_CLAUDE_BIN"}, "codex": {"FORMNET_CODEX_BIN"}, "opencode": {"FORMNET_OPENCODE_BIN"}, "grok": {"FORMNET_GROK_BIN"},
+	"cursor": {"FORMNET_CURSOR_BIN"}, "antigravity": {"FORMNET_ANTIGRAVITY_BIN"}, "ollama": {"FORMNET_OLLAMA_BIN"}}
 
 const otherwise = ""
 
@@ -93,10 +94,18 @@ func (m *Manager) status(fresh bool) map[string]Info {
 		return m.agents.out
 	}
 	out := map[string]Info{}
+	if ok, _ := supported(); !ok {
+		return out
+	}
 	for _, kind := range agentlookup.Order {
 		found := m.located(kind, fresh)
 		install := agentlookup.Install(kind, "")
 		a := Info{Title: found.Title, Status: agentlookup.Answer(found, install, otherwise)}
+		if kind == "ollama" && !a.Installed && ollamaServer() {
+			a.Installed = true
+			a.Finding = "server"
+			a.Said = "An Ollama server answers at " + ollamaAddr() + ", but its program is not on this computer, so it has no tab here. Use it as a provider in Preferences, Assistant."
+		}
 		if !a.Installed {
 			a.Install = install
 		}

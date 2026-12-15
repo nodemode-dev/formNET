@@ -1,5 +1,5 @@
 // Package agentlookup finds the family's agent programs (Claude Code, Codex,
-// Cursor's agent, Antigravity and Grok) the way every Form engine does: a port
+// OpenCode, Grok Build, Cursor's agent, Antigravity and Ollama) the way every Form engine does: a port
 // of form.md's internal/agentlookup (Apache-2.0), itself a port of FormVis's
 // agent_lookup.py, version 1.2.0, whose Windows starter winstart.go follows
 // (SpecSHA256 there names that file's hash). It starts nothing but the
@@ -38,7 +38,7 @@ type Program struct {
 	Real           map[string]string
 }
 
-var Order = []string{"claude", "codex", "cursor", "antigravity", "grok"}
+var Order = []string{"claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"}
 
 var Programs = map[string]Program{
 	"claude": {Title: "Claude Code", Names: []string{"claude"}, Setting: "claudeBin",
@@ -46,13 +46,17 @@ var Programs = map[string]Program{
 		Home: []string{".claude/local", ".claude/bin"}, Windows: []string{"home:.claude/local", "home:.claude/bin", "local:Programs/claude", "roaming:Programs/claude"}},
 	"codex": {Title: "Codex", Names: []string{"codex"}, Setting: "codexBin", Install: "npm install -g @openai/codex",
 		Windows: []string{"local:Programs/OpenAI/Codex/bin"}, MacFiles: []string{"Codex.app/Contents/Resources/codex", "Codex.app/Contents/Resources/bin/codex"}},
-	"cursor": {Title: "Cursor", Names: []string{"cursor-agent", "agent"}, Setting: "cursorBin", Install: "curl https://cursor.com/install -fsS | bash",
+	"opencode": {Title: "OpenCode", Names: []string{"opencode"}, Setting: "opencodeBin", Install: "curl -fsSL https://opencode.ai/install | bash",
+		InstallWindows: "npm install -g opencode-ai", Home: []string{".opencode/bin"}, Windows: []string{"home:.opencode/bin"}},
+	"cursor": {Title: "Cursor", Names: []string{"cursor-agent", "agent", "cursor"}, Setting: "cursorBin", Install: "curl https://cursor.com/install -fsS | bash",
 		InstallWindows: "irm 'https://cursor.com/install?win32=true' | iex",
 		Home:           []string{".local/share/cursor-agent/versions/*"}, Windows: []string{"local:cursor-agent"}, Real: map[string]string{"agent": "cursor"}},
-	"antigravity": {Title: "Antigravity", Names: []string{"agy"}, Setting: "antigravityBin",
+	"antigravity": {Title: "Antigravity", Names: []string{"agy", "antigravity"}, Setting: "antigravityBin",
 		Install: "curl -fsSL https://antigravity.google/cli/install.sh | bash", InstallWindows: "irm https://antigravity.google/cli/install.ps1 | iex",
 		WindowsSearch: []string{"antigravity", "agy"}},
-	"grok": {Title: "Grok", Names: []string{"grok"}, Setting: "grokBin",
+	"ollama": {Title: "Ollama", Names: []string{"ollama"}, Setting: "ollamaBin", Install: "curl -fsSL https://ollama.com/install.sh | sh",
+		InstallWindows: "irm https://ollama.com/install.ps1 | iex", Windows: []string{"local:Programs/Ollama"}, MacFiles: []string{"Ollama.app/Contents/Resources/ollama"}},
+	"grok": {Title: "Grok Build", Names: []string{"grok"}, Setting: "grokBin",
 		Install: "curl -fsSL https://x.ai/cli/install.sh | bash", InstallWindows: "irm https://x.ai/cli/install.ps1 | iex",
 		Home: []string{".grok/bin"}, Windows: []string{"home:.grok/bin", "local:Programs/grok"}},
 }
