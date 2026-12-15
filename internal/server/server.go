@@ -40,6 +40,7 @@
 //	GET  /api/upstream             the upstream proxy: {enabled, url, bypass, username, has_password, from_env, active, error}; never the password
 //	POST /api/upstream             {"enabled", "url", "bypass", "username", "password"} (each optional; password is write only, "" removes it), kept in <data>/settings.json
 //	     /api/terminal...          the terminal dock and the agent finder, when Deps.Terminals is set (internal/terminal)
+//	     /api/providers..., /api/assistant  window only: the language model providers and the assistant's turn, when Deps.Providers is set (internal/providers)
 //	POST /api/session/save         {"name"}: save every flow with its bodies and WebSocket messages as <data>/sessions/<name>.formnet (never replaces a file); {name, path, flows, bytes, saved}
 //	GET  /api/session/export       the same file as a download (gzip); takes the /api/flows filters
 //	GET  /api/sessions             saved sessions: {folder, sessions: [{name, path, saved, flows, bytes, app_version, error}]}
@@ -152,6 +153,8 @@ type Deps struct {
 	BodyLimit int64
 	// Terminals adds the dock's terminal and agent finder routes under /api/terminal; nil adds none.
 	Terminals interface{ Register(mux *http.ServeMux) }
+	// Providers adds the language model providers and the assistant's turn (internal/providers); nil adds none.
+	Providers interface{ Register(mux *http.ServeMux) }
 	// Traffic adds rules, breakpoints, the throttle and remote capture (rules_routes.go); nil adds none.
 	Traffic TrafficControl
 	// Protocol adds WebSocket messages and the upstream proxy (protocol_routes.go); nil adds none.
@@ -215,6 +218,9 @@ func Handler(d Deps) http.Handler {
 	}
 	if d.Terminals != nil {
 		d.Terminals.Register(mux)
+	}
+	if d.Providers != nil {
+		d.Providers.Register(mux)
 	}
 	s.registerRules(mux)
 	s.registerProtocol(mux)

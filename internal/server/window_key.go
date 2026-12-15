@@ -113,7 +113,8 @@ func (s *handler) windowHeld(r *http.Request) bool {
 // windowOnlyRead names the reads only the window may make: the questions
 // waiting for it, and the terminal dock.
 func windowOnlyRead(path string) bool {
-	return path == "/api/approvals" || path == "/api/terminal" || strings.HasPrefix(path, "/api/terminal/")
+	return path == "/api/approvals" || path == "/api/terminal" || strings.HasPrefix(path, "/api/terminal/") ||
+		path == "/api/providers" || strings.HasPrefix(path, "/api/providers/") || path == "/api/assistant"
 }
 
 func (s *handler) registerWindowKey(mux *http.ServeMux) {
