@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET ei voinut käynnistää palvelintaan: %1$s</string>
+    <string name="engine_stopped">FormNET-palvelin pysähtyi odottamatta. Avaa FormNET uudelleen jatkaaksesi; tallenteet ovat vain muistissa, joten tämä hävisi.</string>
+    <string name="webview_old">FormNET tarvitsee uudemman Android System WebView -version. Päivitä se Play Kaupasta ja avaa FormNET uudelleen.</string>
+    <string name="open_failed">FormNET ei voinut lukea tiedostoa.</string>
+    <string name="open_some">FormNET avasi %1$d / %2$d tiedostoa. Se ottaa enintään 20 tiedostoa ja 100 Mt kerrallaan.</string>
+    <string name="save_failed">FormNET ei voinut tallentaa tiedostoa.</string>
+</resources>

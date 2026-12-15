@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET sunucusunu başlatamadı: %1$s</string>
+    <string name="engine_stopped">FormNET sunucusu beklenmedik şekilde durdu. Devam etmek için FormNET\'i yeniden açın; kayıtlar yalnızca bellekte tutulur, bu yüzden bu kayıt kayboldu.</string>
+    <string name="webview_old">FormNET daha yeni bir Android System WebView gerektirir. Play Store\'dan güncelleyin, sonra FormNET\'i yeniden açın.</string>
+    <string name="open_failed">FormNET bu dosyayı okuyamadı.</string>
+    <string name="open_some">FormNET %2$d dosyadan %1$d tanesini açtı. Tek seferde en fazla 20 dosya ve 100 MB alır.</string>
+    <string name="save_failed">FormNET bu dosyayı kaydedemedi.</string>
+</resources>

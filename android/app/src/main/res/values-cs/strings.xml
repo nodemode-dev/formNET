@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET nemohl spustit svůj server: %1$s</string>
+    <string name="engine_stopped">Server FormNET se nečekaně zastavil. Pokračujte opětovným otevřením FormNET; záznamy jsou jen v paměti, takže tento je ztracen.</string>
+    <string name="webview_old">FormNET potřebuje novější Android System WebView. Aktualizujte ho v Obchodě Play a pak FormNET otevřete znovu.</string>
+    <string name="open_failed">FormNET nemohl přečíst tento soubor.</string>
+    <string name="open_some">FormNET otevřel %1$d z %2$d souborů. Najednou přijme až 20 souborů a 100 MB.</string>
+    <string name="save_failed">FormNET nemohl uložit tento soubor.</string>
+</resources>

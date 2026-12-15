@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET kunne ikke starte sin server: %1$s</string>
+    <string name="engine_stopped">FormNET-serveren stoppede uventet. Åbn FormNET igen for at fortsætte; optagelser gemmes kun i hukommelsen, så denne er tabt.</string>
+    <string name="webview_old">FormNET kræver en nyere Android System WebView. Opdater den i Play Butik, og åbn så FormNET igen.</string>
+    <string name="open_failed">FormNET kunne ikke læse filen.</string>
+    <string name="open_some">FormNET åbnede %1$d af %2$d filer. Den tager op til 20 filer og 100 MB ad gangen.</string>
+    <string name="save_failed">FormNET kunne ikke gemme filen.</string>
+</resources>

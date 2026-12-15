@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET konnte seinen Server nicht starten: %1$s</string>
+    <string name="engine_stopped">Der FormNET-Server wurde unerwartet beendet. Öffnen Sie FormNET erneut, um fortzufahren; Aufzeichnungen liegen nur im Speicher, diese ist daher verloren.</string>
+    <string name="webview_old">FormNET braucht ein neueres Android System WebView. Aktualisieren Sie es im Play Store und öffnen Sie FormNET dann erneut.</string>
+    <string name="open_failed">FormNET konnte diese Datei nicht lesen.</string>
+    <string name="open_some">FormNET hat %1$d von %2$d Dateien geöffnet. Es nimmt bis zu 20 Dateien und 100 MB auf einmal.</string>
+    <string name="save_failed">FormNET konnte diese Datei nicht speichern.</string>
+</resources>

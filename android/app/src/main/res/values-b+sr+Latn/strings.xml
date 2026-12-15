@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET nije mogao da pokrene svoj server: %1$s</string>
+    <string name="engine_stopped">FormNET server se neočekivano zaustavio. Ponovo otvorite FormNET da biste nastavili; snimci se čuvaju samo u memoriji, pa je ovaj izgubljen.</string>
+    <string name="webview_old">FormNET-u je potreban noviji Android System WebView. Ažurirajte ga iz Play prodavnice, pa ponovo otvorite FormNET.</string>
+    <string name="open_failed">FormNET nije mogao da pročita tu datoteku.</string>
+    <string name="open_some">FormNET je otvorio %1$d od %2$d datoteka. Prima do 20 datoteka i 100 MB odjednom.</string>
+    <string name="save_failed">FormNET nije mogao da sačuva tu datoteku.</string>
+</resources>

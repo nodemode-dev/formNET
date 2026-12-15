@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET không khởi động được máy chủ của mình: %1$s</string>
+    <string name="engine_stopped">Máy chủ FormNET dừng bất ngờ. Hãy mở lại FormNET để tiếp tục; bản ghi chỉ lưu trong bộ nhớ nên bản ghi này đã mất.</string>
+    <string name="webview_old">FormNET cần Android System WebView mới hơn. Hãy cập nhật từ Play Store rồi mở lại FormNET.</string>
+    <string name="open_failed">FormNET không đọc được tệp đó.</string>
+    <string name="open_some">FormNET đã mở %1$d trên %2$d tệp. Mỗi lần nhận tối đa 20 tệp và 100 MB.</string>
+    <string name="save_failed">FormNET không lưu được tệp đó.</string>
+</resources>

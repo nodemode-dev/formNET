@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET nie mógł uruchomić swojego serwera: %1$s</string>
+    <string name="engine_stopped">Serwer FormNET nieoczekiwanie się zatrzymał. Otwórz FormNET ponownie, aby kontynuować; nagrania są trzymane tylko w pamięci, więc to przepadło.</string>
+    <string name="webview_old">FormNET wymaga nowszego Android System WebView. Zaktualizuj go w Sklepie Play, a potem ponownie otwórz FormNET.</string>
+    <string name="open_failed">FormNET nie mógł odczytać tego pliku.</string>
+    <string name="open_some">FormNET otworzył %1$d z %2$d plików. Przyjmuje do 20 plików i 100 MB naraz.</string>
+    <string name="save_failed">FormNET nie mógł zapisać tego pliku.</string>
+</resources>

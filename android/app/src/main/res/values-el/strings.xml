@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">Το FormNET δεν μπόρεσε να ξεκινήσει τον διακομιστή του: %1$s</string>
+    <string name="engine_stopped">Ο διακομιστής του FormNET σταμάτησε απροσδόκητα. Ανοίξτε ξανά το FormNET για να συνεχίσετε· οι καταγραφές κρατιούνται μόνο στη μνήμη, οπότε αυτή χάθηκε.</string>
+    <string name="webview_old">Το FormNET χρειάζεται νεότερο Android System WebView. Ενημερώστε το από το Play Store και ανοίξτε ξανά το FormNET.</string>
+    <string name="open_failed">Το FormNET δεν μπόρεσε να διαβάσει αυτό το αρχείο.</string>
+    <string name="open_some">Το FormNET άνοιξε %1$d από %2$d αρχεία. Δέχεται έως 20 αρχεία και 100 MB κάθε φορά.</string>
+    <string name="save_failed">Το FormNET δεν μπόρεσε να αποθηκεύσει αυτό το αρχείο.</string>
+</resources>

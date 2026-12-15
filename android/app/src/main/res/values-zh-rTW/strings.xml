@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET 無法啟動其伺服器：%1$s</string>
+    <string name="engine_stopped">FormNET 伺服器意外停止。請重新開啟 FormNET 繼續；記錄只保存在記憶體中，因此這次的記錄已遺失。</string>
+    <string name="webview_old">FormNET 需要較新版本的 Android System WebView。請在 Play 商店更新後重新開啟 FormNET。</string>
+    <string name="open_failed">FormNET 無法讀取該檔案。</string>
+    <string name="open_some">FormNET 開啟了 %2$d 個檔案中的 %1$d 個。一次最多接收 20 個檔案、100 MB。</string>
+    <string name="save_failed">FormNET 無法儲存該檔案。</string>
+</resources>
