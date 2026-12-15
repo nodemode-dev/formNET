@@ -27,6 +27,10 @@ func trustInstructionsFor(goos, path, commonName string) (command, hint, untrust
 		return "certutil -addstore -user Root " + windowsQuote(path),
 			"Adds the root to your user's Trusted Root store (no administrator needed); Windows shows a confirmation dialog. Edge, Chrome and most apps then accept connections FormNET opens. Firefox 120 and later read the system store.",
 			"certutil -delstore -user Root " + windowsQuote(commonName)
+	case "android":
+		return "",
+			"Save the root with File, Download Root Certificate, then in Android's Settings open Security, More security settings, Encryption and credentials, Install a certificate, CA certificate, and choose the file. Android lets each app decide whether to trust a certificate you install: Chrome does, most other apps do not, so their HTTPS stays counted, not opened.",
+			""
 	default:
 		return "",
 			"Import " + path + " as a trusted root certificate authority in this system's certificate store.",
