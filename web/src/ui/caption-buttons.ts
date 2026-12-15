@@ -2,27 +2,42 @@ import { q, setClass, setHidden, setTitle } from './dom';
 import { t } from './i18n';
 import { icon } from './icons';
 
-/** Windows and Linux in the desktop app can draw their own title bar: the system's frame is taken off and the title bar
- *  carries Minimize, Maximize or Restore and Close at its right end, with a drag on its empty parts and a double click
- *  that maximizes. macOS keeps its own frame and traffic lights (its menus are the system's). The buttons are built once;
- *  turning the option on or off shows or hides them and calls the window. Close goes through the window's close request,
- *  so unsaved documents are asked about first. */
-export const wantsCustomTitleBar = (): boolean => '__TAURI_INTERNALS__' in window && !/Mac/.test(navigator.platform);
+/** The window's titlebar (contract C4). theme-boot.js decides it before the first paint, from what the desktop app or the
+ *  Android shell put on the window, and marks the root with data-titlebar:
+ *  - own: Linux and Windows. The window is built without the system's frame (src-tauri/src/titlebar.rs) and this row is
+ *    the titlebar: the menus, the centred title, Minimize, Maximize or Restore and Close at the right end, a drag on its
+ *    empty parts, a double click that maximizes, and resize edges on every side.
+ *  - desktop: Linux with Preferences, Interface, Use the desktop's titlebar on. The desktop draws the frame and this row
+ *    is the menu row under it.
+ *  - mac: macOS. The system's traffic lights over this row and the menus only in the global menu bar (native-menu.ts);
+ *    no menu bar is drawn in the window.
+ *  - menus: Android. No titlebar; this row is the full menu row, scrolling sideways when narrow.
+ *  A page in a browser has none of these and keeps its menu row. */
+export type TitlebarMode = 'own' | 'desktop' | 'mac' | 'menus' | '';
 
-/** macOS in the desktop app: the window's title bar is an overlay (src-tauri/src/main.rs), so the page's own title bar
- *  row is the window's title row: the traffic lights sit at its left, and its empty parts drag the window and zoom it
- *  on a double click through Tauri's drag regions. */
-export const wantsOverlayTitleBar = (): boolean => '__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform);
+export const titlebarMode = (): TitlebarMode => {
+  const m = document.documentElement.dataset.titlebar;
+  return m === 'own' || m === 'desktop' || m === 'mac' || m === 'menus' ? m : '';
+};
+
+/** The Linux desktop app offers the desktop's titlebar instead of FormNET's own. */
+export const offersDesktopTitleBar = (): boolean => '__TAURI_INTERNALS__' in window && /Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent);
+
+export const wantsOverlayTitleBar = (): boolean => titlebarMode() === 'mac';
 
 type Win = ReturnType<typeof import('@tauri-apps/api/window').getCurrentWindow>;
+type Edge = 'North' | 'South' | 'East' | 'West' | 'NorthEast' | 'NorthWest' | 'SouthEast' | 'SouthWest';
+const EDGES: Edge[] = ['North', 'South', 'East', 'West', 'NorthEast', 'NorthWest', 'SouthEast', 'SouthWest'];
 
 export class CaptionButtons {
   private readonly box = document.createElement('div');
+  private readonly edges = document.createElement('div');
   private win: Promise<Win> | null = null;
   private on = false;
   private maximized = false;
+  private built = false;
 
-  constructor(private readonly header: HTMLElement, private readonly wanted: () => boolean) {
+  constructor(private readonly header: HTMLElement) {
     this.box.className = 'cv-caption';
     this.box.hidden = true;
     this.box.innerHTML =
@@ -30,13 +45,21 @@ export class CaptionButtons {
       `<button class="cv-caption-btn" type="button" data-cap="max" title="${t('Maximize')}" aria-label="${t('Maximize')}">${icon('capMax', 16)}</button>` +
       `<button class="cv-caption-btn is-close" type="button" data-cap="close" title="${t('Close')}" aria-label="${t('Close')}">${icon('close', 16)}</button>`;
     header.append(this.box);
+    this.edges.className = 'fn-edges';
+    this.edges.hidden = true;
+    this.edges.setAttribute('aria-hidden', 'true');
+    this.edges.innerHTML = EDGES.map((d) => `<div class="fn-edge" data-dir="${d}"></div>`).join('');
+    document.body.append(this.edges);
     if (wantsOverlayTitleBar()) {
-      document.documentElement.classList.add('has-overlay-titlebar');
       for (const n of [header, ...header.querySelectorAll('.cv-tb-doc, .cv-tb-app, .cv-zoom, .cv-title-tools')]) n.setAttribute('data-tauri-drag-region', '');
     }
     this.box.addEventListener('click', (e) => {
       const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-cap]') : null;
       if (b) void this.act(b.dataset.cap ?? '');
+    });
+    this.edges.addEventListener('pointerdown', (e) => {
+      const dir = (e.target as HTMLElement).dataset.dir as Edge | undefined;
+      if (this.on && e.button === 0 && dir) { e.preventDefault(); void this.use((w) => w.startResizeDragging(dir as never)); }
     });
     header.addEventListener('pointerdown', (e) => { if (this.on && e.button === 0 && this.empty(e) && e.detail === 1) void this.use((w) => w.startDragging()); });
     header.addEventListener('dblclick', (e) => { if (this.on && this.empty(e)) void this.act('max'); });
@@ -46,19 +69,22 @@ export class CaptionButtons {
 
   get active(): boolean { return this.on; }
 
-  /** Called when the option changes (and once at start): takes the system frame off or puts it back. */
+  /** Follows the mode: at start the window was already built to match, so only a later change asks for the frame. */
   sync(): void {
-    const want = wantsCustomTitleBar() && this.wanted();
-    if (want === this.on) return;
+    const want = titlebarMode() === 'own';
+    const first = !this.built;
+    this.built = true;
+    if (want === this.on && !first) return;
     this.on = want;
     setHidden(this.box, !want);
+    setHidden(this.edges, !want);
     setClass(document.documentElement, 'has-caption-buttons', want);
-    void this.use((w) => w.setDecorations(!want)).then(() => this.look());
+    if (want) void this.look();
   }
 
   private empty(e: Event): boolean {
     const t = e.target;
-    return t === this.header || (t instanceof HTMLElement && (t.classList.contains('cv-menubar') || t.classList.contains('cv-zoom')));
+    return t === this.header || (t instanceof HTMLElement && (t.classList.contains('cv-menubar') || t.classList.contains('cv-zoom') || t.classList.contains('cv-tb-app') || t.classList.contains('cv-tb-doc')));
   }
 
   private async use<T>(run: (w: Win) => Promise<T>): Promise<T | undefined> {
@@ -84,5 +110,17 @@ export class CaptionButtons {
     b.innerHTML = icon(now ? 'capRestore' : 'capMax', 16);
     setTitle(b, t(now ? 'Restore' : 'Maximize'));
     b.setAttribute('aria-label', t(now ? 'Restore' : 'Maximize'));
+  }
+}
+
+/** Linux: keeps the choice for the next start (read when the window is built) and applies it now. */
+export async function setDesktopTitleBar(on: boolean): Promise<boolean> {
+  try {
+    const core = await import('@tauri-apps/api/core');
+    const said = await core.invoke<{ desktop: boolean }>('titlebar_set', { desktop: on });
+    document.documentElement.dataset.titlebar = said.desktop ? 'desktop' : 'own';
+    return said.desktop;
+  } catch {
+    return titlebarMode() === 'desktop';
   }
 }
