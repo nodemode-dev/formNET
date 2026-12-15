@@ -1,6 +1,6 @@
 # The dock's engine contract
 
-Module version 2.3.1. This file travels with the shared dock folder and is the same in every app.
+Module version 2.4.0. This file travels with the shared dock folder and is the same in every app.
 
 The dock's frontend never talks to an engine. It calls the functions of `DockAdapter` (adapter.ts), and each app's adapter turns them into its engine's routes, sockets or event streams. This file says what an engine has to provide so that an adapter can deliver each function, in words that do not depend on the engine's language. Paths, header names and transports are each app's own. Where a clause says "the adapter", the engine may do the work instead; where it says "the engine", the adapter cannot make it up.
 
@@ -84,6 +84,10 @@ An adapter written for 2.2.x compiles and behaves as before apart from the first
 ## Module 2.3.1
 
 The two Install buttons (`menu.install.[kind]` and `note.install`) carry the adapter's `classes.button` as well as `classes.primaryButton`, as every other primary button of the module does, so they are drawn as buttons in an app whose primary class is only a modifier. Nothing else changed; an adapter written for 2.3.0 needs no change.
+
+## Module 2.4.0
+
+The family's agent list (contract C3) in the module's own kinds: Claude Code, Codex, OpenCode (`opencode`), Grok Build (`grok`, label Grok Build), Cursor, Antigravity and Ollama (`ollama`), in that order, each with its icon and strings (`opencode`, `ollama`, `notFound`). The menu lists the programs the engine reports as installed first; the others move below a Not found heading (`.ft-dock-menu-group`) with their install line and button, one row moved only when its state changes. An adapter offers the new kinds by listing them in `tabs().builtin` and answering them in `agentStatus` and `terminal.open`; one that does not keeps working as before. An app with no terminal kinds (Android) can offer only app tabs (`tabs().own`), such as a providers tab. The engine's side: clauses 10 and 11 (agent programs) now cover OpenCode and Ollama too, and an Ollama entry may be reported installed when only a server answers at the configured address, with a sentence saying so.
 
 ## The manifest
 
