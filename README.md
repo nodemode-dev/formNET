@@ -131,7 +131,9 @@ Also `/api/flows/{id}`, `/api/hosts`, `/api/machine`, `/api/export/har` and `/ap
 - **One binary:** a Go server with the web client embedded, plus a Tauri 2 window around the same binary for the desktop app.
 - **Loopback by default:** the API and the page answer on loopback only, always; the proxy also listens on the network only while "capture from other devices" is on, for the addresses you allow. The proxy never connects to loopback through a host name.
 - **Local root:** the certificate is made on first run, its private key never leaves `~/formnet`, and HTTPS is opened only once you trust it.
-- **Terminal panel:** View > Terminal holds shells and the agent programs this computer has: Claude Code, Codex, Cursor, Antigravity and Grok. One that is missing has an Install button that runs its maker's installer in a tab, with the command shown.
+- **Terminal panel:** Window > Terminal holds shells and the agent programs this computer has: Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama. One that is missing is listed under Not found with an Install button that runs its maker's installer in a tab, with the command shown.
+- **Assistant:** off until you turn it on in Preferences > Assistant. It answers in the panel's Assistant tab with the provider you choose (OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio or your own OpenAI-compatible address) and runs FormNET's own menu commands for you. Keys stay in the system keychain, or where there is none in an encrypted file only you can read with its key kept elsewhere; the upstream proxy's password lives there too.
+- **Titlebar and menus:** on Linux and Windows FormNET draws one titlebar with its menus and the window buttons; on Linux, Preferences > Interface > Use the desktop's titlebar puts the desktop's back with the menus in a row under it. On macOS the menus are only in the menu bar at the top of the screen.
 - **Updates:** through FormPortal only. FormNET has no updater of its own and never checks for one.
 - **Tested:** 82 Go tests and a Playwright window smoke in CI.
 
@@ -144,6 +146,16 @@ Also `/api/flows/{id}`, `/api/hosts`, `/api/machine`, `/api/export/har` and `/ap
 | Linux | [Download FormNET for Linux](https://formai.tools/get/formnet/linux) | [FormNET releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formNET-v&expanded=true) |
 
 All FormNET builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source. Updates come through FormPortal, the family's app for installing and updating its apps.
+
+## Android
+
+FormNET for Android (14 and newer, arm64) is the same server and window: the Go server ships inside the APK and runs on the device's loopback, and the window opens in the app with a desktop layout on wide screens with a mouse, a touch-sized one on tablets and one column on phones. `setup/build_android [VERSION]` builds `release-dist/formNET-VERSION-android-arm64.apk`; formcompiler builds the released one.
+
+- **Works:** the proxy on `127.0.0.1:8761`, Flows, Hosts, rules, breakpoints, throttle, HAR and session files (a `.har` or `.formnet` shared to FormNET opens in it; saves go through Android's save sheet), the assistant, Ollama by its address, and Claude Code, Codex, OpenCode and Grok Build started in Termux when Termux has them.
+- **Point apps at it:** an app's own proxy setting, or the Wi-Fi network's manual proxy (`127.0.0.1` and the port Setup shows). Apps that ignore both are not recorded.
+- **HTTPS:** install the root from File > Download Root Certificate in Android's Settings (Security, Encryption and credentials, Install a certificate, CA certificate). Each app decides whether to trust it: Chrome does, most other apps do not, so their HTTPS stays counted as tunnels.
+- **Not available on Android:** the machine view (Android has not let apps read the connection table since Android 10), the system proxy switch (only you can set it, per Wi-Fi network), terminals inside the app, and anything that needs root, such as packet capture.
+- **Keys:** sealed in the app's data folder with a key the Android Keystore protects. If that key cannot be opened, FormNET does not start and says why; clearing the app's storage starts over.
 
 ## Run it from source
 
