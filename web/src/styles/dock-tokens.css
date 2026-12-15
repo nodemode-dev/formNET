@@ -35,3 +35,23 @@
   --dock-scrim: var(--bg-scrim);
   --dock-outline: var(--border-light);
 }
+
+/* FormNET's own dock tabs (ui/dock-tabs.ts): Assistant, and on Android Ollama by address and Termux agents. */
+.ft-dock .fn-own { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; align-content: start; gap: var(--space-3); height: 100%; box-sizing: border-box; padding: var(--space-4); overflow: auto; }
+.ft-dock .fn-own p { margin: 0; }
+.ft-dock .fn-own-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ft-dock .fn-own-log { display: grid; align-content: start; gap: var(--space-2); min-height: 0; overflow: auto; user-select: text; -webkit-user-select: text; }
+.ft-dock .fn-own-line { padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--surface-1); color: var(--text-primary); font-size: var(--fs-13); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ft-dock .fn-own-line.is-you { background: var(--accent-wash); }
+.ft-dock .fn-own-line.is-did { background: transparent; color: var(--text-secondary); font-size: var(--fs-12); }
+.ft-dock .fn-own-line.is-fail { background: transparent; color: var(--danger-text); font-size: var(--fs-12); }
+.ft-dock .fn-own-ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: end; }
+.ft-dock .fn-own-ask[hidden] { display: none; }
+.ft-dock .fn-own-ask textarea { resize: none; }
+.ft-dock .fn-own-address { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; }
+.ft-dock .fn-own-address label { grid-column: 1 / -1; font-size: var(--fs-12); }
+.ft-dock .fn-own-list { display: grid; align-content: start; gap: var(--space-2); }
+.ft-dock .fn-own-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--ctl); }
+.ft-dock .fn-own-row[hidden], .ft-dock .fn-own-steps[hidden] { display: none; }
+.ft-dock .fn-own-steps { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-4); }
+.ft-dock .fn-own-steps code { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--fs-11); }
