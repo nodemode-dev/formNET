@@ -62,7 +62,7 @@ export function machineView(store: Store): HTMLElement {
     setText(info, infoText);
     setTitle(info, infoText);
     const failed = ready && (!snap.supported || !!snap.error);
-    const warnText = !failed ? "" : snap.supported ? t("Last read failed: {error}").replace("{error}", snap.error ?? "") : t("The machine view is not available here: {error}").replace("{error}", snap.error ?? t("unsupported platform"));
+    const warnText = !failed ? "" : snap.source === "android" ? t("Android does not let apps read the device's connection table, so the machine view is not available on Android. The proxy, Flows and Hosts work: point an app or the Wi-Fi proxy setting at the proxy address.") : snap.supported ?t("Last read failed: {error}").replace("{error}", snap.error ?? "") : t("The machine view is not available here: {error}").replace("{error}", snap.error ?? t("unsupported platform"));
     setText(warn, warnText);
     setTitle(warn, warnText);
     setHidden(warn, !failed);

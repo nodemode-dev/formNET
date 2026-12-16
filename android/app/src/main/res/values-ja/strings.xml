@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET はサーバーを起動できませんでした: %1$s</string>
+    <string name="engine_stopped">FormNET のサーバーが予期せず停止しました。続けるには FormNET を開き直してください。記録はメモリにだけ保持されるため、今回の記録は失われました。</string>
+    <string name="webview_old">FormNET には新しい Android System WebView が必要です。Play ストアで更新してから、FormNET を開き直してください。</string>
+    <string name="open_failed">FormNET はそのファイルを読み込めませんでした。</string>
+    <string name="open_some">FormNET は %2$d 個のファイルのうち %1$d 個を開きました。一度に受け取れるのは 20 個、100 MB までです。</string>
+    <string name="save_failed">FormNET はそのファイルを保存できませんでした。</string>
+</resources>

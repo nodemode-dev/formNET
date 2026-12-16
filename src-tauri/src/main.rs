@@ -7,6 +7,7 @@ mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
 mod text_edit;
+mod titlebar;
 mod traffic_lights;
 mod ui_scale;
 #[cfg(windows)]
@@ -41,6 +42,7 @@ const PAGE_PERMISSIONS: &[&str] = &[
     "core:window:allow-is-maximized",
     "core:window:allow-close",
     "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging",
     "core:window:allow-set-decorations",
     "core:window:allow-set-title",
     "core:event:default",
@@ -51,6 +53,8 @@ const PAGE_PERMISSIONS: &[&str] = &[
     "allow-desktop-entry-set",
     "allow-ui-scale-get",
     "allow-ui-scale-set",
+    "allow-titlebar-get",
+    "allow-titlebar-set",
     "core:webview:allow-set-webview-zoom",
 ];
 
@@ -210,6 +214,8 @@ fn open_main(handle: &AppHandle, port: u16, token: &str, window_key: &str) -> ta
     let builder = WebviewWindowBuilder::new(handle, "main", WebviewUrl::External(url))
         .title("FormNET")
         .initialization_script(token_script)
+        .initialization_script(titlebar::script(handle))
+        .decorations(titlebar::decorated(handle))
         .accept_first_mouse(true)
         .visible(reveal::BUILD_VISIBLE)
         .background_color(reveal::BACKGROUND)
@@ -470,7 +476,9 @@ fn main() {
             desktop_entry_status,
             desktop_entry_set,
             ui_scale::ui_scale_get,
-            ui_scale::ui_scale_set
+            ui_scale::ui_scale_set,
+            titlebar::titlebar_get,
+            titlebar::titlebar_set
         ])
         .setup(|app| {
             #[cfg(target_os = "linux")]

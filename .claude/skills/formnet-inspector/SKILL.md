@@ -1,6 +1,6 @@
 ---
 name: formnet-inspector
-description: "Drives FormNET, the local network inspector, to see what a program or agent actually sends and receives. Use whenever the person wants to route a program, script, Node or Go service or coding agent through the FormNET proxy, find the running FormNET, trust or untrust its root certificate, read recorded requests and responses through the API or the FormNET MCP tools, export a HAR file, read the machine's connection table, or fix a program that refuses the proxy because it pins certificates. Trigger on FormNET, formnet, HTTPS_PROXY, NODE_EXTRA_CA_CERTS, NODE_USE_ENV_PROXY, what is this app sending, record this traffic, intercept HTTPS locally, list_flows, export_har, formnet snapshot, endpoints.json, or a flow of kind refused. Not for packet capture with Wireshark or tcpdump, not for remote servers or production traffic, and not for changing FormNET's own source code, which the repository's agent instructions cover."
+description: "Drives FormNET, the local network inspector, to see what a program or agent actually sends and receives. Use whenever the person wants to route a program, script, Node or Go service or coding agent through the FormNET proxy, find the running FormNET, trust or untrust its root certificate, read recorded requests and responses through the API or the FormNET MCP tools, export a HAR file, read the machine's connection table, or fix a program that refuses the proxy because it pins certificates. Trigger on FormNET, formnet, HTTPS_PROXY, NODE_EXTRA_CA_CERTS, NODE_USE_ENV_PROXY, what is this app sending, record this traffic, intercept HTTPS locally, list_flows, export_har, formnet snapshot, endpoints.json, or a flow of kind refused. Also FormNET on Android, its assistant and providers, its menus. Not for packet capture with Wireshark or tcpdump, not for remote servers or production traffic, and not for changing FormNET's own source code, which the repository's agent instructions cover."
 ---
 
 # FormNET inspector
@@ -24,6 +24,9 @@ formnet-inspector/
     export-har/                a HAR file under exports, redacted by default
     machine-table/             every connection and its process
     pinned-programs/           refused flows and the passthrough list
+    android/                   FormNET on Android: what works, what Android does not allow
+    providers/                 the assistant, its provider, model and key
+    menus/                     menus, titlebar and the dock per platform
   evals/evals.json             evaluations and trigger phrasings
 ```
 
@@ -40,6 +43,9 @@ Paths inside a sub-skill resolve against the pack root: `references/[file].md` m
 | A HAR file, sharing a recording with a teammate | `sub-skills/export-har/SUB-SKILL.md` |
 | Programs that ignore the proxy, listening ports, which process talks | `sub-skills/machine-table/SUB-SKILL.md` |
 | A flow of kind refused, an app that breaks only through the proxy | `sub-skills/pinned-programs/SUB-SKILL.md` |
+| FormNET on an Android phone, tablet or desktop-mode device | `sub-skills/android/SUB-SKILL.md` |
+| The assistant, a provider, a model or a key | `sub-skills/providers/SUB-SKILL.md` |
+| Where a menu or command is, the titlebar, the dock's agents | `sub-skills/menus/SUB-SKILL.md` |
 
 A broad task ("record what this CLI sends to its API and tell me what it uploads") usually runs find, route, read in that order, and trust only when the flows come back as `tunnel`.
 

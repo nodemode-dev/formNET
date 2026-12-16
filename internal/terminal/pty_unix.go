@@ -5,6 +5,7 @@ package terminal
 import (
 	"os"
 	"os/exec"
+	"runtime"
 	"syscall"
 	"time"
 
@@ -20,7 +21,12 @@ type unixProc struct {
 	status int
 }
 
-func supported() (bool, string) { return true, "" }
+func supported() (bool, string) {
+	if runtime.GOOS == "android" {
+		return false, "On Android, terminals and agent programs run in Termux; the dock starts them there."
+	}
+	return true, ""
+}
 
 func start(argv []string, dir string, env []string, cols, rows uint16) (proc, error) {
 	cmd := exec.Command(argv[0], argv[1:]...)

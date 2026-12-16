@@ -2,6 +2,19 @@
 
 Versions follow `v*.*.*` with dots. Dates are US Eastern.
 
+## 0.13.0 · 2026-12-15
+
+FormNET for Android, an assistant with the provider you choose, OpenCode and Ollama in the terminal panel, and the window's own titlebar.
+
+- Added: FormNET for Android 14 and newer (arm64). The same server and window run on the phone, tablet or desktop-mode device: the proxy on `127.0.0.1:8761`, Flows, Hosts, rules, breakpoints, throttle, HAR and session files. Point an app or the Wi-Fi network's proxy setting at it. A `.har` or `.formnet` file shared to FormNET opens in it, and every export goes through Android's save sheet. The window uses the desktop layout on a wide screen with a mouse, a touch-sized one on tablets and one column on phones, with every menu in one row.
+- Not available on Android, and FormNET says so where each would be: the machine view (Android does not let apps read the connection table), the system proxy switch (set the Wi-Fi proxy yourself), terminals inside the app, and anything that needs root, such as packet capture. Android lets each app decide whether to trust the root certificate you install: Chrome does, most other apps do not, so their HTTPS stays counted as tunnels.
+- Added: the assistant, off until you turn it on in Preferences > Assistant. Choose OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio or your own OpenAI-compatible address, a model and a key; Window > Assistant opens it in the terminal panel, where it answers and runs FormNET's own menu commands for you. A command that asks first still asks you.
+- Added: OpenCode and Ollama in the terminal panel beside Claude Code, Codex, Cursor and Antigravity; Grok is now named Grok Build. Programs that are not on this computer are listed under Not found with their Install button. On Android the panel offers the assistant, an Ollama server by its address, and Claude Code, Codex, OpenCode and Grok Build in Termux when Termux has them.
+- Changed: on Linux and Windows FormNET draws its own titlebar with its menus, the title and the window buttons, with resize edges on every side. On Linux, Preferences > Interface > Use the desktop's titlebar brings back the desktop's, with the menus in a row under it. On macOS the menus are only in the menu bar at the top of the screen. View > Menus in Window and View > Custom Title Bar are gone.
+- Added: a Window menu with Minimize, Maximize, Terminal, New Terminal and Assistant.
+- Changed: keys are kept in the system keychain (macOS Keychain, Windows Credential Manager, a Linux Secret Service), or where there is none in an encrypted file only you can read, its key kept in your config folder apart from it. The upstream proxy's password moves there from the settings file the first time FormNET starts; a key that cannot be read is reported, never treated as missing.
+- Every new word in the window is in all of FormNET's languages.
+
 ## 0.12.1 · 2026-12-11
 
 - Fixed: the window smoke (`web/tests/window`) passes when HTTP_PROXY, HTTPS_PROXY or NO_PROXY are set in the shell that runs it. Its request through FormNET's proxy had gone straight to the test server whenever NO_PROXY named 127.0.0.1, so no flow appeared; it now always goes to the proxy port, and the smoke starts FormNET without the caller's proxy variables. FormNET itself was not changed: it reads none of those variables, never sends loopback or localhost to an upstream proxy, and records flows whether or not it chains to one.

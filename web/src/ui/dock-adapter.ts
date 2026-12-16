@@ -3,14 +3,19 @@ import { authHeaders, withWindow } from '../session.ts';
 import { isMac } from './dom';
 import { t } from './i18n';
 import { terminalCapture } from './prefs';
+import { onAndroid } from '../android';
+import type { Commands } from './commands';
+import { assistantTab, ollamaTab, termuxTab } from './dock-tabs';
 
-/** FormNET's side of the family's terminal dock (src/dock, module 2.3.1, copied unchanged from formvis): the adapter
+/** FormNET's side of the family's terminal dock (src/dock, module 2.4.0, copied unchanged from the family): the adapter
  *  turns the module's calls into FormNET's /api/terminal routes and socket. Every route carries the run's token as a
- *  bearer header and the socket as ?token=, as the event stream does; the window key goes with both (session.ts). */
-export type OwnKind = 'antigravity' | 'grok';
+ *  bearer header and the socket as ?token=, as the event stream does; the window key goes with both (session.ts).
+ *  Its own tabs (dock-tabs.ts): Assistant everywhere; on Android, where no terminal runs, also Ollama by its address
+ *  and the agents Termux reports, and no terminal kinds. */
+export type OwnKind = 'opencode' | 'grok' | 'antigravity' | 'ollama';
 type Kind = Exclude<PtyKind, 'agent'> | OwnKind;
-const KINDS: readonly Kind[] = ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
-const PROGRAMS = ['claude', 'codex', 'cursor', 'antigravity', 'grok'] as const;
+const KINDS: readonly Kind[] = ['shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
+const PROGRAMS = ['claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'] as const;
 const WORDS = { app: 'FormNET', noun: 'recording' } as const;
 
 export const DOCK_KEY = 'formnet.agentDock';
@@ -71,13 +76,18 @@ export interface DockHost {
   layerOpen(): boolean;
   /** The engine said whether this computer can run terminals; the dock is refreshed when that changes what it offers. */
   changed(): void;
+  /** The window's commands, which the assistant runs as its tools (null until they are registered). */
+  commands(): Commands | null;
+  openAssistantSettings(): void;
 }
 
 export function formnetDock(host: DockHost): DockAdapter<OwnKind> {
-  let offered: Kind[] = [...KINDS];
+  const android = onAndroid();
+  let offered: Kind[] = android ? [] : [...KINDS];
+  const own = [assistantTab({ commands: host.commands, openSettings: host.openAssistantSettings }), ...(android ? [ollamaTab(host.openAssistantSettings), termuxTab()] : [])];
   const learn = (list: EngineList): void => {
     const kinds = Array.isArray(list.kinds) ? list.kinds : KINDS;
-    const next = list.available === false ? [] : KINDS.filter((k) => kinds.includes(k));
+    const next = list.available === false || android ? [] : KINDS.filter((k) => kinds.includes(k));
     if (next.join() === offered.join()) return;
     offered = next;
     host.changed();
@@ -96,7 +106,7 @@ export function formnetDock(host: DockHost): DockAdapter<OwnKind> {
     isDockChord: (e) => mod(e) && !e.shiftKey && !e.altKey && e.code === 'KeyJ' && !(host.layerOpen() && !inDock(e)),
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
     passKey: (e) => e.key === 'F1' || (mod(e) && !e.altKey && e.key === ','),
-    tabs: () => ({ builtin: offered }),
+    tabs: () => ({ builtin: offered, own }),
     classes: { iconButton: 'cv-tt-btn', button: 'cv-btn', primaryButton: 'cv-btn cv-btn-primary', input: 'cv-input', select: 'cv-input', note: 'cv-note' },
     t: (_key, english) => t(english.replace(/\{(app|noun)\}/g, (_m, name: 'app' | 'noun') => WORDS[name])),
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },

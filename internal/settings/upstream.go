@@ -1,7 +1,8 @@
 package settings
 
-// Upstream is the proxy FormNET's own outgoing connections go through. The
-// password is kept here, in a file only the user can read, like the root key.
+// Upstream is the proxy FormNET's own outgoing connections go through. Its
+// password lives in the key store (cmd/formnet/upstream.go); Password is read
+// only to seal what an older FormNET kept here, then removed.
 type Upstream struct {
 	Enabled  bool     `json:"enabled"`
 	URL      string   `json:"url"`

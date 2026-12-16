@@ -179,7 +179,7 @@ class OpenSessionDialog extends Dialog {
     await this.run(dataApi.openSession(name), name);
   }
 
-  private async openFile(f: File): Promise<void> {
+  async openFile(f: File): Promise<void> {
     if (this.busy || !(await this.replaceOk(f.name))) return;
     await this.run(dataApi.openSessionFile(f), f.name);
   }
@@ -231,7 +231,7 @@ class ImportHarDialog extends Dialog {
     this.open(this.choose);
   }
 
-  private importFile(f: File): void {
+  importFile(f: File): void {
     if (this.busy) return;
     this.busy = true;
     setDisabled(this.choose, true);
@@ -263,6 +263,23 @@ let importDlg: ImportHarDialog | null = null;
 export function saveSession(): void { (saveDlg ??= new SaveSessionDialog()).ask(); }
 export function openSession(store: Store): void { (openDlg ??= new OpenSessionDialog(store)).ask(); }
 export function importHar(store: Store): void { (importDlg ??= new ImportHarDialog(store)).ask(); }
+
+/** Files another app handed FormNET on Android: a session file opens (asking first while flows are kept), a HAR is
+ *  imported. One file of a batch is taken, a session first, since opening one replaces the recording. */
+export function openIncoming(store: Store, files: File[]): void {
+  const session = files.find((f) => /\.(formnet|gz)$/i.test(f.name));
+  if (session) {
+    const dlg = (openDlg ??= new OpenSessionDialog(store));
+    dlg.ask();
+    void dlg.openFile(session);
+    return;
+  }
+  const har = files.find((f) => /\.(har|json)$/i.test(f.name)) ?? files[0];
+  if (!har) return;
+  const dlg = (importDlg ??= new ImportHarDialog(store));
+  dlg.ask();
+  dlg.importFile(har);
+}
 
 /** Closing a session clears the recording, so it asks first. */
 export function closeSession(store: Store): void {

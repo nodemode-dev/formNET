@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">A FormNET nem tudta elindítani a szerverét: %1$s</string>
+    <string name="engine_stopped">A FormNET szervere váratlanul leállt. A folytatáshoz nyisd meg újra a FormNET-et; a felvételek csak a memóriában vannak, így ez elveszett.</string>
+    <string name="webview_old">A FormNET-nek újabb Android System WebView kell. Frissítsd a Play Áruházban, majd nyisd meg újra a FormNET-et.</string>
+    <string name="open_failed">A FormNET nem tudta beolvasni ezt a fájlt.</string>
+    <string name="open_some">A FormNET %1$d fájlt nyitott meg a(z) %2$d közül. Egyszerre legfeljebb 20 fájlt és 100 MB-ot fogad.</string>
+    <string name="save_failed">A FormNET nem tudta menteni ezt a fájlt.</string>
+</resources>

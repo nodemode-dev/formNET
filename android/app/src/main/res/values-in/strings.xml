@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET tidak bisa memulai servernya: %1$s</string>
+    <string name="engine_stopped">Server FormNET berhenti secara tak terduga. Buka FormNET lagi untuk melanjutkan; rekaman hanya disimpan di memori, jadi rekaman ini hilang.</string>
+    <string name="webview_old">FormNET memerlukan Android System WebView yang lebih baru. Perbarui dari Play Store, lalu buka FormNET lagi.</string>
+    <string name="open_failed">FormNET tidak bisa membaca berkas itu.</string>
+    <string name="open_some">FormNET membuka %1$d dari %2$d berkas. Sekali kirim paling banyak 20 berkas dan 100 MB.</string>
+    <string name="save_failed">FormNET tidak bisa menyimpan berkas itu.</string>
+</resources>

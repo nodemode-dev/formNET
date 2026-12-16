@@ -245,3 +245,38 @@ Not run: an install itself (it fetches and runs the maker's script); the route w
 ## 2026-12-11 · A prompt to a running Claude Code tab arrives as one paste
 
 A prompt sent to the Claude Code tab already running (the dock's ask line reuses it) was written as its text and a carriage return, so a prompt with a line break was sent at its first line and the rest typed after it. It is now written as one bracketed paste (`paste`, `ESC[200~ ... ESC[201~`, then Enter), trimmed, as the first prompt of a new tab is when cmd.exe would refuse it.
+
+## 2026-12-15 · The key store (formsecrets, contract C5 key storage)
+
+`internal/formsecrets` is `form_secrets.py` (the sprint's shared file) in Go, call for call, because the rule must be the same in every engine and reviews kept finding variations. Same file format (`FSS1`, 12-byte nonce, AES-GCM with `form-secrets:formnet` as associated data, a JSON map), same names (`secrets.sealed`, `secrets.key`, the `.names` index in the keychain), same order and same refusals:
+
+- Keychain first: `go-keyring` (MIT) talks to the macOS Keychain (`/usr/bin/security`), the Windows Credential Manager (wincred, MIT) and a Linux Secret Service (godbus, BSD-2-Clause). It "answers" when reading the `.names` entry gives a value or not-found; any other error means no keychain, as keyring's fail backend does in Python.
+- Without one, the AES-GCM file in the data folder, key in `ConfigDir` (`$XDG_CONFIG_HOME/formnet`, `~/Library/Application Support/formnet-keys`, `%APPDATA%\formnet-keys`); `New` refuses when that is the data folder. The cipher is Go's `crypto/aes` and `crypto/cipher`, the standard library's AES-GCM, as `cryptography` is Python's: nothing home-made.
+- A key file is made only when neither it nor the sealed file exists, with `O_EXCL`; a missing key beside an existing sealed file, a key of the wrong size, a sealed file that does not open, or a map that is not strings to strings is an `Error` naming the file, never "no key", and nothing is written after it. Every write reads the whole map first, so a write after a failed read cannot drop other keys.
+- A value found in the sealed file once a keychain appears moves into the keychain on first read and leaves the file. `MigratePlain` seals a legacy plain value, reads it back, and only then may the caller remove the plain copy.
+- Errors carry the error's type, never its text, which could quote a value.
+
+Android: the app unwraps the 32-byte data key with its Keystore key (`SecretKey.kt`, the shared file) and writes it as hex on the first line of the server's standard input under `FORMNET_KEY_PIPE=1`; `openKeys` reads that line before the desktop pipe watcher takes the rest, so the key is in no file, no environment and no log. Without the line, or with a bad one, the Android start stops. On the desktop a store that cannot be opened (the key folder is the data folder) is logged once and every call that needs a key says why; the server still starts.
+
+## 2026-12-15 · The upstream proxy's password moves into the key store
+
+It was kept in `settings.json`, 0600, like the root's key. That is a plain key on disk, which rule (e) of C5 forbids. At start `useUpstream` hands a plain `password` to `MigratePlain("upstream-proxy-password")` and, once that returns, `DropUpstreamPassword` rewrites settings.json without it; if sealing fails the plain copy stays and is used, and the warning names the error, not the value. Every later change (`Remember`) writes the password to the key store first and settings.json without one; if the key store cannot take it, the change is refused and nothing is written. A password that cannot be read becomes a start notice when the upstream is on.
+
+## 2026-12-15 · Providers and the assistant's turn (contract C2)
+
+`internal/providers` keeps `providers` and `assistant` in settings.json in the C2 shape. `Setting` always lists the nine presets in the table's order, then the custom entries; a preset's address is fixed except Ollama and LM Studio (any address, for Android's Ollama by address) and OpenCode's older `https://opencode.ai/zen/v1`, which keeps working when it was stored. Keys go to the key store under `provider:[id]` and are sent only to that entry's base URL, as `x-api-key` to Anthropic and a bearer elsewhere.
+
+The assistant's turn is not streamed: one request, one answer, so the window can run the tool calls between turns. The wire per C2: Anthropic on Messages; OpenCode with `gpt-` models on Responses, models its list marks Anthropic-compatible on Messages at `https://opencode.ai/inference/anthropic/v1/messages` (or `<base>/messages` for a stored `/zen/v1`), the rest on chat completions; every other preset and the custom entry on chat completions. `saysMessages` reads the same fields form.md's does, so the two engines agree on a model. The system text says the model acts only through the tools, which are the window's own commands.
+
+All five routes are window-only reads and writes (`windowOnlyRead`), so the session token and the agents' key reach none of them; the agent gate's list does not name them either.
+
+## 2026-12-15 · OpenCode, Ollama and Grok Build in the finder and the dock (contract C3)
+
+`agentlookup` takes form.md's 0.68.0 table: OpenCode (`opencode`, `~/.opencode/bin`, npm's `opencode-ai` on Windows), Ollama (`ollama`, its macOS app and Windows folder), Cursor also as `cursor`, Antigravity also as `antigravity`, and Grok's title is Grok Build. The order is the contract's: Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama. The test guard refuses all ten program names. A tab of `cursor` starts `cursor agent`; an Ollama tab runs the first local model (`/api/tags` at `OLLAMA_HOST` or 127.0.0.1:11434, two seconds, no proxy), or `ollama list` when there is none. When only an Ollama server answers, the status says installed with a sentence pointing at Preferences, Assistant, as module 2.4.0 allows.
+
+## 2026-12-15 · Android: what the server does and does not do there
+
+- `machine/take_android.go`: since Android 10 an app cannot read `/proc/net`, and without root nothing lists other apps' connections, so the snapshot says so (`source: android`) and the window shows a translated sentence. `take_linux.go` is now `linux && !android`.
+- `terminal`: `supported()` is false on Android; there is no shell to give, and the dock starts agents in Termux instead. The agent status answers nothing there, so no login shell is probed.
+- `ca/trust.go`: Android's trust text names Settings' own path and says that apps choose whether to trust a user certificate.
+- The binary is built with cgo against the NDK (`aarch64-linux-android34-clang`) so names resolve through Android's resolver (private DNS, VPN DNS); Go without cgo reads `/etc/resolv.conf`, which Android does not have. Contract C5 names `CGO_ENABLED=0`; the orchestrator's brief for this repo allows cgo where needed, and a proxy that cannot resolve names cannot work. `CGO_ENABLED=0` still builds and vets for android/arm64.

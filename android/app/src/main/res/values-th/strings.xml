@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">FormNET เริ่มเซิร์ฟเวอร์ของตัวเองไม่ได้: %1$s</string>
+    <string name="engine_stopped">เซิร์ฟเวอร์ FormNET หยุดทำงานโดยไม่คาดคิด เปิด FormNET อีกครั้งเพื่อทำต่อ การบันทึกเก็บไว้ในหน่วยความจำเท่านั้น การบันทึกนี้จึงหายไปแล้ว</string>
+    <string name="webview_old">FormNET ต้องใช้ Android System WebView รุ่นใหม่กว่านี้ อัปเดตจาก Play Store แล้วเปิด FormNET อีกครั้ง</string>
+    <string name="open_failed">FormNET อ่านไฟล์นั้นไม่ได้</string>
+    <string name="open_some">FormNET เปิดไฟล์ได้ %1$d จาก %2$d ไฟล์ รับได้สูงสุด 20 ไฟล์และ 100 MB ต่อครั้ง</string>
+    <string name="save_failed">FormNET บันทึกไฟล์นั้นไม่ได้</string>
+</resources>

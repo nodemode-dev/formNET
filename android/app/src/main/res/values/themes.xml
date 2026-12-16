@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="formnet_background">#0A0A0A</color>
+
+    <style name="Theme.Formnet" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/formnet_background</item>
+        <item name="android:statusBarColor">@color/formnet_background</item>
+        <item name="android:navigationBarColor">@color/formnet_background</item>
+        <item name="colorPrimary">@color/formnet_background</item>
+        <item name="colorAccent">#8681DD</item>
+    </style>
+</resources>

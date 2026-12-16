@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="engine_failed">تعذّر على FormNET تشغيل خادمه: %1$s</string>
+    <string name="engine_stopped">توقف خادم FormNET على نحو غير متوقع. افتح FormNET مجددًا للمتابعة؛ تُحفظ التسجيلات في الذاكرة فقط، لذا ضاع هذا التسجيل.</string>
+    <string name="webview_old">يحتاج FormNET إلى إصدار أحدث من Android System WebView. حدّثه من Play Store ثم افتح FormNET مجددًا.</string>
+    <string name="open_failed">تعذّر على FormNET قراءة هذا الملف.</string>
+    <string name="open_some">فتح FormNET ‏%1$d من %2$d ملفات. يقبل حتى 20 ملفًا و100 ميغابايت في المرة الواحدة.</string>
+    <string name="save_failed">تعذّر على FormNET حفظ هذا الملف.</string>
+</resources>

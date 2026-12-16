@@ -32,6 +32,8 @@ type Settings struct {
 	Remote      *Remote      `json:"remote,omitempty"`      // absent: off, empty allow list
 	Breakpoints *Breakpoints `json:"breakpoints,omitempty"` // absent: 60 s, 20 at once
 	Upstream    *Upstream    `json:"upstream,omitempty"`    // absent: no upstream proxy (upstream.go)
+	Providers   *Providers   `json:"providers,omitempty"`   // absent: the presets, none active (providers.go)
+	Assistant   *Assistant   `json:"assistant,omitempty"`   // absent: the assistant is off
 }
 
 // Defaults is what a first start uses.

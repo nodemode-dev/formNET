@@ -4,6 +4,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -28,6 +29,7 @@ import (
 	"github.com/nodemode-dev/formnet/internal/config"
 	"github.com/nodemode-dev/formnet/internal/flow"
 	"github.com/nodemode-dev/formnet/internal/machine"
+	"github.com/nodemode-dev/formnet/internal/providers"
 	"github.com/nodemode-dev/formnet/internal/proxy"
 	"github.com/nodemode-dev/formnet/internal/server"
 	"github.com/nodemode-dev/formnet/internal/settings"
@@ -156,12 +158,22 @@ func serve(stdout, stderr io.Writer) int {
 		return 1
 	}
 
+	stdin := bufio.NewReader(os.Stdin)
+	keys, keyErr := openKeys(cfg, stdin)
+	if keyErr != nil {
+		if cfg.KeyPipe {
+			log.Error("key store", "err", keyErr)
+			return 1
+		}
+		log.Warn("key store not opened; provider keys and the upstream proxy password cannot be used in this run", "err", keyErr)
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if cfg.Desktop {
 		signal.Ignore(syscall.SIGPIPE)
 		go func() {
-			_, _ = io.Copy(io.Discard, os.Stdin)
+			_, _ = io.Copy(io.Discard, stdin)
 			stop()
 			log.Info("the desktop app closed its pipe; stopping")
 		}()
@@ -225,7 +237,9 @@ func serve(stdout, stderr io.Writer) int {
 		Log:           log,
 	})
 	startRemote := useTraffic(px, cfg, saved, log)
-	useUpstream(px, cfg, saved, log)
+	if note := useUpstream(px, cfg, saved, keys, keyErr, log); note != "" {
+		bound.notices = append(bound.notices, note)
+	}
 	proxyErr := make(chan error, 1)
 	go func() { proxyErr <- px.Serve(ctx, bound.proxy) }()
 
@@ -234,7 +248,7 @@ func serve(stdout, stderr io.Writer) int {
 	terminals := terminal.New(terminal.Options{APIAddr: apiAddr, ProxyAddr: proxyAddr, CAPath: info.Path, Log: log})
 	defer terminals.Close()
 	api := &http.Server{
-		Handler:           server.Handler(server.Deps{Addr: apiAddr, Token: token, WindowKey: windowKey, ClaimCode: claimCode, AgentKey: agents, Store: store, Proxy: px, CA: authority, Machine: monitor, Dist: formnet.Dist(), ThirdParty: formnet.ThirdPartyNotices(), Log: log, Notices: bound.notices, Quit: stop, Remember: remember, SystemProxy: systemProxy, BodyLimit: cfg.BodyLimit, Terminals: terminals, Traffic: px, Protocol: px, Data: cfg.Data}),
+		Handler:           server.Handler(server.Deps{Addr: apiAddr, Token: token, WindowKey: windowKey, ClaimCode: claimCode, AgentKey: agents, Store: store, Proxy: px, CA: authority, Machine: monitor, Dist: formnet.Dist(), ThirdParty: formnet.ThirdPartyNotices(), Log: log, Notices: bound.notices, Quit: stop, Remember: remember, SystemProxy: systemProxy, BodyLimit: cfg.BodyLimit, Terminals: terminals, Providers: providers.New(saved, keys, keyErr), Traffic: px, Protocol: px, Data: cfg.Data}),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       90 * time.Second,
 	}

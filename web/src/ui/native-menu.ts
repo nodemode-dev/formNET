@@ -6,15 +6,10 @@ import { t } from './i18n';
  *  menus are the system's). Built from the same MenuDef list and command registry as the in-window menu bar, so the two
  *  never differ: labels, order, submenus, separators and shortcuts (Mod as CmdOrCtrl). An application menu comes first,
  *  as macOS expects (About, Preferences, Quit). Enabled states follow the app; the menu is rebuilt when documents open or
- *  close (File > Open Recent). Only on macOS: there the menu bar owns the shortcuts, so a key never runs twice; elsewhere
- *  the in-window menu bar stays. A shortcut Tauri cannot express is left off its item rather than failing the menu. */
-export const wantsNativeMenus = (): boolean => '__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform) && !menusInWindow();
-
-/** The person's choice to keep the menus in the window on macOS (View > Menus in Window); it applies at the next start. */
-export const MENUS_IN_WINDOW_KEY = 'formnet.menusInWindow';
-export function menusInWindow(): boolean {
-  try { return localStorage.getItem(MENUS_IN_WINDOW_KEY) === '1'; } catch { return false; }
-}
+ *  close (File > Open Recent). Only on macOS, and there always (contract C4): the menu bar owns the shortcuts, so a key
+ *  never runs twice, and no menu bar is drawn in the window; elsewhere the in-window menu bar stays. A shortcut Tauri
+ *  cannot express is left off its item rather than failing the menu. */
+export const wantsNativeMenus = (): boolean => '__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform);
 
 /** FormNET's key combo ('Mod+Shift+S') as a Tauri accelerator ('CmdOrCtrl+Shift+S'); null for what Tauri has no name for. */
 export function accelerator(combo: string | undefined): string | null {

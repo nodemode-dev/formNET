@@ -339,3 +339,23 @@ opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy}
 with opener.open(url, timeout=5) as res:
     return int(res.status)
 ```
+
+## 2026-12-15 · The titlebar by platform (contract C4)
+
+`theme-boot.js` decides the titlebar before the first paint and marks the root with `data-titlebar`: `own` (Linux and Windows, the window built without the system frame by `src-tauri/src/titlebar.rs`), `desktop` (Linux with the desktop's titlebar chosen), `mac`, or `menus` (Android). It reads what the shell put on the window at document start (`__FORMNET_TITLEBAR` from Tauri, `__FORM_PLATFORM__` from the Android shell), so macOS never gets the caption buttons or an in-window menu bar, not even for a frame, and the class names the old code added after load (`has-overlay-titlebar`, `has-caption-buttons`) are set there too. CSS hides `.cv-menubar` for `mac`; `has-native-menus` stays but no longer decides it.
+
+Removed: View > Menus in Window (macOS) and View > Custom Title Bar (`formnet.menusInWindow`, `formnet.customTitleBar`). The contract leaves no choice on macOS, and on Linux and Windows the own titlebar is the default; Linux gets Preferences, Interface, Titlebar, "Use the desktop's titlebar" and the same command in View, which calls `titlebar_set` (kept in the config folder, read before the next window is built, applied now with `setDecorations`). `CaptionButtons` no longer asks for the frame at start, since the window was built to match; it adds resize edges (`startResizeDragging`) on all sides while the own titlebar is up. A Window menu joins File, Edit, View, Tools and Help: Minimize (Cmd or Ctrl+M), Maximize, Terminal, New Terminal and Assistant. A browser page keeps its menu row: it is a page, not the app's window.
+
+## 2026-12-15 · Android: form factor, menu row, files in and out (contract C5)
+
+`android.ts` reads `__FORM_PLATFORM__` and marks `data-os` and `data-form` (desktop, tablet, phone), again on `form-platform` when the window changes size or a mouse comes or goes. Tablet and phone get 40-44 px rows for the menus, buttons and fields; phone shows the flow detail over the list and Home in one column. The menu row is every top-level menu on every form factor, scrolling sideways (`overflow-x: auto`, no scrollbar drawn). Files handed over by other apps arrive in `__formnetQ` one at a time and `openIncoming` takes one per batch: a `.formnet` session opens through the Open Session dialog (which asks before replacing kept flows), a `.har` is imported. Saves need nothing here: every export is already a download, which the shell sends through the save sheet. The machine view says, in the person's language, why it is not available on Android.
+
+## 2026-12-15 · The dock 2.4.0, the Assistant tab and Android's tabs (contracts C2, C3)
+
+`src/dock/` is module 2.4.0, the family's copy byte for byte (MANIFEST hashes checked). The adapter offers OpenCode, Grok Build and Ollama as builtin kinds beside Claude Code, Codex, Cursor and Antigravity; the module lists missing ones under Not found. Own tabs (`dock-tabs.ts`): Assistant always; on Android also Ollama by its address and Termux agents, and no terminal kinds. The Termux tab uses the shared `Termux.kt` through `FormnetAndroid` and lists only what Termux reports, else the two setup steps. Window > Assistant opens the dock on the Assistant tab: the tab's icon carries `data-own-tab`, so the command finds it without touching the module.
+
+The assistant offers the enabled commands of the one command list as tools (not the text edits, the window commands, the dock's own or the installs), runs a call through `Commands.run`, so a command that asks first still asks, and feeds "done" or "not available now" back, at most six rounds a question. Preferences, Assistant holds the C2 setting: the switch (off by default), the provider, its address where it can change, the model (typed or picked from List models), the key (written only; the field says whether one is kept and where), and your own providers. `formnet:providers` keeps the tab and the section in step without a reload.
+
+## 2026-12-15 · Strings
+
+Every new string is in all 27 full tables (61 keys); es-MX and fr-CA take their parents' as before. The upstream note's old sentence (the password in settings.json) is replaced by one about the key store. Brand and program names (OpenCode, Grok Build, Ollama, Termux) are not translated.

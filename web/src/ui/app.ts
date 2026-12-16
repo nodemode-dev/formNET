@@ -11,7 +11,9 @@ import { UI_SCALE_EVENT, scaleChord } from './ui-scale';
 import { menus } from './app-menus';
 import { Dock } from '../dock/dock';
 import { CaptionButtons } from './caption-buttons';
-import { comboOf } from './commands';
+import { comboOf, type Commands } from './commands';
+import { acceptIncoming, markForm, onAndroid } from '../android';
+import { openIncoming } from './session-dialog';
 import { anyDialogOpen } from './dialogs';
 import { formnetDock, type OwnKind } from './dock-adapter';
 import { announceEntry } from './desktop-entry';
@@ -73,13 +75,16 @@ export function startApp(store: Store, onLost: () => void): void {
   brand.addEventListener('click', () => home.show());
   brand.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); home.show(); } });
   const status = new StatusBar(q(root, '.cv-status'), store);
-  const captionButtons = new CaptionButtons(q(root, '.cv-titlebar'), () => { try { return localStorage.getItem('formnet.customTitleBar') === '1'; } catch { return false; } });
+  const captionButtons = new CaptionButtons(q(root, '.cv-titlebar'));
   const onPrefs = (p: Prefs): void => { applyUiPrefs(p); store.update({ maxRows: p.maxRows, machineSort: p.machineSort }); home.sync(); };
   const settings = new SettingsDialog({ store, onPrefs });
   // The family's terminal dock: built once, hidden, its row in the grid above the status bar (styles/terminal.css).
-  const dock: Dock<OwnKind> = new Dock(formnetDock({ openSettings: () => settings.show('Agents and Scripts'), layerOpen: anyDialogOpen, changed: () => dock.refresh() }));
+  let registered: Commands | null = null;
+  const dock: Dock<OwnKind> = new Dock(formnetDock({ openSettings: () => settings.show('Agents and Scripts'), layerOpen: anyDialogOpen, changed: () => dock.refresh(), commands: () => registered, openAssistantSettings: () => settings.show('Assistant') }));
   dock.mount(root, q(root, '.cv-status'));
-  const commands = registerCommands({ store, settings, home, focusFilter: () => options.focus(), captionButtons, dock });
+  const commands = registerCommands({ store, settings, home, focusFilter: () => options.focus(), captionButtons, dock, android: onAndroid() });
+  registered = commands;
+  if (onAndroid()) { markForm(); acceptIncoming((files) => openIncoming(store, files)); }
   const titleTools = new TitleTools(q(root, '.cv-titlebar'), commands, () => void dock.toggleKind('shell'));
   const menubar = new MenuBar(q(root, '.cv-menubar'), commands, menus());
   let native: NativeMenus | null = null;

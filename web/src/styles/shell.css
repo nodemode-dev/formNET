@@ -327,3 +327,31 @@ body { font-size: var(--fs-12); line-height: 1.35; }
 .cv-setup-code { display: block; height: 30px; box-sizing: border-box; padding: 0 10px; overflow: hidden; border: 1px solid var(--line-1); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); font-family: var(--font-mono); font-size: 12px; line-height: 28px; text-overflow: ellipsis; white-space: nowrap; }
 .cv-setup-block .cv-btn.cv-setup-copy { width: 96px; }
 @media (max-width: 900px) { .cv-setup { padding: 20px 16px 40px; } .cv-setup-block .cv-btn.cv-setup-chip { width: auto; } }
+
+/* ── the titlebar by platform (contract C4; theme-boot.js sets data-titlebar before the first paint) ── */
+:root[data-titlebar="mac"] .cv-menubar { display: none; }
+.fn-edges[hidden] { display: none; }
+.fn-edge { position: fixed; z-index: var(--z-toast); }
+.fn-edge[data-dir="North"] { top: 0; left: 6px; right: 6px; height: 4px; cursor: ns-resize; }
+.fn-edge[data-dir="South"] { bottom: 0; left: 6px; right: 6px; height: 4px; cursor: ns-resize; }
+.fn-edge[data-dir="East"] { right: 0; top: 6px; bottom: 6px; width: 4px; cursor: ew-resize; }
+.fn-edge[data-dir="West"] { left: 0; top: 6px; bottom: 6px; width: 4px; cursor: ew-resize; }
+.fn-edge[data-dir="NorthEast"] { top: 0; right: 0; width: 6px; height: 6px; cursor: nesw-resize; }
+.fn-edge[data-dir="NorthWest"] { top: 0; left: 0; width: 6px; height: 6px; cursor: nwse-resize; }
+.fn-edge[data-dir="SouthEast"] { bottom: 0; right: 0; width: 6px; height: 6px; cursor: nwse-resize; }
+.fn-edge[data-dir="SouthWest"] { bottom: 0; left: 0; width: 6px; height: 6px; cursor: nesw-resize; }
+
+/* ── Android: every top-level menu in one row on every form factor, scrolling sideways when narrow; touch-sized on
+   tablets and phones; one column on phones, where the flow detail covers the list it was opened from ── */
+:root[data-titlebar="menus"] .cv-titlebar { grid-template-columns: minmax(0, 1fr) auto; }
+:root[data-titlebar="menus"] .cv-tb-doc, :root[data-titlebar="menus"] .cv-tb-app { display: none; }
+:root[data-titlebar="menus"] .cv-menubar { display: flex; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+:root[data-titlebar="menus"] .cv-menubar::-webkit-scrollbar { display: none; }
+:root[data-titlebar="menus"] .cv-menu-btn { flex: none; }
+:root[data-form="tablet"], :root[data-form="phone"] { --cv-titlebar-h: 44px; --cv-tabs-h: 44px; }
+:root[data-form="tablet"] .cv-menu-btn, :root[data-form="phone"] .cv-menu-btn { height: 40px; padding: 0 var(--space-3); font-size: var(--fs-14); }
+:root[data-form="tablet"] .cv-menu-item, :root[data-form="phone"] .cv-menu-item { min-height: 40px; }
+:root[data-form="tablet"] .cv-btn, :root[data-form="phone"] .cv-btn, :root[data-form="tablet"] .cv-input, :root[data-form="phone"] .cv-input { min-height: 40px; }
+:root[data-form="phone"] .cv-stage .detail { position: absolute; inset: 0; z-index: var(--z-raised); min-width: 0; max-width: none; border-inline-start: 0; }
+:root[data-form="phone"] .cv-home { grid-template-columns: minmax(0, 1fr); }
+:root[data-form="phone"] .cv-home > :first-child { display: none; }
