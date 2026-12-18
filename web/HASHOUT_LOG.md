@@ -359,3 +359,7 @@ The assistant offers the enabled commands of the one command list as tools (not 
 ## 2026-12-15 · Strings
 
 Every new string is in all 27 full tables (61 keys); es-MX and fr-CA take their parents' as before. The upstream note's old sentence (the password in settings.json) is replaced by one about the key store. Brand and program names (OpenCode, Grok Build, Ollama, Termux) are not translated.
+
+## 2026-12-17 · Vite 7.3.8, after v0.13.0 with no version change
+
+The gate went red with no code change, as the 2026-11-22 entry says it would: GHSA-p4f5-76q4-ffq7 (critical) was published against Vite 7.0.0 to 7.3.7, which lets a dev server exposed to the network run code sent to it, and `npm audit` reported it on the pinned 7.3.7. `npm audit fix` could not move an exact pin, so the pin moves with `npm install --save-exact vite@7.3.8`, the fixed release on the 7 line; the window stays on the major it was built and checked with. The dev server was never exposed (`server.host` is false) and Vite does not ship in the app. The lockfile is npm's output: only Vite's own entry moves, and npm 10 (the one Node 22 brings, as in CI) drops the `libc` lines a newer npm had written. Checked: `npm ci`, `npm audit` (0 vulnerabilities), the em dash check, `make check`, `make build`, the cross-compile, `python3 tools/notices.py --check`.
