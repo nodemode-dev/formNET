@@ -2,8 +2,8 @@
   "mcpServers": {
     "formnet": {
       "type": "stdio",
-      "command": "formnet",
-      "args": ["mcp"]
+      "command": "./formnet",
+      "args": ["run", "mcp"]
     }
   }
 }

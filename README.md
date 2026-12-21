@@ -116,7 +116,7 @@
 ## Built for agents
 
 ```sh
-./bin/formnet mcp        # an MCP server on stdio for agents such as Claude Code
+./formnet run mcp        # an MCP server on stdio for agents such as Claude Code; --check says what it offers
 ./bin/formnet snapshot   # the machine's connection table once, as JSON
 ./bin/formnet ca         # root certificate path, fingerprint and trust state
 curl -H "Authorization: Bearer $(cat ~/formnet/token)" http://127.0.0.1:8760/api/flows   # recorded flows

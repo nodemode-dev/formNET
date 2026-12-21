@@ -280,3 +280,9 @@ All five routes are window-only reads and writes (`windowOnlyRead`), so the sess
 - `terminal`: `supported()` is false on Android; there is no shell to give, and the dock starts agents in Termux instead. The agent status answers nothing there, so no login shell is probed.
 - `ca/trust.go`: Android's trust text names Settings' own path and says that apps choose whether to trust a user certificate.
 - The binary is built with cgo against the NDK (`aarch64-linux-android34-clang`) so names resolve through Android's resolver (private DNS, VPN DNS); Go without cgo reads `/etc/resolv.conf`, which Android does not have. Contract C5 names `CGO_ENABLED=0`; the orchestrator's brief for this repo allows cgo where needed, and a proxy that cannot resolve names cannot work. `CGO_ENABLED=0` still builds and vets for android/arm64.
+
+## 2026-12-21 · `formnet run mcp`, the family's words
+
+Every Form app now starts its MCP server with `run mcp`; `mcp` and `--mcp` stay. `--check` prints the app, version, tool count and transports as one line of JSON and touches nothing. The repository had no command at its root, so `formnet` and `formnet.bat` are new: they build `bin/formnet` the first time (to stderr, stdout belongs to the protocol) and hand everything on. `.mcp.json` named a `formnet` that is on nobody's PATH in a fresh clone; it now starts `./formnet run mcp`. `mcp.launch` in `agents/manifest.json`, written by `formnet agents sync`, names the installed app's program, `formnet-server`. An unstamped build still says version `dev`.
+
+CI's window job takes its Linux packages through formcompiler's `linux-packages` action, which picks a mirror that answers; runs are grouped by branch and only pull requests cancel an older run.

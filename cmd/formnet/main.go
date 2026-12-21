@@ -47,6 +47,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 {
 		cmd = args[0]
 	}
+	if cmd == "run" && len(args) > 1 && args[1] == "mcp" {
+		cmd, args = "mcp", args[1:]
+	}
 	switch cmd {
 	case "serve":
 		return serve(stdout, stderr)
@@ -63,7 +66,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return printURL(stdout, stderr)
 	case "open":
 		return openBrowser(stdout, stderr)
-	case "mcp":
+	case "mcp", "--mcp":
 		return mcpCommand(args[1:], os.Stdin, stdout, stderr)
 	case "agents":
 		return agentsCommand(args[1:], stdout, stderr)
@@ -91,7 +94,8 @@ func usage(w io.Writer) {
   sysproxy         print whether the system proxy points at formnet (macOS, Windows)
   sysproxy on|off  ask the running formnet to set the system proxy, or put the previous one back
   sysproxy restore put back the system proxy a formnet that did not stop cleanly left (no server needed)
-  mcp              serve MCP on stdio for agents; reads the running formnet, starts nothing
+  run mcp          serve MCP on stdio for agents; reads the running formnet, starts nothing (mcp and --mcp do the same)
+  run mcp --check  print the app, its version and the number of tools as one line of JSON, then stop
   agents sync      write agents/, the skill pack's tool table and .agents/skills (in the repository)
   agents check     fail when those files are stale or a skill breaks the format contract
   version          print the version

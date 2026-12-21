@@ -28,7 +28,7 @@ Every tool declares all four MCP hints. In what agents read, Authorization, Prox
 
 ## Transports and connecting clients
 
-stdio only. `formnet mcp` starts nothing; FormNET must already be running (the app or `formnet serve`). Give the full path to `formnet` when it is not on the client's PATH, and set `FORMNET_DATA` in the server's environment only for a non-default data folder.
+stdio only. The command is `formnet run mcp`, the same words in every Form app (`mcp` and `--mcp` mean the same); in a checkout `./formnet run mcp` builds the server the first time, and the installed app's own program is `formnet-server run mcp`. `--check` prints the app, its version and the number of tools, then stops. It starts nothing; FormNET must already be running (the app or `formnet serve`). Give the full path to `formnet` when it is not on the client's PATH, and set `FORMNET_DATA` in the server's environment only for a non-default data folder.
 
 | Client | Where | Entry |
 | --- | --- | --- |

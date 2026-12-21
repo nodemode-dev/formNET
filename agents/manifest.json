@@ -11,6 +11,7 @@
     ],
     "command": [
       "formnet",
+      "run",
       "mcp"
     ],
     "transports": [
@@ -44,7 +45,14 @@
       "clear_flows",
       "set_interception",
       "set_passthrough"
-    ]
+    ],
+    "launch": {
+      "binary": "formnet-server",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
   },
   "skills_root": ".claude/skills",
   "skills_mirror": ".agents/skills",

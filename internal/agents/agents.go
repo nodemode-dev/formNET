@@ -71,6 +71,12 @@ type mcpManifest struct {
 	ReadOnly      []string `json:"read_only"`
 	Confined      []string `json:"writes_confined"`
 	ApprovalGated []string `json:"approval_gated"`
+	Launch        launch   `json:"launch"`
+}
+
+type launch struct {
+	Binary string   `json:"binary"`
+	Args   []string `json:"args"`
 }
 
 type manifest struct {
@@ -98,8 +104,8 @@ func encode(v any) ([]byte, error) {
 func expected(root string) (map[string][]byte, []string, error) {
 	problems := lint(root)
 	m := manifest{Format: "form-agent-manifest", Version: 1, App: "formNET", SkillsRoot: SkillsRoot, Mirror: Mirror, Skills: []skill{}}
-	m.MCP = mcpManifest{Protocol: mcp.Modern, Legacy: mcp.Legacy, Command: []string{"formnet", "mcp"}, Transports: []string{"stdio"},
-		Tools: []string{}, ReadOnly: []string{}, Confined: []string{}, ApprovalGated: []string{}}
+	m.MCP = mcpManifest{Protocol: mcp.Modern, Legacy: mcp.Legacy, Command: []string{"formnet", "run", "mcp"}, Transports: []string{"stdio"},
+		Launch: launch{Binary: "formnet-server", Args: []string{"run", "mcp"}}, Tools: []string{}, ReadOnly: []string{}, Confined: []string{}, ApprovalGated: []string{}}
 	for _, c := range mcp.Classes() {
 		m.MCP.Tools = append(m.MCP.Tools, c.Name)
 		switch c.Class {
