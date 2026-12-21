@@ -4,6 +4,7 @@ import type { HostSummary, Process } from '../types.ts';
 import { copyText } from '../dom.ts';
 import { brandMark } from './brand';
 import { el, isMac, patchList, q, setClass, setHidden, setText, setTitle } from './dom';
+import { bindHomeNav } from './home-nav';
 import { icon } from './icons';
 import { onLanguage, t, tn } from './i18n';
 import { richText, tf } from './panels/controls';
@@ -85,6 +86,7 @@ export class HomeScreen {
       <div class="cv-home-page" data-page="processes" hidden>${head('Processes', 'Processes with open connections in the last machine sample, busiest first when this page opens.', `<button class="cv-btn" type="button" data-cmd="view-machine">${icon('chip', 14)}${t('Machine view')}</button>`)}${slot('procs', procsEmpty)}</div>
       <div class="cv-home-page" data-page="setup" hidden>${head('Setup', 'The proxy\'s address, what happens to HTTPS and why, and how to point a program at it. Each block\'s button opens the settings in Preferences.')}<div class="cv-home-setup"></div></div>
     </div>`;
+    bindHomeNav(this.root, q(this.root, '.cv-home-nav'));
     this.back = q(this.root, '[data-back]');
     this.addr = q(this.root, '.cv-home-addr');
     richText(q(this.root, '.cv-home-hero-sub'), 'Set the proxy to {address} in a browser, a terminal or an app. HTTPS is opened once this computer trusts FormNET\'s root; until then it is tunnelled and counted by host and bytes.', { address: this.addr });

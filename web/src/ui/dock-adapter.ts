@@ -4,6 +4,7 @@ import { isMac } from './dom';
 import { t } from './i18n';
 import { terminalCapture } from './prefs';
 import { onAndroid } from '../android';
+import { firstDockTour } from '../dock-tour';
 import type { Commands } from './commands';
 import { assistantTab, ollamaTab, termuxTab } from './dock-tabs';
 
@@ -99,6 +100,7 @@ export function formnetDock(host: DockHost): DockAdapter<OwnKind> {
     strings: {
       empty: 'No terminal is open. Start a shell with the plus button, or Claude Code with the agent button.',
       askPlaceholder: 'Ask Claude Code',
+      tourClose: 'Skip',
       tourPanelBody: 'This panel holds terminals: a shell, Claude Code and the other agent programs on this computer. It stays out of the way until you open it.',
       tourChatBody: 'Type what you want in this line, for example "{example}", and press Enter. Claude Code opens in a tab and starts on it.',
     },
@@ -111,7 +113,7 @@ export function formnetDock(host: DockHost): DockAdapter<OwnKind> {
     t: (_key, english) => t(english.replace(/\{(app|noun)\}/g, (_m, name: 'app' | 'noun') => WORDS[name])),
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },
     keyHeaders: authHeaders,
-    firstRun: () => false,
+    firstRun: () => !host.layerOpen() && firstDockTour(),
     errors: {
       message: (err) => (err instanceof DockError ? err.message : null),
       kind: (err): DockErrorKind | null => {

@@ -92,6 +92,13 @@
 .cv-prefs-fold:hover { color: var(--text-primary); background: var(--bg-hover); }
 .cv-prefs-fold .icon { transition: rotate 180ms ease; }
 .cv-prefs-dlg.is-rail-collapsed .cv-prefs-fold .icon { rotate: 180deg; }
+@media (max-width: 900px) {
+  .cv-dialog.cv-prefs-dlg { width: calc(100vw - 140px); margin-inline-start: 100px; }
+  .cv-prefs-rail { width: 76px; }
+  .cv-prefs-nav { align-items: center; }
+  .cv-prefs-tablabel, .cv-prefs-fold { display: none; }
+  .cv-prefs-railtab { justify-content: center; width: 44px; height: 44px; padding: 0; }
+}
 .cv-prefs-wire { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: var(--z-base); }
 .cv-prefs-wire path { fill: none; stroke-linecap: round; }
 .cv-prefs-wire-shade { stroke: #000; stroke-opacity: 0.45; stroke-width: 6px; transform: translateY(3px); }
@@ -145,6 +152,7 @@
 .cv-prefs-cols > .cv-field > .cv-slider-ctl { width: 100%; }
 .cv-prefs-dlg .nm-theme-grid { grid-template-columns: repeat(auto-fill, 32px); gap: 8px; }
 .cv-prefs-dlg .nm-theme-swatch { width: 32px; height: 32px; border-radius: 6px; }
+.nm-theme-more { grid-column: 1 / -1; margin-top: var(--space-1); color: var(--text-secondary); font-size: 11.5px; }
 .cv-prefs-dlg .cv-field:has(> .cv-btn) { grid-template-columns: minmax(0, 1fr) 30px auto; column-gap: 8px; }
 .cv-prefs-dlg .cv-dialog-head [data-close] { width: 30px; height: 30px; border: 1px solid var(--border-light); border-radius: 6px; background: transparent; color: var(--text-secondary); }
 .cv-prefs-dlg .cv-dialog-head [data-close]:hover { color: var(--text-primary); border-color: var(--accent-color); }
