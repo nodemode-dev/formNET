@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -16,8 +17,12 @@ import (
 // mcpCommand serves MCP on stdin and stdout. Only protocol messages reach
 // stdout; everything else goes to stderr.
 func mcpCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) == 1 && args[0] == "--check" {
+		_ = json.NewEncoder(stdout).Encode(map[string]any{"app": "formnet", "version": app.Version, "tools": len(mcp.Classes()), "transports": []string{"stdio"}})
+		return 0
+	}
 	if len(args) > 0 {
-		fmt.Fprintf(stderr, "formnet mcp takes no arguments (got %q); FORMNET_DATA chooses the data folder\n", args[0])
+		fmt.Fprintf(stderr, "formnet run mcp takes only --check (got %q); FORMNET_DATA chooses the data folder\n", args[0])
 		return 2
 	}
 	cfg, err := config.Load()

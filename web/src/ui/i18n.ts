@@ -45,7 +45,8 @@ export const isLang = isLangCode;
 async function load(l: Lang): Promise<void> {
   for (const code of [LANG_PARENT[l], l]) {
     if (!code || tables.has(code) || code === 'en') continue;
-    tables.set(code, await LOADERS[code]());
+    const [own, more] = await Promise.all([LOADERS[code](), import('./i18n/family')]);
+    tables.set(code, { ...own, ...more.family[code] });
   }
 }
 

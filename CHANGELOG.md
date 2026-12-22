@@ -2,6 +2,18 @@
 
 Versions follow `v*.*.*` with dots. Dates are US Eastern.
 
+## 0.14.0 · 2026-12-21
+
+- Added: drag the edge of Home's side panel to make it wider or narrower, double-click it to put it back, or use the arrow on the edge to fold it away. The width is remembered.
+- Added: all 26 of the Form family's themes are in Preferences > Interface: Graphite, Dusk, Fjord, Aurora and Cocoa are new, and Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green and High Contrast are offered again. FormNET's 13 other looks follow under More looks.
+- Added: the terminal panel shows a short tour the first time you open it, and not again. Preferences > Agents and Scripts > Show agent dock tour again brings it back.
+- Added: `formnet run mcp`, the same words in every Form app; `formnet mcp` still works. `--check` prints the app, its version and the number of tools. In a clone of the repository, `./formnet` runs any command and builds the server the first time.
+- Changed: Up, Down, Home and End move between the sections of Preferences, and in a narrow window its tabs show as icons.
+- Fixed: the repository's `.mcp.json` starts the server from the clone; before, it named a program that a fresh clone does not have on its path.
+- Fixed: the theme, the widths and the other settings of the window are kept when the app starts on another port.
+- Every new word in the window is in all of FormNET's languages.
+- Not tried for this version: Windows, macOS, Android and the packaged app.
+
 ## 0.13.0 · 2026-12-15
 
 FormNET for Android, an assistant with the provider you choose, OpenCode and Ollama in the terminal panel, and the window's own titlebar.

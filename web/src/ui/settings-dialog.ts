@@ -183,13 +183,26 @@ export class SettingsDialog extends Dialog {
     add('Rules', grp('Rules', this.rules.el), grp('Breakpoints', this.bpSettings.el));
     add('Throttle', grp('Throttle', this.throttle.el));
     add('Other Devices', grp('Capture from Other Devices', this.devices.el));
-    add('Agents and Scripts', grp('API', this.agents.el));
+    const tour = el<HTMLButtonElement>('<button class="cv-btn" type="button"></button>');
+    const paintTour = (): void => setText(tour, t('Show agent dock tour again'));
+    paintTour();
+    onLanguage(paintTour);
+    tour.addEventListener('click', () => { this.close(); document.dispatchEvent(new CustomEvent('formnet:run', { detail: 'dock-tour' })); });
+    add('Agents and Scripts', grp('API', this.agents.el), grp('Agent dock', tour, nt('The tour shows by itself only the first time you open the dock.')));
     add('Assistant', grp('Providers', this.providers.el));
     for (const name of ORDER) {
       const tab = this.nav.querySelector<HTMLElement>(`[data-section="${name}"]`), card = this.sections.get(name);
       if (tab?.parentElement) tab.parentElement.appendChild(tab);
       if (card) pages.appendChild(card);
     }
+    this.nav.addEventListener('keydown', (e) => {
+      const at = ORDER.indexOf(this.current), to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[e.key];
+      const name = to === undefined ? undefined : ORDER.at(to % ORDER.length);
+      if (!name) return;
+      e.preventDefault();
+      this.showSection(name, 'smooth');
+      this.nav.querySelector<HTMLElement>(`[data-section="${name}"]`)?.focus({ preventScroll: true });
+    });
     const wrap = el('<div class="cv-prefs"></div>');
     wrap.append(pages);
     this.body.appendChild(wrap);
@@ -314,7 +327,7 @@ export class SettingsDialog extends Dialog {
     if (this.current === name) return;
     this.current = name;
     for (const [n, page] of this.sections) setClass(page, 'is-current', n === name);
-    for (const tab of Array.from(this.nav.children) as HTMLElement[]) { const on = tab.dataset.section === name; setClass(tab, 'is-active', on); tab.setAttribute('aria-selected', String(on)); }
+    for (const tab of Array.from(this.nav.children) as HTMLElement[]) { const on = tab.dataset.section === name; setClass(tab, 'is-active', on); tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; }
     this.queueWire();
   }
 

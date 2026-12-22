@@ -38,7 +38,7 @@ From left to right: whether the window is connected to the FormNET server (Conne
 
 ## Look and size
 
-- **Themes:** Preferences > Interface > Theme. 26 themes are offered; new users start in FORM-DARK with FormNET's violet accent. Right-click a theme to favorite it. **Match System Appearance** switches between your chosen light and dark themes with the computer.
+- **Themes:** Preferences > Interface > Theme. The Form family's 26 themes come first, then 13 more looks; new users start in FORM-DARK with FormNET's violet accent. Right-click a theme to favorite it. **Match System Appearance** switches between your chosen light and dark themes with the computer.
 - **Interface size:** View > Zoom In (Mod+=), Zoom Out (Mod+-), Actual Size (Mod+0), or Preferences > Interface: 75, 90, 100, 110, 125 or 150%, or Custom from 50 to 200%. In the desktop app the size is the window's own zoom and is kept between starts.
 - **Interface Text Size:** Small, Default, Large or Larger, for the text only.
 - **Language:** Preferences > Interface > Language. Host names, paths, headers and bodies stay as the programs sent them.

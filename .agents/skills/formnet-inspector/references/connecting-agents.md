@@ -6,7 +6,7 @@ It speaks protocol 2026-07-28 (per-request `_meta`, `server/discover`, no sessio
 
 ## Configuration
 
-The command is the `formnet` binary with the single argument `mcp`. Give the full path when `formnet` is not on the client's PATH. Set `FORMNET_DATA` only when FormNET runs with a data folder other than `~/formnet`.
+The command is the `formnet` binary with the argument `mcp` (`run mcp` and `--mcp` mean the same, and `run mcp --check` prints the number of tools and stops). Give the full path when `formnet` is not on the client's PATH. Set `FORMNET_DATA` only when FormNET runs with a data folder other than `~/formnet`.
 
 A project `.mcp.json`, read by MCP clients that use that file:
 

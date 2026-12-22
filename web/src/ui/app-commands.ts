@@ -15,6 +15,7 @@ import { PREF_PAGES, type SettingsDialog } from './settings-dialog';
 import { showBreakpoints } from './breakpoint-dialog';
 import { trafficApi } from '../api-traffic.ts';
 import { trafficOf } from '../types-traffic.ts';
+import { markDockTour } from '../dock-tour';
 import { setTheme } from './themes';
 import { t } from './i18n';
 import { toast } from './toast';
@@ -25,7 +26,7 @@ export interface CommandDeps {
   home: { show(): void; dismiss(): void };
   focusFilter: () => void;
   captionButtons: { sync(): void };
-  dock: { isOpen(): boolean; toggle(on?: boolean, seed?: 'none'): void; newTerminal(): Promise<void>; install(kind: string): Promise<boolean> };
+  dock: { isOpen(): boolean; toggle(on?: boolean, seed?: 'none'): void; newTerminal(): Promise<void>; guide(): Promise<void>; install(kind: string): Promise<boolean> };
   /** Android: no terminal runs there, so New Terminal and the installs are left out. */
   android: boolean;
 }
@@ -110,6 +111,7 @@ export function registerCommands(d: CommandDeps): Commands {
     { id: 'home', label: 'Home', run: () => d.home.show() },
     { id: 'live', label: 'Live', checked: () => st.get().live, run: () => st.update((s) => ({ live: !s.live })) },
     { id: 'terminal', label: 'Terminal', keys: ['Mod+J'], checked: () => d.dock.isOpen(), run: () => d.dock.toggle() },
+    { id: 'dock-tour', label: 'Show agent dock tour again', run: () => { markDockTour(); if (!d.dock.isOpen()) d.dock.toggle(true, 'none'); void d.dock.guide(); } },
     { id: 'terminal-new', label: 'New Terminal', enabled: () => !d.android, run: () => void d.dock.newTerminal() },
     { id: 'window-minimize', label: 'Minimize', keys: ['Mod+M'], enabled: () => '__TAURI_INTERNALS__' in window, run: () => void import('@tauri-apps/api/window').then((m) => m.getCurrentWindow().minimize()).catch(() => undefined) },
     { id: 'window-maximize', label: 'Maximize', enabled: () => '__TAURI_INTERNALS__' in window, run: () => void import('@tauri-apps/api/window').then((m) => m.getCurrentWindow().toggleMaximize()).catch(() => undefined) },

@@ -10,6 +10,7 @@ mod text_edit;
 mod titlebar;
 mod traffic_lights;
 mod ui_scale;
+mod window_store;
 #[cfg(windows)]
 mod win_job;
 
@@ -55,6 +56,7 @@ const PAGE_PERMISSIONS: &[&str] = &[
     "allow-ui-scale-set",
     "allow-titlebar-get",
     "allow-titlebar-set",
+    "allow-window-store-set",
     "core:webview:allow-set-webview-zoom",
 ];
 
@@ -215,6 +217,7 @@ fn open_main(handle: &AppHandle, port: u16, token: &str, window_key: &str) -> ta
         .title("FormNET")
         .initialization_script(token_script)
         .initialization_script(titlebar::script(handle))
+        .initialization_script(window_store::script(handle, &origin))
         .decorations(titlebar::decorated(handle))
         .accept_first_mouse(true)
         .visible(reveal::BUILD_VISIBLE)
@@ -478,7 +481,8 @@ fn main() {
             ui_scale::ui_scale_get,
             ui_scale::ui_scale_set,
             titlebar::titlebar_get,
-            titlebar::titlebar_set
+            titlebar::titlebar_set,
+            window_store::window_store_set
         ])
         .setup(|app| {
             #[cfg(target_os = "linux")]
