@@ -2,11 +2,13 @@ import { h } from './dom.ts';
 import { boot as bootSession, claimWindow } from './session.ts';
 import { Store } from './state.ts';
 import { startApp } from './ui/app.ts';
+import { hideBrowserMenu } from './ui/browser-menu';
 import { revealApp } from './ui/dom';
 import { startLanguage, t } from './ui/i18n';
 import { applyTheme } from './ui/themes';
 import { bootScale } from './ui/ui-scale';
 
+hideBrowserMenu();
 bootScale();
 
 /** No session: the page was opened without this run's token. The views never mount; the note says where the address is. */

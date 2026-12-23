@@ -371,3 +371,9 @@ The gate went red with no code change, as the 2026-11-22 entry says it would: GH
 - `ui/themes.ts`: the owner asks for all 26 family themes in every app, which replaces the 2026-12-11 count of 26 with FormNET's own looks in it. Graphite, Dusk, Fjord, Aurora and Cocoa are added here and in `theme-boot.js`; `UNOFFERED` is gone; the picker shows the family's 26 in the family's order, then the 13 other looks under More looks. No id changed, so every saved choice holds.
 - Preferences: Up, Down, Home and End on the rail, one tab stop; under 900 px the rail shows icons and the pair fits the window.
 - `ui/i18n/family.ts` (new): the 14 new strings in the 27 full tables, in one module that loads with whichever language is chosen, since the same words go into every app. A string in a language's own table and here takes this one.
+
+## 2026-12-23 · browser-menu.ts
+
+`ui/browser-menu.ts` (new) is the family's copy, unchanged. The desktop window is a web page, so a right-click opened the web view's own menu (Back, Refresh, Save as, Print). `main.ts` calls `hideBrowserMenu()` first; its listener is on `document`, bubble phase, so the theme swatches' right-click (favourite) and the menus' own handlers run before it. The splash has the same rule as one line in its script.
+
+The menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so those types are listed out. The terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press selects text there and no browser menu exists.

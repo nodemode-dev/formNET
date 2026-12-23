@@ -2,7 +2,7 @@
 
 FormNET is the Form family's local network inspector: "the network tab for your whole computer". One Go binary runs an intercepting HTTP and HTTPS proxy with a local root certificate, a machine-wide view of every open connection with the process behind it, and a loopback API that serves an embedded TypeScript window. The desktop app wraps the same binary in a Tauri 2 window; the Android app runs it as a native program behind a WebView. Agents read the recording through `formnet mcp`, an MCP server with 10 tools, and every change an agent asks for is held until the person answers in FormNET's window. Nothing listens beyond loopback unless the owner turns on capture from other devices, and recordings stay in memory until saved.
 
-**Current version:** v0.14.0 (from the `Makefile`'s `VERSION`, also `src-tauri/tauri.conf.json`) · **Stack:** Go 1.26 (server, proxy, MCP), TypeScript and Vite with no UI framework (window), Rust and Tauri 2 (desktop shell), Kotlin (Android shell) · **Platforms:** macOS, Windows, Linux (desktop app and standalone server), web (any browser against `formnet serve`), Android 14 or later on arm64 (in testing)
+**Current version:** v0.14.1 (from the `Makefile`'s `VERSION`, also `src-tauri/tauri.conf.json`) · **Stack:** Go 1.26 (server, proxy, MCP), TypeScript and Vite with no UI framework (window), Rust and Tauri 2 (desktop shell), Kotlin (Android shell) · **Platforms:** macOS, Windows, Linux (desktop app and standalone server), web (any browser against `formnet serve`), Android 14 or later on arm64 (in testing)
 
 ## Status at a glance
 
