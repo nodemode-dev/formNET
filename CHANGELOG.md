@@ -2,6 +2,11 @@
 
 Versions follow `v*.*.*` with dots. Dates are US Eastern.
 
+## 0.14.1 · 2026-12-23
+
+- Fixed: right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste, and a right-click on a theme in Preferences still marks it as a favourite.
+- Not tried for this version: Windows, macOS, Android and the packaged app.
+
 ## 0.14.0 · 2026-12-21
 
 - Added: drag the edge of Home's side panel to make it wider or narrower, double-click it to put it back, or use the arrow on the edge to fold it away. The width is remembered.
