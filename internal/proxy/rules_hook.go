@@ -2,6 +2,7 @@ package proxy
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -21,6 +22,78 @@ import (
 // editLimit bounds a body a rule rewrites or a breakpoint holds; a larger
 // body passes unchanged, with a note.
 const editLimit = 8 << 20
+
+// holdWait bounds how long a body is held back to be rewritten or paused; one
+// still arriving then, such as a stream, is passed on as it comes.
+const holdWait = 5 * time.Second
+
+type piece struct {
+	data []byte
+	err  error
+}
+
+// arriving reads the part of a body that holdBody did not wait for.
+type arriving struct {
+	ctx    context.Context
+	pieces <-chan piece
+	piece
+}
+
+func (a *arriving) Read(b []byte) (int, error) {
+	for len(a.data) == 0 {
+		if a.err != nil {
+			return 0, a.err
+		}
+		select {
+		case a.piece = <-a.pieces:
+		case <-a.ctx.Done():
+			return 0, a.ctx.Err()
+		}
+	}
+	n := copy(b, a.data)
+	a.data = a.data[n:]
+	return n, nil
+}
+
+// holdBody reads src until it ends, passes editLimit or holdWait runs out. A
+// nil rest means buf is the whole body.
+func holdBody(ctx context.Context, src io.Reader) (buf []byte, rest io.Reader, err error) {
+	pieces := make(chan piece)
+	go func() {
+		for {
+			b := make([]byte, 32<<10)
+			n, err := src.Read(b)
+			select {
+			case pieces <- piece{b[:n], err}:
+			case <-ctx.Done():
+				return
+			}
+			if err != nil {
+				return
+			}
+		}
+	}()
+	late := time.NewTimer(holdWait)
+	defer late.Stop()
+	for {
+		select {
+		case x := <-pieces:
+			buf = append(buf, x.data...)
+			switch {
+			case x.err != nil && x.err != io.EOF:
+				return buf, nil, x.err
+			case len(buf) > editLimit:
+				return buf, &arriving{ctx: ctx, pieces: pieces, piece: piece{err: x.err}}, nil
+			case x.err == io.EOF:
+				return buf, nil, nil
+			}
+		case <-late.C:
+			return buf, &arriving{ctx: ctx, pieces: pieces}, nil
+		case <-ctx.Done():
+			return buf, nil, ctx.Err()
+		}
+	}
+}
 
 // ruleExchange carries out a rule plan for one exchange and records it.
 func (p *Proxy) ruleExchange(w http.ResponseWriter, r *http.Request, o origin, plan *rules.Plan, throttled bool, st *trafficState) {
@@ -269,16 +342,23 @@ func (p *Proxy) responseRules(w http.ResponseWriter, r *http.Request, resp *http
 	var body []byte
 	whole, changed := false, false
 	if needBody && r.Method != http.MethodHead {
-		buf, err := io.ReadAll(io.LimitReader(resp.Body, editLimit+1))
-		switch {
-		case err != nil:
-			note("The response body could not be read whole (" + err.Error() + "), so rules left it as it came.")
-			nr.Body = io.NopCloser(io.MultiReader(bytes.NewReader(buf), errReader{err}))
-		case len(buf) > editLimit:
-			note("The response body is larger than 8 MiB, so rules and breakpoints left it unchanged.")
-			nr.Body = io.NopCloser(io.MultiReader(bytes.NewReader(buf), resp.Body))
-		default:
-			body, whole = buf, true
+		if ct, _, _ := strings.Cut(resp.Header.Get("Content-Type"), ";"); strings.EqualFold(strings.TrimSpace(ct), "text/event-stream") {
+			note("The response is an event stream, so rules and breakpoints left its body unchanged.")
+		} else {
+			buf, rest, err := holdBody(r.Context(), resp.Body)
+			switch {
+			case err != nil:
+				note("The response body could not be read whole (" + err.Error() + "), so rules left it as it came.")
+				nr.Body = io.NopCloser(io.MultiReader(bytes.NewReader(buf), errReader{err}))
+			case len(buf) > editLimit:
+				note("The response body is larger than 8 MiB, so rules and breakpoints left it unchanged.")
+				nr.Body = io.NopCloser(io.MultiReader(bytes.NewReader(buf), rest))
+			case rest != nil:
+				note(fmt.Sprintf("The response body had not finished after %s, so rules and breakpoints left it unchanged and it was passed on as it arrived.", holdWait))
+				nr.Body = io.NopCloser(io.MultiReader(bytes.NewReader(buf), rest))
+			default:
+				body, whole = buf, true
+			}
 		}
 	}
 	for _, c := range plan.Rewrites {
