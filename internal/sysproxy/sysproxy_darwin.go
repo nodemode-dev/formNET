@@ -122,14 +122,17 @@ func readBypass(service string) ([]string, error) {
 	return list, nil
 }
 
-func readService(name string) (serviceState, error) {
-	s := serviceState{Name: name}
+func readService(name string, disabled bool) (serviceState, error) {
+	s := serviceState{Name: name, Disabled: disabled}
 	var err error
 	if s.Web, err = readEndpoint("-getwebproxy", name); err != nil {
 		return s, err
 	}
 	if s.Secure, err = readEndpoint("-getsecurewebproxy", name); err != nil {
 		return s, err
+	}
+	if disabled {
+		return s, nil // the rest is only shown, and a disabled service is not
 	}
 	if s.Bypass, err = readBypass(name); err != nil {
 		return s, err
@@ -152,12 +155,11 @@ func readSystem() (snapshot, error) {
 	}
 	var last error
 	for _, name := range names {
-		s, err := readService(name)
+		s, err := readService(name, disabled[name])
 		if err != nil {
 			last = err
 			continue
 		}
-		s.Disabled = disabled[name]
 		snap.Services = append(snap.Services, s)
 	}
 	if len(snap.Services) == 0 && last != nil {
@@ -290,7 +292,7 @@ func restoreSystem(prev, cur snapshot, addr string) error {
 		c, ok := now[s.Name]
 		if !ok {
 			if !s.Disabled {
-				errs = append(errs, fmt.Errorf("FormNET could not put back the proxy of %q: the service is not there now, so the record is kept until it is", s.Name))
+				errs = append(errs, fmt.Errorf("FormNET could not put back the proxy of %q: the service is not there now, so the record is kept until it is (if you removed or renamed it, quit FormNET and delete %s in the data folder)", s.Name, FileName))
 			}
 			continue
 		}
