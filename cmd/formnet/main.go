@@ -173,7 +173,12 @@ func serve(stdout, stderr io.Writer) int {
 		log.Warn("key store not opened; provider keys and the upstream proxy password cannot be used in this run", "err", keyErr)
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	stopOn := []os.Signal{os.Interrupt, syscall.SIGTERM}
+	// Asking for an ignored SIGHUP would un-ignore it and break nohup.
+	if !signal.Ignored(syscall.SIGHUP) {
+		stopOn = append(stopOn, syscall.SIGHUP)
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), stopOn...)
 	defer stop()
 	if cfg.Desktop {
 		signal.Ignore(syscall.SIGPIPE)
