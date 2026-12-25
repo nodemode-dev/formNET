@@ -581,15 +581,29 @@ func (c *Compiled) MapURL(u *url.URL) *url.URL {
 	out := *u
 	out.Scheme = c.To.Scheme
 	out.Host = c.To.Host
-	if to := c.To.Path; to != "" {
-		rest := strings.TrimPrefix(u.Path, c.Matcher.PathPrefix())
+	if to := c.To.EscapedPath(); to != "" {
+		// Cut and joined in escaped form, so a %2F stays one path segment.
+		rest := u.EscapedPath()
+		if prefix := c.Matcher.PathPrefix(); strings.HasPrefix(u.Path, prefix) {
+			i := 0
+			for range len(prefix) {
+				if rest[i] == '%' {
+					i += 2
+				}
+				i++
+			}
+			rest = rest[i:]
+		}
 		switch {
 		case strings.HasSuffix(to, "/") && strings.HasPrefix(rest, "/"):
 			rest = rest[1:]
 		case !strings.HasSuffix(to, "/") && rest != "" && !strings.HasPrefix(rest, "/"):
 			rest = "/" + rest
 		}
-		out.Path, out.RawPath = to+rest, ""
+		joined := to + rest
+		if path, err := url.PathUnescape(joined); err == nil {
+			out.Path, out.RawPath = path, joined
+		}
 	}
 	return &out
 }
