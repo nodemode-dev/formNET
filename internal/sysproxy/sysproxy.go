@@ -380,10 +380,11 @@ func (m *Manager) enableLocked() error {
 			prev = cur
 		}
 	}
+	prev = withoutSelf(prev, m.opts.Address)
 	if err := writeRecord(m.opts.Data, record{Version: recordVersion, Address: m.opts.Address, API: m.opts.API, PID: os.Getpid(), Set: time.Now().UTC(), Previous: prev}); err != nil {
 		return fmt.Errorf("the previous system proxy could not be saved, so nothing was changed: %w", err)
 	}
-	if err := applySystem(m.opts.Address, cur); err != nil {
+	if err := applySystem(m.opts.Address, withoutSelf(cur, m.opts.Address)); err != nil {
 		_ = removeRecord(m.opts.Data)
 		return err
 	}

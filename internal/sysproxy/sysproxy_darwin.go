@@ -171,6 +171,21 @@ func pointsAt(cur snapshot, addr string) bool {
 	return false
 }
 
+// withoutSelf is cur as it should be saved and put back: nothing in it names addr.
+func withoutSelf(cur snapshot, addr string) snapshot {
+	list := append([]serviceState(nil), cur.Services...)
+	for i := range list {
+		if list[i].Web.is(addr) {
+			list[i].Web = endpoint{}
+		}
+		if list[i].Secure.is(addr) {
+			list[i].Secure = endpoint{}
+		}
+	}
+	cur.Services = list
+	return cur
+}
+
 func describe(cur snapshot) []Service {
 	out := make([]Service, 0, len(cur.Services))
 	for _, s := range cur.Services {
