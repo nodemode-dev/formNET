@@ -291,7 +291,7 @@ func (c *CA) Info() Info {
 // notice is what the window should say about the root, or "".
 func (c *CA) notice(trusted bool) string {
 	if c.aside != "" && !trusted {
-		return "FormNET made a new root certificate because one of the two old files was missing (the one left now ends in" + c.aside + "). Trust the new one: Preferences > Capture > Root Certificate."
+		return "FormNET made a new root certificate because one of the two old files was missing (the one left now ends in " + c.aside + "). Trust the new one: Preferences > Capture > Root Certificate."
 	}
 	return ""
 }
