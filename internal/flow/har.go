@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -256,7 +257,7 @@ func buildEntry(f Flow, x harShaper) harEntry {
 	}
 	res := harResponse{
 		Status:      f.Status,
-		StatusText:  statusText(f.Status),
+		StatusText:  http.StatusText(f.Status),
 		HTTPVersion: serverProto,
 		Cookies:     []harNameValue{},
 		Headers:     []harNameValue{},
@@ -363,22 +364,4 @@ func bodyText(b []byte) (text, encoding string) {
 		return string(b), ""
 	}
 	return base64.StdEncoding.EncodeToString(b), "base64"
-}
-
-func statusText(code int) string {
-	switch {
-	case code == 0:
-		return ""
-	case code >= 100 && code < 200:
-		return "Informational"
-	case code >= 200 && code < 300:
-		return "OK"
-	case code >= 300 && code < 400:
-		return "Redirect"
-	case code >= 400 && code < 500:
-		return "Client Error"
-	case code >= 500:
-		return "Server Error"
-	}
-	return ""
 }
