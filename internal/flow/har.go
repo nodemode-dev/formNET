@@ -34,8 +34,8 @@ const (
 	redacted          = "[redacted]"
 )
 
-// secretHeader names the credential headers the cURL export and the MCP
-// answers redact; the HAR export redacts these and more (redact.go).
+// secretHeader names the credential headers the MCP answers redact; the HAR
+// and cURL exports redact these and more (redact.go).
 func secretHeader(name string) bool {
 	switch strings.ToLower(name) {
 	case "authorization", "proxy-authorization", "cookie", "set-cookie":

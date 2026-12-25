@@ -122,9 +122,9 @@ func curlScript(sh string, flows []flow.Flow, skipped int, secrets bool, now tim
 		c.line("@echo off")
 		c.line("setlocal")
 	}
-	secret := "credential headers (Authorization, Proxy-Authorization, Cookie, Set-Cookie) read " + flow.Redacted + "; export with secrets=1 to keep them"
+	secret := "credential headers, cookies, secret fields of addresses and of form and JSON bodies, and user names in addresses read " + flow.Redacted + "; binary and multipart bodies are not inspected; export with secrets=1 to keep them"
 	if secrets {
-		secret = "with secrets: credential headers are as captured"
+		secret = "with secrets: headers, addresses and bodies are as captured"
 	}
 	c.comment("%d requests from FormNET %s, %s; %s.", len(flows), app.Version, now.UTC().Format(time.RFC3339), secret)
 	if skipped > 0 {
@@ -147,16 +147,23 @@ func curlScript(sh string, flows []flow.Flow, skipped int, secrets bool, now tim
 }
 
 func (c *curlWriter) flow(f flow.Flow, secrets bool) {
+	captured, note := len(f.Request.Body), ""
+	if !secrets {
+		f, note = flow.RedactRequest(f)
+	}
 	status := "no answer"
 	if f.Status > 0 {
 		status = fmt.Sprintf("status %d", f.Status)
 	}
 	c.comment("%d. %s %s (%s, %s)", c.seq, f.Method, f.URL, f.Start.UTC().Format(time.RFC3339), status)
+	if note != "" {
+		c.comment("%s", note)
+	}
 	body := f.Request.Body
 	dropEncoding := false
 	switch {
 	case f.Request.BodyTruncated:
-		c.comment("the request body is left out: FormNET captured only %d of its %d bytes.", len(body), f.Request.BodyBytes)
+		c.comment("the request body is left out: FormNET captured only %d of its %d bytes.", captured, f.Request.BodyBytes)
 		body = nil
 	case len(body) == 0 && f.Request.BodyBytes > 0:
 		c.comment("the request body (%d bytes) was not captured and is left out.", f.Request.BodyBytes)
@@ -181,11 +188,7 @@ func (c *curlWriter) flow(f flow.Flow, secrets bool) {
 		if curlSkip(h.Name) || (dropEncoding && strings.EqualFold(h.Name, "Content-Encoding")) {
 			continue
 		}
-		v := h.Value
-		if !secrets && flow.SecretHeader(h.Name) {
-			v = flow.Redacted
-		}
-		v = oneLine(v)
+		v := oneLine(h.Value)
 		if v == "" {
 			args = append(args, "-H "+c.arg(oneLine(h.Name)+";"))
 			continue

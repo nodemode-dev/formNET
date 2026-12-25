@@ -42,6 +42,20 @@ func (r harRedact) body(b []byte, contentType string) []byte {
 	return redactBody(b, contentType, r.log)
 }
 
+// RedactRequest returns f with its URL, request headers and request body
+// redacted as a HAR entry has them, and a note naming what was.
+func RedactRequest(f Flow) (Flow, string) {
+	r := harRedact{log: newRedactLog()}
+	headers, _ := r.headers(f.Request.Headers)
+	f.Request.Headers = make([]Header, len(headers))
+	for i, h := range headers {
+		f.Request.Headers[i] = Header{Name: h.Name, Value: h.Value}
+	}
+	f.URL = r.url(f.URL)
+	f.Request.Body = r.body(f.Request.Body, f.Request.ContentType)
+	return f, entryNote(r.log.result())
+}
+
 // text redacts the URL's user part and the query's secret values wherever
 // a message quotes them, such as an error that names the URL: each value as
 // written and decoded, since a message may quote either. A field without a
