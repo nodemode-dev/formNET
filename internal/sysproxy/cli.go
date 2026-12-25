@@ -95,6 +95,7 @@ func inspect(data string) Status {
 	if err != nil {
 		st.Error = "reading the system proxy: " + err.Error()
 	}
+	cur = listed(cur)
 	st.Services = describe(cur)
 	st.AutoConfig = autoConfig(cur)
 	if rec, found, _ := readRecord(data); found {
