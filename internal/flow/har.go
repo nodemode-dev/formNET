@@ -35,16 +35,6 @@ const (
 	redacted          = "[redacted]"
 )
 
-// secretHeader names the credential headers the MCP answers redact; the HAR
-// and cURL exports redact these and more (redact.go).
-func secretHeader(name string) bool {
-	switch strings.ToLower(name) {
-	case "authorization", "proxy-authorization", "cookie", "set-cookie":
-		return true
-	}
-	return false
-}
-
 // harSkips reports flows with no HTTP shape: tunnels and refused handshakes.
 func harSkips(f Flow) bool {
 	return f.Kind == KindTunnel || f.Kind == KindRefused
