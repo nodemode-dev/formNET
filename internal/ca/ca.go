@@ -48,6 +48,7 @@ type Info struct {
 	TrustCommand   string    `json:"trust_command"`   // the command that installs trust for this user, for the person to run
 	TrustHint      string    `json:"trust_hint"`      // what that command does
 	UntrustCommand string    `json:"untrust_command"` // the command that removes it again
+	Notice         string    `json:"notice,omitempty"`
 }
 
 // CA is the loaded root and its leaf cache.
@@ -56,6 +57,7 @@ type CA struct {
 	cert    *x509.Certificate
 	certPEM []byte
 	key     *ecdsa.PrivateKey
+	aside   string // where Load moved a broken pair's files, or ""
 
 	mu     sync.Mutex
 	leaves map[string]*tls.Certificate
@@ -77,13 +79,64 @@ func Load(dir string) (*CA, error) {
 	certPath := filepath.Join(dir, certFile)
 	keyPath := filepath.Join(dir, keyFile)
 	cert, certPEM, key, err := readRoot(certPath, keyPath)
+	aside := ""
+	if brokenPair(certPath, keyPath, err) {
+		time.Sleep(time.Second) // another FormNET may be writing the pair right now
+		cert, certPEM, key, err = readRoot(certPath, keyPath)
+		if brokenPair(certPath, keyPath, err) {
+			if aside, err = setAside(certPath, keyPath); err != nil {
+				return nil, fmt.Errorf("ca: keeping the old root files aside: %w", err)
+			}
+			err = os.ErrNotExist
+		}
+	}
 	if errors.Is(err, os.ErrNotExist) {
 		cert, certPEM, key, err = createRoot(certPath, keyPath)
 	}
 	if err != nil {
 		return nil, err
 	}
-	return &CA{path: certPath, cert: cert, certPEM: certPEM, key: key, leaves: map[string]*tls.Certificate{}}, nil
+	return &CA{path: certPath, cert: cert, certPEM: certPEM, key: key, aside: aside, leaves: map[string]*tls.Certificate{}}, nil
+}
+
+func exists(path string) bool {
+	_, err := os.Lstat(path)
+	return err == nil
+}
+
+// brokenPair reports half a root: one of the two files is gone and the other is one FormNET wrote.
+func brokenPair(certPath, keyPath string, err error) bool {
+	if !errors.Is(err, os.ErrNotExist) || exists(certPath) == exists(keyPath) {
+		return false
+	}
+	if raw, err := os.ReadFile(certPath); err == nil {
+		b, _ := pem.Decode(raw)
+		if b == nil {
+			return false
+		}
+		cert, err := x509.ParseCertificate(b.Bytes)
+		return err == nil && len(cert.Subject.Organization) == 1 && cert.Subject.Organization[0] == "formnet"
+	}
+	raw, err := os.ReadFile(keyPath)
+	if err != nil {
+		return false
+	}
+	b, _ := pem.Decode(raw)
+	return b != nil && b.Type == "EC PRIVATE KEY"
+}
+
+// setAside renames whichever root files exist and returns the suffix they now carry.
+func setAside(certPath, keyPath string) (string, error) {
+	suffix := ".old"
+	for n := 2; exists(certPath+suffix) || exists(keyPath+suffix); n++ {
+		suffix = fmt.Sprintf(".old.%d", n)
+	}
+	for _, p := range []string{certPath, keyPath} {
+		if err := os.Rename(p, p+suffix); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return "", err
+		}
+	}
+	return suffix, nil
 }
 
 func readRoot(certPath, keyPath string) (*x509.Certificate, []byte, *ecdsa.PrivateKey, error) {
@@ -115,7 +168,7 @@ func readRoot(certPath, keyPath string) (*x509.Certificate, []byte, *ecdsa.Priva
 		return nil, nil, nil, fmt.Errorf("ca: %s: %w", keyPath, err)
 	}
 	if !key.PublicKey.Equal(cert.PublicKey) {
-		return nil, nil, nil, errors.New("ca: the key file does not match the certificate")
+		return nil, nil, nil, fmt.Errorf("ca: the key file does not match the certificate; move %s somewhere else and start FormNET again to make a new root", certPath)
 	}
 	return cert, certPEM, key, nil
 }
@@ -221,16 +274,26 @@ func (c *CA) CommonName() string { return c.cert.Subject.CommonName }
 // Info describes the root.
 func (c *CA) Info() Info {
 	cmd, hint, untrust := trustInstructions(c.path, c.CommonName())
+	trusted := c.Trusted()
 	return Info{
+		Notice:         c.notice(trusted),
 		Path:           c.path,
 		CommonName:     c.CommonName(),
 		Fingerprint:    c.Fingerprint(),
 		NotAfter:       c.cert.NotAfter,
-		Trusted:        c.Trusted(),
+		Trusted:        trusted,
 		TrustCommand:   cmd,
 		TrustHint:      hint,
 		UntrustCommand: untrust,
 	}
+}
+
+// notice is what the window should say about the root, or "".
+func (c *CA) notice(trusted bool) string {
+	if c.aside != "" && !trusted {
+		return "FormNET made a new root certificate because one of the two old files was missing (the one left now ends in" + c.aside + "). Trust the new one: Preferences > Capture > Root Certificate."
+	}
+	return ""
 }
 
 // Leaf mints (or returns the cached) certificate for host, signed by the root.

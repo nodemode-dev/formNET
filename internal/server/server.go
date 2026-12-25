@@ -422,6 +422,11 @@ type machineStatus struct {
 func (s *handler) status(w http.ResponseWriter, r *http.Request) {
 	snap := s.Machine.Latest()
 	st := s.Store.Stats()
+	root := s.CA.Info()
+	notices := append([]string{}, s.Notices...)
+	if root.Notice != "" {
+		notices = append(notices, root.Notice)
+	}
 	writeJSON(w, http.StatusOK, statusBody{
 		Product: app.Product,
 		Version: app.Version,
@@ -432,9 +437,9 @@ func (s *handler) status(w http.ResponseWriter, r *http.Request) {
 		Hosts:   st.Hosts,
 		Store:   st,
 		Proxy:   s.Proxy.Status(),
-		CA:      s.CA.Info(),
+		CA:      root,
 		Machine: machineStatus{Supported: snap.Supported, Source: snap.Source, Taken: snap.Taken, Processes: len(snap.Processes), Connections: len(snap.Connections), Error: snap.Error},
-		Notices: append([]string{}, s.Notices...),
+		Notices: notices,
 		Now:     time.Now(),
 
 		SysProxy: s.systemProxy(),
