@@ -58,6 +58,7 @@ export class RulesSection {
   private readonly master: Row<boolean>;
   private readonly masterBox: HTMLInputElement;
   private readonly https = el('<p class="cv-note fn-rules-https" role="note"></p>');
+  private readonly file = el('<p class="cv-note" role="alert" hidden></p>');
   private readonly list = el('<div class="fn-rules-list" role="list"></div>');
   private readonly empty = el('<p class="cv-note fn-rules-empty"></p>');
   private readonly add = el<HTMLButtonElement>('<button type="button" class="cv-btn cv-btn-ghost"></button>');
@@ -100,7 +101,7 @@ export class RulesSection {
       if (id && box.type === 'checkbox') this.change((list) => list.map((r) => (r.id === id ? { ...r, enabled: box.checked } : r)));
     });
     this.bindDrag();
-    this.el.append(this.master.el, this.https, this.seg, wrap, bar, this.say.el,
+    this.el.append(this.master.el, this.file, this.https, this.seg, wrap, bar, this.say.el,
       trNote('Rules run top to bottom. Rewrites add up, the first Map to another server wins, the first Block or Answer from a local file ends the walk, and the first breakpoint of each stage pauses. A rule never applies to FormNET\'s own addresses, and the list is kept in rules.json in the data folder.'));
     setDisabled(this.masterBox, true);
     setDisabled(this.add, true);
@@ -152,6 +153,8 @@ export class RulesSection {
     this.master.set(st.enabled);
     setDisabled(this.masterBox, false);
     setDisabled(this.add, false);
+    setText(this.file, st.file_note ?? '');
+    if (this.file.hidden === !!st.file_note) this.file.hidden = !st.file_note;
     setText(this.https, st.https_note);
     setClass(this.https, 'is-warn', !st.intercept);
     setClass(this.list, 'is-off', !st.enabled);
