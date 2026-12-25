@@ -377,3 +377,7 @@ The gate went red with no code change, as the 2026-11-22 entry says it would: GH
 `ui/browser-menu.ts` (new) is the family's copy, unchanged. The desktop window is a web page, so a right-click opened the web view's own menu (Back, Refresh, Save as, Print). `main.ts` calls `hideBrowserMenu()` first; its listener is on `document`, bubble phase, so the theme swatches' right-click (favourite) and the menus' own handlers run before it. The splash has the same rule as one line in its script.
 
 The menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so those types are listed out. The terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press selects text there and no browser menu exists.
+
+## 2026-12-25 · Two notes from the server
+
+`panels/rules.ts` shows `file_note` when the rules file could not be read, and `panels/capture.ts` shows the root's `notice` above its fields. The status bar cuts a long sentence off and keeps the rest in its tooltip, so the way to a new root has to be readable somewhere. Both are one hidden line whose text is set in place. They are the server's sentences, English like `https_note` and the start notices, so no table changes.

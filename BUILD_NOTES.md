@@ -2,6 +2,13 @@
 
 Build state and decisions that outlive one change. Rationale for code lives in the HASHOUT logs (`internal/`, `web/`, `src-tauri/`, `android/`).
 
+## v0.14.2 · Reliability fixes (2026-12-25)
+
+- FormNET keeps a file it cannot use under another name (`.old`, `.unreadable`) and never writes over it. New files in the data folder should follow that.
+- FormNET never replaces a working or expired root by itself; it says when one ends and how to get a new one.
+- A response body is held for a rule or a breakpoint for at most 5 seconds and 8 MiB (`holdWait` and `editLimit` in `internal/proxy/rules_hook.go`).
+- The macOS half of `internal/sysproxy` was checked on Linux against a stand-in for `networksetup`, the Windows half only with `GOOS=windows go vet`.
+
 ## v0.13.0 · Android suite sprint (2026-12-15)
 
 | Contract | Where |

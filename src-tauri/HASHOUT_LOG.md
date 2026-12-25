@@ -176,3 +176,7 @@ The desktop app ships the server as a sidecar (`bundle.externalBin` `binaries/fo
 ## 2026-12-21 · The window's settings on another port
 
 localStorage belongs to an address, port included. When 8760 is taken the server uses another port, and the window came up with the default theme and widths and would show the dock's tour again. `src/window_store.rs` keeps the settings named in `KEPT` in `window-store.json` in the config folder and puts them back before the page's first script. The session token and the window key live in sessionStorage and are not in the list, so neither reaches the disk this way. `window_store_set` is registered, listed in `build.rs` and allowed in `PAGE_PERMISSIONS`.
+
+## 2026-12-25 · Uninstalling on Windows puts the system proxy back
+
+`NSIS_HOOK_PREUNINSTALL` ends the server with `taskkill /F`, so the server's own restore never ran and the proxy setting kept naming a program that was about to be removed. The hook now runs `formnet-server.exe sysproxy restore` after that, while the file is still there, for at most 15 s. Its exit code is taken off the stack and not looked at, like taskkill's: it is 1 when an earlier record could not be read or the setting could not be written, and an uninstall must go on in both cases. An update runs the same hook; the next start turns the switch on again from settings.json. Not run: a Windows uninstall.
