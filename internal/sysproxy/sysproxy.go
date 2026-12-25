@@ -126,6 +126,10 @@ func absent(prev, cur snapshot) []serviceState {
 
 func recordPath(data string) string { return filepath.Join(data, FileName) }
 
+func unreadablePath(data string) string { return recordPath(data) + ".unreadable" }
+
+const checkByHand = "the system proxy may still point at FormNET, so check it (macOS: System Settings, Network, Proxies; Windows: Settings, Network and Internet, Proxy)"
+
 func readRecord(data string) (record, bool, error) {
 	raw, err := os.ReadFile(recordPath(data))
 	if errors.Is(err, os.ErrNotExist) {
@@ -213,8 +217,10 @@ func Recover(data string) (string, error) {
 		return "", err
 	}
 	if err != nil {
-		_ = removeRecord(data)
-		return "", fmt.Errorf("the record of the previous system proxy could not be read and was removed: %w", err)
+		if rerr := os.Rename(recordPath(data), unreadablePath(data)); rerr != nil {
+			return "", fmt.Errorf("the record of the previous system proxy could not be read; %s. %w", checkByHand, errors.Join(err, rerr))
+		}
+		return "", fmt.Errorf("the record of the previous system proxy could not be read and is kept as %s; %s. %w", unreadablePath(data), checkByHand, err)
 	}
 	if rec.PID == os.Getpid() {
 		return "", nil

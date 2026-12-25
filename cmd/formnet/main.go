@@ -151,8 +151,9 @@ func serve(stdout, stderr io.Writer) int {
 		log.Error("data folder", "path", cfg.Data, "err", err)
 		return 1
 	}
-	if msg, err := sysproxy.Recover(cfg.Data); err != nil {
-		log.Warn("system proxy left by the last run", "err", err, "run", "formnet sysproxy restore")
+	msg, recoverErr := sysproxy.Recover(cfg.Data)
+	if recoverErr != nil {
+		log.Warn("system proxy left by the last run", "err", recoverErr, "run", "formnet sysproxy restore")
 	} else if msg != "" {
 		log.Info(msg)
 	}
@@ -188,6 +189,9 @@ func serve(stdout, stderr io.Writer) int {
 	if err != nil {
 		log.Error("listen", "err", err)
 		return 1
+	}
+	if recoverErr != nil {
+		bound.notices = append(bound.notices, recoverErr.Error())
 	}
 	apiAddr, proxyAddr := bound.api.Addr().String(), bound.proxy.Addr().String()
 	token, err := sessionToken(cfg)
