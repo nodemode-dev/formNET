@@ -58,7 +58,7 @@ export class RulesSection {
   private readonly master: Row<boolean>;
   private readonly masterBox: HTMLInputElement;
   private readonly https = el('<p class="cv-note fn-rules-https" role="note"></p>');
-  private readonly file = el('<p class="cv-note" role="alert" hidden></p>');
+  private readonly file = el('<p class="cv-note" role="alert" style="color: var(--warn)" hidden></p>');
   private readonly list = el('<div class="fn-rules-list" role="list"></div>');
   private readonly empty = el('<p class="cv-note fn-rules-empty"></p>');
   private readonly add = el<HTMLButtonElement>('<button type="button" class="cv-btn cv-btn-ghost"></button>');

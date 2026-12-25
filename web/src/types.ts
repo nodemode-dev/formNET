@@ -139,6 +139,7 @@ export interface CAInfo {
   trusted: boolean;
   trust_command: string;
   trust_hint: string;
+  notice?: string;
 }
 
 export interface MachineStatus {

@@ -68,6 +68,7 @@ export class HttpsSection {
  *  download. Setup and Home only show the state and send people here. */
 export class RootSection {
   readonly el = el('<div class="cv-panel-section cv-capture-root"></div>');
+  private readonly notice = el('<p class="cv-note" role="note" style="color: var(--warn)" hidden></p>');
   private readonly state = el<HTMLInputElement>('<input class="cv-input" type="text" readonly aria-label="Trust" spellcheck="false">');
   private readonly fingerprint = el<HTMLInputElement>('<input class="cv-input" type="text" readonly aria-label="Fingerprint" spellcheck="false" dir="ltr">');
   private readonly path = el<HTMLInputElement>('<input class="cv-input" type="text" readonly aria-label="Certificate file" spellcheck="false" dir="ltr">');
@@ -82,13 +83,15 @@ export class RootSection {
     download.href = api.caURL();
     const bar = el('<div class="cv-improve"></div>');
     bar.append(copyInto('Copy command', () => this.command.value, this.said), download);
-    this.el.append(row('Trust', this.state), row('Fingerprint', this.fingerprint), row('Certificate file', this.path), row('Expires', this.expires), this.hint, row('Command', this.command), bar, this.said,
+    this.el.append(this.notice, row('Trust', this.state), row('Fingerprint', this.fingerprint), row('Certificate file', this.path), row('Expires', this.expires), this.hint, row('Command', this.command), bar, this.said,
       note('FormNET made this root on this computer. Its private key stays in the data folder and is never served; only the certificate can be downloaded. Nothing is installed until you run the command yourself, and in Auto HTTPS is opened only once this computer trusts the root.'));
     this.refresh(store.get().status);
   }
 
   refresh(status: Status | null): void {
     const ca = status?.ca;
+    setText(this.notice, ca?.notice ?? '');
+    if (this.notice.hidden === !!ca?.notice) this.notice.hidden = !ca?.notice;
     setValue(this.state, !ca ? '' : t(ca.trusted ? 'Trusted on this computer' : 'Not trusted yet'));
     setValue(this.fingerprint, ca?.fingerprint ?? '');
     setValue(this.path, ca?.path ?? '');
