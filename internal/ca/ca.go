@@ -19,6 +19,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -30,6 +31,7 @@ const (
 	certFile       = "ca.pem"
 	keyFile        = "ca-key.pem"
 	rootLifetime   = 2 * 365 * 24 * time.Hour
+	rootWarning    = 30 * 24 * time.Hour
 	leafLifetime   = 30 * 24 * time.Hour
 	trustCheckTTL  = 30 * time.Second
 	trustCheckHost = "trust-check.formnet.invalid"
@@ -293,7 +295,19 @@ func (c *CA) notice(trusted bool) string {
 	if c.aside != "" && !trusted {
 		return "FormNET made a new root certificate because one of the two old files was missing (the one left now ends in " + c.aside + "). Trust the new one: Preferences > Capture > Root Certificate."
 	}
-	return ""
+	left := time.Until(c.cert.NotAfter)
+	if left > rootWarning {
+		return ""
+	}
+	day := c.cert.NotAfter.Local().Format("2 January 2006")
+	said := "FormNET's root certificate expires on " + day + "; HTTPS cannot be opened with it after that."
+	if left <= 0 {
+		said = "FormNET's root certificate expired on " + day + ", so HTTPS can no longer be opened with it."
+	}
+	if runtime.GOOS == "android" {
+		return said // the data folder is out of the person's reach there
+	}
+	return said + " FormNET does not replace it by itself. To get a new one, quit FormNET, move " + c.path + " somewhere else, start FormNET again and trust the new certificate: Preferences > Capture > Root Certificate."
 }
 
 // Leaf mints (or returns the cached) certificate for host, signed by the root.

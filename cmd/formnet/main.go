@@ -284,6 +284,9 @@ func serve(stdout, stderr io.Writer) int {
 	case !info.Trusted && intercept:
 		log.Info("HTTPS is opened although the root is not trusted; programs that verify certificates will refuse the proxy", "run", "formnet ca trust")
 	}
+	if info.Notice != "" {
+		log.Warn(info.Notice)
+	}
 	if windowKey != "" {
 		// The desktop app keeps this for its window; stdout is its private pipe.
 		fmt.Fprintf(stdout, "%s%s\n", windowKeyLine, windowKey)
