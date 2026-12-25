@@ -116,6 +116,9 @@ func (p *Proxy) outgoing(r *http.Request, rawURL string, body io.ReadCloser) (*h
 	}
 	out.Header = forwardable(r.Header, false)
 	keepTE(out.Header, r.Header, r.Trailer, out)
+	if _, ok := out.Header["User-Agent"]; !ok {
+		out.Header["User-Agent"] = []string{""} // net/http would add its own otherwise
+	}
 	out.ContentLength = r.ContentLength
 	if r.ContentLength == 0 && r.Body == http.NoBody {
 		out.Body = http.NoBody
