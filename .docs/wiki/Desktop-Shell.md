@@ -15,7 +15,7 @@
 | `src-tauri/src/win_job.rs` | Windows: the server in a kill-on-close job object |
 | `src-tauri/src/system_wayland.rs`, `desktop_entry.rs` | Linux AppImage: the system's Wayland libraries (`FORMNET_BUNDLED_WAYLAND=1` keeps the bundled ones), and the applications-menu entry |
 | `src-tauri/tauri.conf.json` | Product FormNET, identifier `ai.nodemode.formnet`, version, the sidecar (`externalBin`), resources (licences and notices), bundles |
-| `src-tauri/windows/` | The NSIS hook that stops a running `formnet-server.exe` before install or uninstall |
+| `src-tauri/windows/` | The NSIS hook that stops a running `formnet-server.exe` before install or uninstall, and on uninstall puts the system proxy back |
 | `src-tauri/capabilities/default.json`, `Info.plist`, `entitlements.plist` | Permissions; macOS network client and server entitlements |
 | `src-tauri/splash/`, `src-tauri/icons/` | The splash card and icons |
 | `tools/build_desktop`, `build_app`, `build_app.bat` | Building and bundling ([[Getting-Started]]) |

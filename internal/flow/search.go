@@ -46,9 +46,6 @@ func NewFilter() *Filter {
 	return &Filter{MinSize: -1, MaxSize: -1, MinMS: -1, MaxMS: -1}
 }
 
-// SecretHeader reports a header whose value the HAR and cURL exports redact by default.
-func SecretHeader(name string) bool { return secretHeader(name) }
-
 // Redacted is what a redacted header value reads.
 const Redacted = redacted
 

@@ -21,6 +21,8 @@ func readSystem() (snapshot, error) { return snapshot{OS: runtime.GOOS}, nil }
 
 func pointsAt(snapshot, string) bool { return false }
 
+func withoutSelf(cur snapshot, _ string) snapshot { return cur }
+
 func describe(snapshot) []Service { return []Service{} }
 
 func autoConfig(snapshot) bool { return false }

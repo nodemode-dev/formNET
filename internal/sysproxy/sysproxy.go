@@ -19,6 +19,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
@@ -66,6 +67,7 @@ type serviceState struct {
 	Bypass       []string `json:"bypass"`
 	AutoProxy    bool     `json:"auto_proxy"`
 	AutoProxyURL string   `json:"auto_proxy_url,omitempty"`
+	Disabled     bool     `json:"disabled,omitempty"`
 }
 
 // wininetState is the Windows user's settings; a nil field was not set.
@@ -95,7 +97,38 @@ type record struct {
 
 const recordVersion = 1
 
+// listed is cur without the disabled network services.
+func listed(cur snapshot) snapshot {
+	var on []serviceState
+	for _, s := range cur.Services {
+		if !s.Disabled {
+			on = append(on, s)
+		}
+	}
+	cur.Services = on
+	return cur
+}
+
+// absent is the services prev saved as enabled that cur no longer lists.
+func absent(prev, cur snapshot) []serviceState {
+	now := map[string]bool{}
+	for _, s := range cur.Services {
+		now[s.Name] = true
+	}
+	var gone []serviceState
+	for _, s := range prev.Services {
+		if !s.Disabled && !now[s.Name] {
+			gone = append(gone, s)
+		}
+	}
+	return gone
+}
+
 func recordPath(data string) string { return filepath.Join(data, FileName) }
+
+func unreadablePath(data string) string { return recordPath(data) + ".unreadable" }
+
+const checkByHand = "the system proxy may still point at FormNET, so check it (macOS: System Settings, Network, Proxies; Windows: Settings, Network and Internet, Proxy)"
 
 func readRecord(data string) (record, bool, error) {
 	raw, err := os.ReadFile(recordPath(data))
@@ -184,8 +217,10 @@ func Recover(data string) (string, error) {
 		return "", err
 	}
 	if err != nil {
-		_ = removeRecord(data)
-		return "", fmt.Errorf("the record of the previous system proxy could not be read and was removed: %w", err)
+		if rerr := os.Rename(recordPath(data), unreadablePath(data)); rerr != nil {
+			return "", fmt.Errorf("the record of the previous system proxy could not be read; %s. %w", checkByHand, errors.Join(err, rerr))
+		}
+		return "", fmt.Errorf("the record of the previous system proxy could not be read and is kept as %s; %s. %w", unreadablePath(data), checkByHand, err)
 	}
 	if rec.PID == os.Getpid() {
 		return "", nil
@@ -200,7 +235,7 @@ func Recover(data string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("reading the system proxy: %w", err)
 	}
-	if !pointsAt(cur, rec.Address) {
+	if !pointsAt(cur, rec.Address) && len(absent(rec.Previous, cur)) == 0 {
 		if err := removeRecord(data); err != nil {
 			return "", err
 		}
@@ -268,9 +303,10 @@ func (m *Manager) statusLocked() Status {
 	if m.readErr != nil && st.Error == "" {
 		st.Error = "reading the system proxy: " + m.readErr.Error()
 	}
-	st.Services = describe(*m.cached)
-	st.AutoConfig = autoConfig(*m.cached)
-	st.Active = pointsAt(*m.cached, m.opts.Address)
+	on := listed(*m.cached)
+	st.Services = describe(on)
+	st.AutoConfig = autoConfig(on)
+	st.Active = pointsAt(on, m.opts.Address)
 	if st.AutoConfig {
 		st.Reason = "the system prefers its automatic proxy configuration, which is on; programs that follow it may not use FormNET"
 	}
@@ -347,8 +383,10 @@ func (m *Manager) enableLocked() error {
 	if err != nil {
 		return fmt.Errorf("reading the system proxy: %w", err)
 	}
+	// Read before the record can be replaced: it may hold a service that is away.
+	held, _, _ := readRecord(m.opts.Data)
 	if m.prev != nil {
-		if pointsAt(cur, m.opts.Address) {
+		if pointsAt(listed(cur), m.opts.Address) {
 			return nil
 		}
 		m.prev = nil
@@ -380,11 +418,19 @@ func (m *Manager) enableLocked() error {
 			prev = cur
 		}
 	}
+	prev = withoutSelf(prev, m.opts.Address)
+	for _, s := range absent(held.Previous, cur) {
+		if !slices.ContainsFunc(prev.Services, func(p serviceState) bool { return p.Name == s.Name }) {
+			prev.Services = append(slices.Clip(prev.Services), s)
+		}
+	}
 	if err := writeRecord(m.opts.Data, record{Version: recordVersion, Address: m.opts.Address, API: m.opts.API, PID: os.Getpid(), Set: time.Now().UTC(), Previous: prev}); err != nil {
 		return fmt.Errorf("the previous system proxy could not be saved, so nothing was changed: %w", err)
 	}
-	if err := applySystem(m.opts.Address, cur); err != nil {
-		_ = removeRecord(m.opts.Data)
+	if err := applySystem(m.opts.Address, withoutSelf(cur, m.opts.Address)); err != nil {
+		if len(absent(prev, cur)) == 0 {
+			_ = removeRecord(m.opts.Data)
+		}
 		return err
 	}
 	m.prev = &prev

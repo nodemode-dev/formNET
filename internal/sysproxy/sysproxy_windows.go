@@ -206,6 +206,32 @@ func pointsAt(cur snapshot, addr string) bool {
 	return web == addr || secure == addr
 }
 
+// withoutSelf is cur as it should be saved and put back: nothing in it names addr.
+func withoutSelf(cur snapshot, addr string) snapshot {
+	if !pointsAt(cur, addr) {
+		return cur
+	}
+	w := *cur.WinINET
+	var keep []string
+	if strings.Contains(*w.ProxyServer, "=") {
+		for _, part := range strings.Split(*w.ProxyServer, ";") {
+			_, v, _ := strings.Cut(part, "=")
+			if strings.TrimSpace(part) != "" && strings.TrimPrefix(strings.TrimSpace(v), "http://") != addr {
+				keep = append(keep, part)
+			}
+		}
+	}
+	if len(keep) == 0 {
+		off := uint32(0)
+		w.ProxyEnable, w.ProxyServer = &off, nil
+	} else {
+		server := strings.Join(keep, ";")
+		w.ProxyServer = &server
+	}
+	cur.WinINET = &w
+	return cur
+}
+
 func describe(cur snapshot) []Service {
 	s := Service{Name: "Internet Settings of this user"}
 	if enabled(cur.WinINET) {

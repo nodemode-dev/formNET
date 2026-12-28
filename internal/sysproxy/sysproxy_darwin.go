@@ -54,25 +54,28 @@ func (e *setupError) rights() bool {
 	return false
 }
 
-// services lists the enabled network services; a line starting with an
-// asterisk is a disabled one, and the first line explains that.
-func services() ([]string, error) {
+// services lists the network services; a line starting with an asterisk is a
+// disabled one, and the first line explains that.
+func services() (names []string, disabled map[string]bool, err error) {
 	out, err := run("-listallnetworkservices")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	var names []string
+	disabled = map[string]bool{}
 	for i, line := range strings.Split(out, "\n") {
 		line = strings.TrimRight(line, "\r")
 		if i == 0 && strings.HasPrefix(line, "An asterisk") {
 			continue
 		}
-		if strings.TrimSpace(line) == "" || strings.HasPrefix(line, "*") {
+		if strings.TrimSpace(line) == "" {
 			continue
+		}
+		if rest, off := strings.CutPrefix(line, "*"); off {
+			line, disabled[rest] = rest, true
 		}
 		names = append(names, line)
 	}
-	return names, nil
+	return names, disabled, nil
 }
 
 // fields reads "Name: value" lines.
@@ -119,14 +122,17 @@ func readBypass(service string) ([]string, error) {
 	return list, nil
 }
 
-func readService(name string) (serviceState, error) {
-	s := serviceState{Name: name}
+func readService(name string, disabled bool) (serviceState, error) {
+	s := serviceState{Name: name, Disabled: disabled}
 	var err error
 	if s.Web, err = readEndpoint("-getwebproxy", name); err != nil {
 		return s, err
 	}
 	if s.Secure, err = readEndpoint("-getsecurewebproxy", name); err != nil {
 		return s, err
+	}
+	if disabled {
+		return s, nil // the rest is only shown, and a disabled service is not
 	}
 	if s.Bypass, err = readBypass(name); err != nil {
 		return s, err
@@ -143,13 +149,13 @@ func readService(name string) (serviceState, error) {
 
 func readSystem() (snapshot, error) {
 	snap := snapshot{OS: "darwin"}
-	names, err := services()
+	names, disabled, err := services()
 	if err != nil {
 		return snap, err
 	}
 	var last error
 	for _, name := range names {
-		s, err := readService(name)
+		s, err := readService(name, disabled[name])
 		if err != nil {
 			last = err
 			continue
@@ -169,6 +175,21 @@ func pointsAt(cur snapshot, addr string) bool {
 		}
 	}
 	return false
+}
+
+// withoutSelf is cur as it should be saved and put back: nothing in it names addr.
+func withoutSelf(cur snapshot, addr string) snapshot {
+	list := append([]serviceState(nil), cur.Services...)
+	for i := range list {
+		if list[i].Web.is(addr) {
+			list[i].Web = endpoint{}
+		}
+		if list[i].Secure.is(addr) {
+			list[i].Secure = endpoint{}
+		}
+	}
+	cur.Services = list
+	return cur
 }
 
 func describe(cur snapshot) []Service {
@@ -201,6 +222,7 @@ func applySystem(addr string, cur snapshot) error {
 	if err != nil {
 		return err
 	}
+	cur = listed(cur)
 	if len(cur.Services) == 0 {
 		return errors.New("macOS lists no enabled network service to set a proxy on")
 	}
@@ -269,6 +291,9 @@ func restoreSystem(prev, cur snapshot, addr string) error {
 	for _, s := range prev.Services {
 		c, ok := now[s.Name]
 		if !ok {
+			if !s.Disabled {
+				errs = append(errs, fmt.Errorf("FormNET could not put back the proxy of %q: the service is not there now, so the record is kept until it is (if you removed or renamed it, quit FormNET and delete %s in the data folder)", s.Name, FileName))
+			}
 			continue
 		}
 		if c.Web.is(addr) {

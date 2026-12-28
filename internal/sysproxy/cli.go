@@ -58,6 +58,10 @@ func Command(args []string, stdout, stderr io.Writer) int {
 	case "restore":
 		rec, found, err := readRecord(cfg.Data)
 		if !found && err == nil {
+			if _, serr := os.Stat(unreadablePath(cfg.Data)); serr == nil {
+				fmt.Fprintf(stderr, "formnet sysproxy: an earlier record could not be read and is kept as %s; %s.\n", unreadablePath(cfg.Data), checkByHand)
+				return 1
+			}
 			fmt.Fprintf(stdout, "Nothing to restore: %s does not exist.\n", recordPath(cfg.Data))
 			return 0
 		}
@@ -95,6 +99,7 @@ func inspect(data string) Status {
 	if err != nil {
 		st.Error = "reading the system proxy: " + err.Error()
 	}
+	cur = listed(cur)
 	st.Services = describe(cur)
 	st.AutoConfig = autoConfig(cur)
 	if rec, found, _ := readRecord(data); found {

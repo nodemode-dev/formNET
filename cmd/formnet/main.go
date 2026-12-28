@@ -151,8 +151,9 @@ func serve(stdout, stderr io.Writer) int {
 		log.Error("data folder", "path", cfg.Data, "err", err)
 		return 1
 	}
-	if msg, err := sysproxy.Recover(cfg.Data); err != nil {
-		log.Warn("system proxy left by the last run", "err", err, "run", "formnet sysproxy restore")
+	msg, recoverErr := sysproxy.Recover(cfg.Data)
+	if recoverErr != nil {
+		log.Warn("system proxy left by the last run", "err", recoverErr, "run", "formnet sysproxy restore")
 	} else if msg != "" {
 		log.Info(msg)
 	}
@@ -172,7 +173,12 @@ func serve(stdout, stderr io.Writer) int {
 		log.Warn("key store not opened; provider keys and the upstream proxy password cannot be used in this run", "err", keyErr)
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	stopOn := []os.Signal{os.Interrupt, syscall.SIGTERM}
+	// Asking for an ignored SIGHUP would un-ignore it and break nohup.
+	if !signal.Ignored(syscall.SIGHUP) {
+		stopOn = append(stopOn, syscall.SIGHUP)
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), stopOn...)
 	defer stop()
 	if cfg.Desktop {
 		signal.Ignore(syscall.SIGPIPE)
@@ -188,6 +194,9 @@ func serve(stdout, stderr io.Writer) int {
 	if err != nil {
 		log.Error("listen", "err", err)
 		return 1
+	}
+	if recoverErr != nil {
+		bound.notices = append(bound.notices, recoverErr.Error())
 	}
 	apiAddr, proxyAddr := bound.api.Addr().String(), bound.proxy.Addr().String()
 	token, err := sessionToken(cfg)
@@ -274,6 +283,9 @@ func serve(stdout, stderr io.Writer) int {
 		log.Info("the root certificate is not trusted yet, so HTTPS is counted but not opened", "run", "formnet ca trust")
 	case !info.Trusted && intercept:
 		log.Info("HTTPS is opened although the root is not trusted; programs that verify certificates will refuse the proxy", "run", "formnet ca trust")
+	}
+	if info.Notice != "" {
+		log.Warn(info.Notice)
 	}
 	if windowKey != "" {
 		// The desktop app keeps this for its window; stdout is its private pipe.

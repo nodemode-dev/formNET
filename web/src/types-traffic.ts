@@ -65,6 +65,7 @@ export interface RulesStatus {
   intercept: boolean;
   https_note: string;
   notes: Record<string, string> | null;
+  file_note?: string;
 }
 
 export type BreakpointStage = "request" | "response";

@@ -29,6 +29,7 @@ Everything lives in the data folder, `~/formnet` on macOS and Linux and `%USERPR
 | `settings.json` | The HTTPS choice, the passthrough list, the system proxy choice, the throttle, capture from other devices, the breakpoint settings and the upstream proxy, including its password if you set one. | Yours alone |
 | `rules.json` | Your rules. | Yours alone |
 | `sysproxy.json` | While FormNET points the system proxy at itself: the settings it replaced, so they can be put back after a crash. | Yours alone |
+| `rules.json.unreadable`, `sysproxy.json.unreadable`, `ca.pem.old`, `ca-key.pem.old` | Files FormNET could not use and kept under another name instead of deleting them. A second one gets a number. `ca-key.pem.old` is an earlier root's private key: remove your trust in that root, then delete the file. | As the file it was |
 | `sessions/*.formnet` | Sessions you saved: every flow with its bodies and WebSocket messages, exactly as captured, passwords, tokens and cookies included. | Yours alone |
 | `exports/*.har` | HAR files an agent exported through `formnet mcp`, after you allowed it in FormNET's window. Secrets are always left out: each redacted value reads `[redacted]` and the file's comment lists what was redacted. Binary bodies and multipart form data are not inspected. | Yours alone |
 

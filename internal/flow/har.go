@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -33,16 +34,6 @@ const (
 	harCommentSecrets = "Exported by FormNET with secrets: every header, query and body is as captured, including Authorization, Proxy-Authorization, Cookie and Set-Cookie."
 	redacted          = "[redacted]"
 )
-
-// secretHeader names the credential headers the cURL export and the MCP
-// answers redact; the HAR export redacts these and more (redact.go).
-func secretHeader(name string) bool {
-	switch strings.ToLower(name) {
-	case "authorization", "proxy-authorization", "cookie", "set-cookie":
-		return true
-	}
-	return false
-}
 
 // harSkips reports flows with no HTTP shape: tunnels and refused handshakes.
 func harSkips(f Flow) bool {
@@ -256,7 +247,7 @@ func buildEntry(f Flow, x harShaper) harEntry {
 	}
 	res := harResponse{
 		Status:      f.Status,
-		StatusText:  statusText(f.Status),
+		StatusText:  http.StatusText(f.Status),
 		HTTPVersion: serverProto,
 		Cookies:     []harNameValue{},
 		Headers:     []harNameValue{},
@@ -363,22 +354,4 @@ func bodyText(b []byte) (text, encoding string) {
 		return string(b), ""
 	}
 	return base64.StdEncoding.EncodeToString(b), "base64"
-}
-
-func statusText(code int) string {
-	switch {
-	case code == 0:
-		return ""
-	case code >= 100 && code < 200:
-		return "Informational"
-	case code >= 200 && code < 300:
-		return "OK"
-	case code >= 300 && code < 400:
-		return "Redirect"
-	case code >= 400 && code < 500:
-		return "Client Error"
-	case code >= 500:
-		return "Server Error"
-	}
-	return ""
 }

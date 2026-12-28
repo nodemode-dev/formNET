@@ -20,7 +20,7 @@ func useTraffic(px *proxy.Proxy, cfg config.Config, saved *settings.File, log *s
 	kept := saved.Current()
 	engine, err := rules.Open(cfg.Data)
 	if err != nil {
-		log.Warn("rules file not read; no rules apply until the next change replaces it", "err", err)
+		log.Warn("rules file not read; no rules apply, and the next change keeps it aside", "err", err)
 	}
 	tc := throttle.Defaults()
 	if t := kept.Throttle; t != nil {

@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -209,7 +210,8 @@ type RulesStatus struct {
 	Rules     []rules.Rule      `json:"rules"`
 	Intercept bool              `json:"intercept"`  // HTTPS is opened in this run, for hosts not on the passthrough list
 	HTTPSNote string            `json:"https_note"` // the sentence the page shows about HTTPS
-	Notes     map[string]string `json:"notes"`      // by rule id: why a rule cannot change HTTPS as written
+	Notes     map[string]string `json:"notes"`      // by rule id: why a rule cannot act as written
+	FileNote  string            `json:"file_note,omitempty"`
 }
 
 // RulesSummary is the rules object of /api/status.
@@ -253,7 +255,16 @@ func (p *Proxy) rulesStatus(s rules.Set) RulesStatus {
 	} else {
 		out.HTTPSNote = "HTTPS is not opened in this run (interception is off, or the root certificate is not trusted), so rules change plain HTTP only. Tunnelled HTTPS passes unchanged."
 	}
+	if e, err := p.rulesEngine(); err == nil {
+		out.FileNote = e.FileNote()
+	}
 	for _, r := range s.Rules {
+		if r.Action.Type == rules.ActionMapLocal {
+			if _, err := os.Stat(r.Action.LocalPath); err != nil {
+				out.Notes[r.ID] = r.Action.LocalPath + " cannot be read, so this rule answers 404 until it is back."
+				continue
+			}
+		}
 		if strings.EqualFold(r.Match.Scheme, "http") {
 			continue
 		}

@@ -12,7 +12,11 @@ Real failure modes, from the CHANGELOG, `BUILD_NOTES.md` and the HASHOUT logs, e
 | Requests to `localhost` services through the proxy are refused | The proxy never connects to FormNET's own addresses or to loopback reached through a host name | Address local services by IP (`127.0.0.1:PORT`), or do not proxy them |
 | The window smoke found no flow when `HTTP_PROXY`, `HTTPS_PROXY` or `NO_PROXY` were set in the shell | Fixed in v0.12.1: the test request had gone straight to the test server | Update; FormNET itself reads none of those variables |
 | A phone cannot use the proxy | Capture from other devices is off, or its address is not in Allowed addresses | Preferences > Other Devices: turn it on, add the address or range, Apply. Refused attempts are counted there |
-| The system proxy stayed pointed at FormNET after a crash | FormNET did not stop cleanly | Start FormNET again (it restores at start), or run `formnet sysproxy restore` |
+| The system proxy stayed pointed at FormNET after a crash | FormNET did not stop cleanly | Start FormNET again (it restores at start), or run `formnet sysproxy restore`. If it says the record could not be read, check the proxy in the system's network settings yourself |
+| The status bar says FormNET could not put back the proxy of a network service (macOS) | The service was unplugged or removed while FormNET pointed it at itself | Plug it back in and start FormNET again. If it was removed or renamed for good, quit FormNET and delete `sysproxy.json` in the data folder |
+| The status bar says the root certificate expires soon or has expired | The root lasts two years and FormNET does not replace it by itself | Quit FormNET, move `ca.pem` out of the data folder, start FormNET, then trust the new root (Preferences > Capture > Root Certificate) |
+| A response body rule or a response breakpoint did nothing, and the flow has a note | The answer is an event stream, is larger than 8 MiB, or had not finished after 5 seconds, so it was passed on as it came | Expected: such a body cannot be held back without stalling the program |
+| Rules says the rules file could not be read | `rules.json` is damaged or from a newer FormNET | The next change keeps it as `rules.json.unreadable`; repair that file, quit FormNET and rename it back |
 
 ## The window and the desktop app
 

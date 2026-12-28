@@ -112,6 +112,9 @@ type Engine struct {
 	data string
 	mu   sync.Mutex
 	cur  atomic.Pointer[state]
+
+	unread bool   // rules.json is there but was not loaded
+	aside  string // where commit moved it
 }
 
 type state struct {
@@ -121,7 +124,8 @@ type state struct {
 
 // Open reads <dir>/rules.json. A missing file gives an empty list with the
 // switch on; a file that does not parse or validate gives the same and the
-// error, and is replaced only by the next change.
+// error, and the next change keeps it aside before writing. A map_local path
+// that cannot be read now does not stop the load.
 func Open(dir string) (*Engine, error) {
 	e := &Engine{path: filepath.Join(dir, FileName), data: dir}
 	e.cur.Store(&state{set: Set{Version: Version, Enabled: true, Rules: []Rule{}}})
@@ -130,21 +134,57 @@ func Open(dir string) (*Engine, error) {
 		return e, nil
 	}
 	if err != nil {
+		e.unread = true
 		return e, err
 	}
 	var s Set
 	if err := json.Unmarshal(raw, &s); err != nil {
+		e.unread = true
 		return e, fmt.Errorf("%s: %w", e.path, err)
 	}
 	if s.Version > Version {
+		e.unread = true
 		return e, fmt.Errorf("%s: version %d is newer than this FormNET reads (%d)", e.path, s.Version, Version)
 	}
-	st, err := e.build(s.Enabled, s.Rules)
+	st, err := e.build(s.Enabled, s.Rules, nil)
 	if err != nil {
+		e.unread = true
 		return e, fmt.Errorf("%s: %w", e.path, err)
 	}
 	e.cur.Store(st)
 	return e, nil
+}
+
+// FileNote says what happened to a rules file that was not loaded, or "".
+func (e *Engine) FileNote() string {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	switch {
+	case e.aside != "":
+		return "FormNET could not read your earlier rules. That file is kept as " + e.aside + "."
+	case e.unread:
+		return "FormNET could not read your rules in " + e.path + ", so none are in force. The next change keeps that file under another name."
+	}
+	return ""
+}
+
+func (e *Engine) setAside() error {
+	to := e.path + ".unreadable"
+	for n := 2; ; n++ {
+		if _, err := os.Lstat(to); errors.Is(err, os.ErrNotExist) {
+			break
+		} else if err != nil {
+			return err
+		}
+		to = fmt.Sprintf("%s.unreadable.%d", e.path, n)
+	}
+	if err := os.Rename(e.path, to); err == nil {
+		e.aside = to
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("the rules file could not be kept aside, so nothing was written: %w", err)
+	}
+	e.unread = false
+	return nil
 }
 
 // Current returns the list as kept.
@@ -164,7 +204,14 @@ func (e *Engine) Compiled() ([]*Compiled, bool) {
 func (e *Engine) Replace(list []Rule) (Set, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	st, err := e.build(e.cur.Load().set.Enabled, list)
+	cur := e.cur.Load()
+	kept := map[string]bool{}
+	for _, r := range cur.set.Rules {
+		if r.Action.Type == ActionMapLocal {
+			kept[r.Action.LocalPath] = true
+		}
+	}
+	st, err := e.build(cur.set.Enabled, list, kept)
 	if err != nil {
 		return Set{}, err
 	}
@@ -187,6 +234,11 @@ func (e *Engine) commit(st *state) (Set, error) {
 	if err != nil {
 		return Set{}, err
 	}
+	if e.unread {
+		if err := e.setAside(); err != nil {
+			return Set{}, err
+		}
+	}
 	if err := userfile.Write(e.path, append(raw, '\n')); err != nil {
 		return Set{}, err
 	}
@@ -194,7 +246,9 @@ func (e *Engine) commit(st *state) (Set, error) {
 	return e.Current(), nil
 }
 
-func (e *Engine) build(enabled bool, list []Rule) (*state, error) {
+// build validates the list; kept names the map_local paths that may be
+// missing from disk, and nil allows any (loading the file).
+func (e *Engine) build(enabled bool, list []Rule, kept map[string]bool) (*state, error) {
 	if len(list) > MaxRules {
 		return nil, fieldErr("rules", "at most %d rules", MaxRules)
 	}
@@ -220,7 +274,7 @@ func (e *Engine) build(enabled bool, list []Rule) (*state, error) {
 		if len(r.Name) > 200 || strings.ContainsAny(r.Name, "\r\n") {
 			return nil, fieldErr(field+".name", "must be one line of at most 200 characters")
 		}
-		c, err := e.compile(r, field)
+		c, err := e.compile(r, field, kept)
 		if err != nil {
 			return nil, err
 		}
@@ -230,7 +284,7 @@ func (e *Engine) build(enabled bool, list []Rule) (*state, error) {
 	return st, nil
 }
 
-func (e *Engine) compile(r Rule, field string) (*Compiled, error) {
+func (e *Engine) compile(r Rule, field string, kept map[string]bool) (*Compiled, error) {
 	m, err := Compile(r.Match, field+".match")
 	if err != nil {
 		return nil, err
@@ -315,7 +369,7 @@ func (e *Engine) compile(r Rule, field string) (*Compiled, error) {
 		c.To = u
 		a.To = u.String()
 	case ActionMapLocal:
-		p, err := e.checkLocal(a.LocalPath)
+		p, err := e.checkLocal(a.LocalPath, kept)
 		if err != nil {
 			return nil, fieldErr(af+".local_path", "%s", err.Error())
 		}
@@ -349,9 +403,9 @@ func checkHeaderOp(h HeaderOp, field string) error {
 	return nil
 }
 
-// checkLocal resolves a map_local path: absolute, existing, and neither
-// FormNET's data folder nor anything under it.
-func (e *Engine) checkLocal(p string) (string, error) {
+// checkLocal resolves a map_local path: absolute, existing unless kept allows
+// otherwise, and neither FormNET's data folder nor anything under it.
+func (e *Engine) checkLocal(p string, kept map[string]bool) (string, error) {
 	p = strings.TrimSpace(p)
 	if p == "" {
 		return "", errors.New("is required: the file or folder to answer from")
@@ -362,7 +416,10 @@ func (e *Engine) checkLocal(p string) (string, error) {
 	p = filepath.Clean(p)
 	real, err := filepath.EvalSymlinks(p)
 	if err != nil {
-		return "", fmt.Errorf("%s cannot be read: %v", p, err)
+		if (kept != nil && !kept[p]) || e.UnderData(p) {
+			return "", fmt.Errorf("%s cannot be read: %v", p, err)
+		}
+		real = p // ResolveLocal checks the resolved path again at each use
 	}
 	if e.UnderData(real) || e.UnderData(p) {
 		return "", errors.New("is FormNET's data folder or inside it, which holds the root certificate's key and the session token; FormNET never serves it")
@@ -524,15 +581,29 @@ func (c *Compiled) MapURL(u *url.URL) *url.URL {
 	out := *u
 	out.Scheme = c.To.Scheme
 	out.Host = c.To.Host
-	if to := c.To.Path; to != "" {
-		rest := strings.TrimPrefix(u.Path, c.Matcher.PathPrefix())
+	if to := c.To.EscapedPath(); to != "" {
+		// Cut and joined in escaped form, so a %2F stays one path segment.
+		rest := u.EscapedPath()
+		if prefix := c.Matcher.PathPrefix(); strings.HasPrefix(u.Path, prefix) {
+			i := 0
+			for range len(prefix) {
+				if rest[i] == '%' {
+					i += 2
+				}
+				i++
+			}
+			rest = rest[i:]
+		}
 		switch {
 		case strings.HasSuffix(to, "/") && strings.HasPrefix(rest, "/"):
 			rest = rest[1:]
 		case !strings.HasSuffix(to, "/") && rest != "" && !strings.HasPrefix(rest, "/"):
 			rest = "/" + rest
 		}
-		out.Path, out.RawPath = to+rest, ""
+		joined := to + rest
+		if path, err := url.PathUnescape(joined); err == nil {
+			out.Path, out.RawPath = path, joined
+		}
 	}
 	return &out
 }

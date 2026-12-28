@@ -2,6 +2,24 @@
 
 Versions follow `v*.*.*` with dots. Dates are US Eastern.
 
+## 0.14.2 · 2026-12-25
+
+- Fixed: quitting FormNET no longer leaves the system proxy pointing at it when an earlier run had ended abruptly (macOS, Windows).
+- Fixed: on macOS, a network service you turned off while FormNET ran gets its own proxy settings back too. For one you unplugged, FormNET keeps the saved settings and puts them back the next time it stops or starts with the service there.
+- Fixed: when FormNET cannot read the saved proxy settings, it keeps that file as `sysproxy.json.unreadable` and tells you to check the proxy. Before, it deleted the file and said nothing in the window.
+- Fixed: closing the terminal that runs `formnet serve` puts the system proxy back, as Ctrl+C does.
+- Fixed: uninstalling on Windows puts the previous system proxy back.
+- Fixed: a Map Local rule whose folder is missing no longer empties the Rules list. The rule stays, is marked, and works again when the folder is back.
+- Fixed: a rules file FormNET cannot read is kept as `rules.json.unreadable` before anything new is written, and Rules says so.
+- Fixed: FormNET starts again when `ca.pem` or `ca-key.pem` is missing. It keeps the file that is left, makes a new root certificate and tells you to trust it.
+- Added: the status bar and Preferences > Capture > Root Certificate say when the root certificate is about to expire, from 30 days before, and when it has expired, with the way to a new one. FormNET never replaces the certificate by itself.
+- Fixed: a rule or breakpoint on the response body no longer stops event streams. A stream passes through unchanged, and so does any other body that has not finished after 5 seconds; the flow has a note that says so.
+- Fixed: a request a program sends without a User-Agent no longer gains one on the way.
+- Fixed: Map to another server keeps `%2F` in a path, so scoped npm packages reach a local registry.
+- Changed: Copy All as cURL without secrets now leaves out what Export HAR leaves out: secrets in addresses, in more headers and in form and JSON bodies, not only the four credential headers. The script names what was replaced.
+- Fixed: a HAR export names each status by its own words, such as Created or Not Found.
+- Not tried for this version: Windows, macOS, Android and the packaged app.
+
 ## 0.14.1 · 2026-12-23
 
 - Fixed: right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste, and a right-click on a theme in Preferences still marks it as a favourite.

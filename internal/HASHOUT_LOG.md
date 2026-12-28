@@ -286,3 +286,33 @@ All five routes are window-only reads and writes (`windowOnlyRead`), so the sess
 Every Form app now starts its MCP server with `run mcp`; `mcp` and `--mcp` stay. `--check` prints the app, version, tool count and transports as one line of JSON and touches nothing. The repository had no command at its root, so `formnet` and `formnet.bat` are new: they build `bin/formnet` the first time (to stderr, stdout belongs to the protocol) and hand everything on. `.mcp.json` named a `formnet` that is on nobody's PATH in a fresh clone; it now starts `./formnet run mcp`. `mcp.launch` in `agents/manifest.json`, written by `formnet agents sync`, names the installed app's program, `formnet-server`. An unstamped build still says version `dev`.
 
 CI's window job takes its Linux packages through formcompiler's `linux-packages` action, which picks a mirror that answers; runs are grouped by branch and only pull requests cancel an older run.
+
+## 2026-12-25 · The system proxy record
+
+- What counts as "the previous settings" (`withoutSelf`). With no record, the settings read at that moment were saved, and after a run that ended abruptly they could name this run's own address. An entry that does is now saved as switched off, in the record and in what a failed change puts back. An ordinary proxy is saved as before.
+- Services that are off or away (macOS, `services`, `listed`, `absent`). `-listallnetworkservices` marks a disabled service with `*`, and those were skipped when the settings were put back. They are now read and restored, but never set and never shown. A service that was changed and is not listed at all keeps `sysproxy.json`, so a later quit, start or `formnet sysproxy restore` finishes the job. The cost is a notice at each start for a service that was removed or renamed for good, so the sentence says which file to delete.
+- A record that does not parse is renamed to `sysproxy.json.unreadable`, not deleted, and the start notice, the log and `sysproxy restore` (exit 1) say to check the proxy by hand. FormNET does not switch off a loopback proxy it cannot prove it set.
+- SIGHUP stops `formnet serve` like SIGTERM, so closing the terminal restores. Under `nohup` the signal arrives ignored and is left so: asking Go for it would turn it back on.
+
+Checked on Linux with a stand-in for `networksetup`. Not run on macOS or Windows.
+
+## 2026-12-25 · The root: half a pair, and its last days
+
+- `Load` with one of `ca.pem` and `ca-key.pem` gone made a new root and then failed on the file that was left, at every start. `brokenPair` waits a second (another FormNET may be writing the pair), `setAside` renames what is left to `.old`, and a new root is made. Only a file FormNET wrote is moved. A key that does not match its certificate, and a key others can read, are still refused: those two need a person.
+- The root lasts two years. From 30 days before the end, and after it, `notice` says so in the status bar, in Preferences > Capture > Root Certificate and in the log, with the way to a new one: move `ca.pem` away and start again, which is the case above. FormNET never replaces a root by itself, because a new one must be trusted by the person and the old one must be removed from the same places. On Android the sentence leaves the way out, since the data folder is out of reach there.
+
+## 2026-12-25 · Rules that survive the disk
+
+- `checkLocal` refused a `map_local` path that is not there, and `Open` checks every rule, so one unplugged disk emptied the list and the next change wrote that empty list down. Loading now accepts a missing path, a change accepts one the list already holds, and a new one must exist. `ResolveLocal` resolves and checks the path again at each use, so the data folder stays refused. The rule's entry in `notes` says it answers 404 until the path is back.
+- A `rules.json` that still cannot be loaded is renamed to `rules.json.unreadable` before the first write, and `file_note` in `GET /api/rules` says so.
+- `MapURL` cuts and joins the escaped path. Working on the decoded one turned `%2F` into a slash, which is another path to a package registry.
+
+## 2026-12-25 · Bodies that do not end
+
+`holdBody` reads a response for a body rule or a breakpoint until it ends, passes 8 MiB or 5 s go by. After that what has arrived and the rest are passed on unchanged with a note on the flow. `text/event-stream` is not held at all. Five seconds is a compromise: long enough for an ordinary slow answer, short enough that most programs have not given up. A slow answer that used to be rewritten after more than 5 s is now left alone.
+
+The plain path sets an empty `User-Agent` when the program sent none, as the rule path did; net/http would write its own otherwise.
+
+## 2026-12-25 · Exports
+
+The cURL script had its own list of four header names. It now goes through the HAR redactor (`RedactRequest`), so both leave out the same things, and each command names what was replaced. With `secrets=1` it is as captured. `statusText` in a HAR is `http.StatusText`, empty for a code without one; before, it was the name of the code's class.
