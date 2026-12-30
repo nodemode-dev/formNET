@@ -137,6 +137,21 @@ Also `/api/flows/{id}`, `/api/hosts`, `/api/machine`, `/api/export/har` and `/ap
 - **Updates:** through FormPortal only. FormNET has no updater of its own and never checks for one.
 - **Tested:** 82 Go tests and a Playwright window smoke in CI.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formnet/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formnet/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formnet/score.svg" alt="FormNET's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormNET compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formnet](https://formai.tools/benchmarks/formnet/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
